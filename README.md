@@ -74,3 +74,8 @@ A new player needs a new photo in that picture file. Until then the card shows t
 
 The photos come from Wikimedia Commons and Flickr under free licences. The photographers are named on the
 Photo credits page, which the licences ask for, so please keep that page.
+
+## Copyright
+
+Created by Bhima Aravind Tammana. © 2026 Bhima Aravind Tammana. All rights reserved.
+This covers the game itself. The photos belong to their owners and keep their own licences, listed in public/credits.html.
