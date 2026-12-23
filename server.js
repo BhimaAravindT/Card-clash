@@ -6,6 +6,7 @@ app.get('/decks.json', (req, res) => res.json(decks));
 const server = http.createServer(app), io = new Server(server);
 const rooms = {};
 const MAX_ROUNDS = 100;
+const SIZES = [10, 20, 30, 40, 50];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const newCode = () => { let c; do { c = Math.random().toString(36).slice(2, 6).toUpperCase(); } while (rooms[c]); return c; };
 const active = r => r.players.filter(p => !p.out);
@@ -16,7 +17,7 @@ const beats = (st, a, b) => st.lower ? b - a : a - b;
 
 function view(r, p) {
   const cur = r.players[r.turn];
-  return { code: r.code, deckKey: r.deckKey, level: r.level, phase: r.phase, isHost: r.host === p.id,
+  return { code: r.code, deckKey: r.deckKey, level: r.level, size: r.size, sizes: SIZES, phase: r.phase, isHost: r.host === p.id,
     players: r.players.map(x => ({ name: x.name, count: x.cards.length, out: x.out, you: x.id === p.id, bot: !!x.bot })),
     myTurn: r.phase === 'play' && !!cur && cur.id === p.id, turnName: cur && cur.name, top: p.cards[0] || null,
     last: r.last, pot: r.pot.length, round: r.round, maxRounds: MAX_ROUNDS, winnerName: r.winnerName, timeUp: r.timeUp };
@@ -80,7 +81,7 @@ io.on('connection', socket => {
   const hostLobby = () => { const r = room(); return r && r.host === socket.id && r.phase === 'lobby' ? r : null; };
   socket.on('create', (name, bots, cb) => {
     const c = newCode();
-    const r = rooms[c] = { code: c, host: socket.id, deckKey: 'test', level: 2, phase: 'lobby', players: [{ id: socket.id, name: String(name).slice(0, 14) || 'Host', cards: [] }], turn: 0, pot: [], last: null, seq: 0, round: 0 };
+    const r = rooms[c] = { code: c, host: socket.id, deckKey: 'test', level: 2, size: 50, phase: 'lobby', players: [{ id: socket.id, name: String(name).slice(0, 14) || 'Host', cards: [] }], turn: 0, pot: [], last: null, seq: 0, round: 0 };
     for (let i = 0; i < Math.min(+bots || 0, 5); i++) r.players.push({ id: 'bot' + i, bot: true, name: BOTS[i], cards: [] });
     typeof cb === 'function' && cb({ ok: true }); sync(r);
   });
@@ -95,11 +96,12 @@ io.on('connection', socket => {
   });
   socket.on('deck', k => { const r = hostLobby(); if (r && Object.hasOwn(decks, k)) { r.deckKey = k; sync(r); } });
   socket.on('level', l => { const r = hostLobby(); if (r && [1, 2, 3].includes(+l)) { r.level = +l; sync(r); } });
+  socket.on('size', n => { const r = hostLobby(); if (r && SIZES.includes(+n)) { r.size = +n; sync(r); } });
   socket.on('addbot', () => { const r = hostLobby(); if (r && r.players.length < 6) { const n = r.players.filter(p => p.bot).length; r.players.push({ id: 'bot' + Date.now() + n, bot: true, name: BOTS[n % BOTS.length], cards: [] }); sync(r); } });
   socket.on('rmbot', () => { const r = hostLobby(); if (r) { const i = r.players.map(p => p.bot).lastIndexOf(true); if (i >= 0) { r.players.splice(i, 1); sync(r); } } });
   socket.on('start', () => {
     const r = hostLobby(); if (!r || r.players.length < 2) return;
-    const pile = shuffle(decks[r.deckKey].cards.slice()), n = r.players.length, per = Math.floor(pile.length / n);
+    const pile = shuffle(decks[r.deckKey].cards.slice()).slice(0, r.size), n = r.players.length, per = Math.floor(pile.length / n);
     r.players.forEach((p, i) => { p.cards = pile.slice(i * per, (i + 1) * per); p.out = false; });
     Object.assign(r, { phase: 'play', turn: 0, pot: pile.slice(n * per), last: null, seq: 0, round: 0, timeUp: false });
     sync(r); schedule(r);

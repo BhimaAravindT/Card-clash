@@ -3,7 +3,8 @@
 A stat card game for cricket and WWE. Play with friends online or against bots, right from your phone.
 
 Five packs of 50 cards: Test Legends, ODI Greats, T20 Global, Current Heroes and WWE Millennial Era.
-The host picks the pack and the bot level (Easy, Medium or Hard) in the lobby.
+The host picks the pack, the number of cards (10, 20, 30, 40 or 50) and the bot level (Easy, Medium or Hard) in the lobby.
+With fewer than 50 cards, each game gets a fresh random pick from the pack.
 A game ends when one player holds every card, or after 100 rounds. Then the player with the most cards wins.
 
 ## Run it on your computer
