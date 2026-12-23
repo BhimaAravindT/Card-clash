@@ -39,7 +39,7 @@ input:focus{border-bottom-style:solid;background:#e9eefb}input::placeholder{colo
 .btn.go{background:var(--ink);border-color:var(--ink);color:#fff}.btn:active{transform:translateY(2px)}.btn:disabled{opacity:.45;cursor:default}
 .two{display:flex;gap:12px;align-items:end}.two .btn{width:auto;flex:none;margin:0;padding:6px 20px}.join{margin-top:16px}
 .err{color:var(--red);font-weight:700;margin:10px 0 0}.err:empty{display:none}
-.cover a{color:inherit;font-size:15px;margin-top:18px}
+.made{margin:18px 0 0;font-size:15px;line-height:1.4}.cover a{color:inherit}
 
 /* Lobby and result: a ruled page. Text sits on a 32px line. */
 .page{position:relative;width:min(100%,980px);line-height:32px;padding:32px 20px 32px 58px;border-radius:3px;box-shadow:0 14px 34px #000a,0 1px 0 #fff inset;background:linear-gradient(90deg,transparent 43px,#e0707a 43px 45px,transparent 45px),repeating-linear-gradient(transparent 0 31px,#a9c0dc 31px 32px),var(--paper)}
@@ -186,7 +186,7 @@ function home(err){const old=document.getElementById('n')?nm():'';document.body.
  <div class=label><label for=n>Name</label><input id=n maxlength=14 autocomplete=off value="${esc(old)}"><p class=err role=alert>${esc(err||'')}</p>
  <button class="btn go" onclick="mk(0)">Play with friends<small>You get a code to send them</small></button><button class=btn onclick="mk(1)">Play against bots<small>Play alone, no code needed</small></button></div>
  <div class="label join"><label for=c>Did a friend send you a code? Type it here</label><div class=two><input id=c maxlength=4 autocomplete=off autocapitalize=characters style="text-transform:uppercase;letter-spacing:4px"><button class=btn onclick="jn()">Join</button></div></div>
- <a href="credits.html">Photo credits</a></div>`}
+ <p class=made><b>Created by Bhima Aravind Tammana</b><br>© 2026 Bhima Aravind Tammana. All rights reserved.<br>Photos belong to their owners. <a href="credits.html">Photo credits</a></p></div>`}
 function mk(b){if(!nm())return home('Write your name first');s.emit('create',nm(),b,()=>{})}
 function jn(){const c=document.getElementById('c').value.trim();if(!nm())return home('Write your name first');s.emit('join',c,nm(),r=>r.error&&home(r.error))}
 
