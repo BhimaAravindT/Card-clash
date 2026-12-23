@@ -1,7 +1,7 @@
 // T20 Global. One card per line. Stats are approximate.
 // Row: [name, colour, role, Matches, Total Runs, Batting Average, Strike Rate, Highest Score, Wickets, wikipediaTitle?]
-// role sets the drawn portrait pose: b batter, w bowler, k keeper, a all rounder.
-// The last item is optional: the exact Wikipedia page title, only if the name alone finds the wrong page.
+// role is a note for you, the game does not show it: b batter, w bowler, k keeper, a all rounder.
+// The last item is optional: the name of the player's photo source, listed in photos.json. Leave it as it is.
 // To make the lowest value win a stat, write it as { n: 'Economy', lower: true }.
 module.exports = {
   title: "T20 Global",
@@ -35,10 +35,10 @@ module.exports = {
     ['Adam Zampa', '#c8c21a', 'w', 119, 80, 4.7, 100, 13, 154],
     ['Mitchell Marsh', '#c8c21a', 'a', 93, 2600, 35.13, 150, 119, 17],
     ['Marcus Stoinis', '#c8c21a', 'a', 87, 1416, 30.78, 140, 78, 53],
-    ['Tim David', '#c8c21a', 'b', 79, 1723, 32.5, 172, 102, 5, 'Tim David (cricketer)'],
+    ['Shane Watson', '#c8c21a', 'a', 58, 1462, 29.24, 145, 124, 48],
     ['Quinton de Kock', '#4aa83a', 'k', 110, 3095, 30.95, 138, 115, 0],
     ['David Miller', '#4aa83a', 'b', 140, 2804, 33.78, 140, 106, 0, 'David Miller (South African cricketer)'],
-    ['Heinrich Klaasen', '#4aa83a', 'k', 58, 1000, 23.25, 142, 81, 0],
+    ['Faf du Plessis', '#4aa83a', 'b', 50, 1528, 35.53, 134, 119, 0],
     ['Kagiso Rabada', '#4aa83a', 'w', 79, 184, 14.15, 110, 22, 83],
     ['Aiden Markram', '#4aa83a', 'b', 77, 1966, 31.7, 138, 86, 16],
     ['Kane Williamson', '#444444', 'b', 93, 2575, 33.44, 125, 95, 6],
@@ -50,13 +50,13 @@ module.exports = {
     ['Chris Gayle', '#8a3a2e', 'b', 79, 1899, 27.92, 137, 117, 20],
     ['Andre Russell', '#8a3a2e', 'a', 86, 1122, 22, 164, 71, 61],
     ['Sunil Narine', '#8a3a2e', 'w', 51, 100, 8, 110, 21, 52],
-    ['Nicholas Pooran', '#8a3a2e', 'k', 106, 2275, 26.14, 138, 98, 0],
+    ['Kieron Pollard', '#8a3a2e', 'a', 101, 1569, 25.3, 135, 75, 42],
     ['Wanindu Hasaranga', '#1b4f9c', 'w', 98, 831, 13.4, 140, 71, 161],
-    ['Pathum Nissanka', '#1b4f9c', 'b', 91, 2648, 31.15, 128, 107, 0],
+    ['Tillakaratne Dilshan', '#1b4f9c', 'b', 80, 1889, 28.19, 121, 104, 9],
     ['Lasith Malinga', '#1b4f9c', 'w', 84, 136, 3.47, 110, 27, 107],
     ['Rashid Khan', '#2a7ab0', 'w', 115, 622, 14.8, 140, 48, 193],
     ['Mohammad Nabi', '#2a7ab0', 'a', 152, 2448, 22.25, 140, 89, 109],
-    ['Rahmanullah Gurbaz', '#2a7ab0', 'k', 90, 2295, 25.5, 134, 100, 0],
+    ['Yuvraj Singh', '#1f78d1', 'a', 58, 1177, 28.02, 136, 77, 29],
     ['Shakib Al Hasan', '#0a7d4f', 'a', 129, 2551, 23.19, 122, 84, 149],
     ['Mustafizur Rahman', '#0a7d4f', 'w', 128, 119, 5.66, 90, 15, 160],
     ['Paul Stirling', '#169b62', 'b', 163, 3895, 26.31, 135, 115, 20],

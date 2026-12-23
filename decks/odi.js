@@ -1,7 +1,7 @@
 // ODI Greats. One card per line. Stats are approximate.
 // Row: [name, colour, role, Matches, Total Runs, Highest Score, Batting Average, Strike Rate, 100s, Wickets, wikipediaTitle?]
-// role sets the drawn portrait pose: b batter, w bowler, k keeper, a all rounder.
-// The last item is optional: the exact Wikipedia page title, only if the name alone finds the wrong page.
+// role is a note for you, the game does not show it: b batter, w bowler, k keeper, a all rounder.
+// The last item is optional: the name of the player's photo source, listed in photos.json. Leave it as it is.
 // To make the lowest value win a stat, write it as { n: 'Economy', lower: true }.
 module.exports = {
   title: "ODI Greats",
@@ -25,7 +25,7 @@ module.exports = {
     ['Jasprit Bumrah', '#1f78d1', 'w', 91, 111, 20, 9.25, 70, 0, 156],
     ['Ricky Ponting', '#c8c21a', 'b', 375, 13704, 164, 42, 80, 30, 3],
     ['Adam Gilchrist', '#c8c21a', 'k', 287, 9619, 172, 35.9, 96, 16, 0],
-    ['Michael Bevan', '#c8c21a', 'b', 232, 6912, 108, 53.6, 74, 6, 36],
+    ['Andrew Symonds', '#c8c21a', 'a', 198, 5088, 156, 39.75, 92, 6, 133],
     ['Steve Waugh', '#c8c21a', 'a', 325, 7569, 120, 32.9, 76, 3, 195],
     ['Glenn McGrath', '#c8c21a', 'w', 250, 115, 11, 3.83, 45, 0, 381],
     ['Shane Warne', '#c8c21a', 'w', 194, 1018, 55, 13.05, 75, 0, 293],

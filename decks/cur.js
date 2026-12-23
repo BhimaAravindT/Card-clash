@@ -1,7 +1,7 @@
 // Current Heroes. One card per line. Stats are approximate.
 // Row: [name, colour, role, Intl Matches, Intl Runs, Intl 100s, Intl Wickets, wikipediaTitle?]
-// role sets the drawn portrait pose: b batter, w bowler, k keeper, a all rounder.
-// The last item is optional: the exact Wikipedia page title, only if the name alone finds the wrong page.
+// role is a note for you, the game does not show it: b batter, w bowler, k keeper, a all rounder.
+// The last item is optional: the name of the player's photo source, listed in photos.json. Leave it as it is.
 // To make the lowest value win a stat, write it as { n: 'Economy', lower: true }.
 module.exports = {
   title: "Current Heroes",
@@ -39,24 +39,24 @@ module.exports = {
     ['Mark Wood', '#2f9be0', 'w', 146, 1006, 0, 253, 'Mark Wood (cricketer)'],
     ['Jonny Bairstow', '#2f9be0', 'k', 287, 11581, 23, 0],
     ['Kane Williamson', '#444444', 'b', 378, 19346, 48, 73],
-    ['Daryl Mitchell', '#444444', 'a', 216, 7541, 15, 27, 'Daryl Mitchell (New Zealand cricketer)'],
+    ['Tom Latham', '#444444', 'k', 302, 11888, 25, 0, 'Tom Latham (cricketer)'],
     ['Rachin Ravindra', '#444444', 'a', 118, 4232, 11, 63],
     ['Matt Henry', '#444444', 'w', 179, 1015, 0, 387, 'Matt Henry (cricketer)'],
-    ['Mitchell Santner', '#444444', 'a', 310, 3937, 1, 373],
+    ['Glenn Phillips', '#444444', 'a', 175, 5237, 7, 61, 'Glenn Phillips (cricketer)'],
     ['Kagiso Rabada', '#4aa83a', 'w', 261, 1761, 0, 613],
     ['Aiden Markram', '#4aa83a', 'b', 220, 8116, 12, 43],
-    ['Heinrich Klaasen', '#4aa83a', 'k', 122, 3245, 4, 0],
+    ['Keshav Maharaj', '#4aa83a', 'w', 178, 1830, 0, 358],
     ['Temba Bavuma', '#4aa83a', 'b', 163, 6934, 11, 1],
     ['Marco Jansen', '#4aa83a', 'a', 90, 1812, 0, 194],
     ['Babar Azam', '#2e8b3a', 'b', 361, 16203, 32, 2],
     ['Mohammad Rizwan', '#2e8b3a', 'k', 230, 9500, 9, 0],
     ['Shaheen Afridi', '#2e8b3a', 'w', 215, 959, 0, 411],
     ['Haris Rauf', '#2e8b3a', 'w', 154, 263, 0, 241],
-    ['Nicholas Pooran', '#8a3a2e', 'k', 180, 5300, 3, 0],
+    ['Shimron Hetmyer', '#8a3a2e', 'b', 160, 4154, 5, 0],
     ['Shai Hope', '#8a3a2e', 'k', 281, 11112, 29, 0],
     ['Jason Holder', '#8a3a2e', 'a', 303, 6198, 3, 429],
     ['Wanindu Hasaranga', '#1b4f9c', 'a', 173, 2169, 0, 278],
-    ['Pathum Nissanka', '#1b4f9c', 'b', 187, 6952, 13, 0],
+    ['Angelo Mathews', '#1b4f9c', 'a', 435, 15546, 19, 204],
     ['Rashid Khan', '#2a7ab0', 'w', 244, 2245, 0, 468],
     ['Mohammad Nabi', '#2a7ab0', 'a', 333, 6273, 2, 294],
     ['Mushfiqur Rahim', '#0a7d4f', 'k', 484, 16357, 23, 0],

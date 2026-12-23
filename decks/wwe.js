@@ -1,7 +1,7 @@
 // WWE Millennial Era. One card per line. Stats are approximate.
 // Row: [name, colour, role, Strength, Speed, Charisma, Stamina, Finisher, Title Reigns, wikipediaTitle?]
-// role sets the drawn portrait pose: w wrestler.
-// The last item is optional: a Wikimedia photo (File:...) from their wrestling days, or the exact Wikipedia page title.
+// role is a note for you, the game does not show it: w wrestler.
+// The last item is optional: the name of the player's photo source, listed in photos.json. Leave it as it is.
 // To make the lowest value win a stat, write it as { n: 'Economy', lower: true }.
 module.exports = {
   title: "WWE Millennial Era",
@@ -18,11 +18,11 @@ module.exports = {
     ['Triple H', '#6c3fb5', 'w', 88, 68, 90, 85, 88, 14, 'File:TripleH WrestlemaniaRevenge2.JPG'],
     ['Randy Orton', '#444', 'w', 82, 76, 80, 84, 94, 14, 'File:Orton WWE Champion.jpg'],
     ['Rey Mysterio', '#c0392b', 'w', 55, 98, 85, 80, 85, 6, 'File:ReyMysterio.jpg'],
-    ['Brock Lesnar', '#1f78d1', 'w', 99, 78, 70, 86, 98, 8, 'File:Brock Lesnar - WWE Champion.jpg'],
+    ['Brock Lesnar', '#1f78d1', 'w', 99, 78, 70, 86, 98, 8, 'File:Brock Lesnar in March 2015.jpg'],
     ['CM Punk', '#c8a21a', 'w', 75, 80, 92, 82, 85, 7, 'File:CM Punk RAW 800.jpg'],
     ['Edge', '#2e8b3a', 'w', 80, 78, 85, 84, 86, 31, 'File:AdamCopeland Edge2.jpg'],
     ['Shawn Michaels', '#6c3fb5', 'w', 78, 90, 95, 85, 92, 4, 'File:Shawn Michaels at WrestleMania XXIV.jpg'],
-    ['Hulk Hogan', '#444', 'w', 90, 55, 98, 75, 85, 12, 'File:Hoganlegdrop.jpg'],
+    ['Hulk Hogan', '#444', 'w', 90, 55, 98, 75, 85, 12, 'File:Hulk Hogan.jpg'],
     ['Kane', '#c0392b', 'w', 90, 60, 75, 88, 85, 4, 'File:Kane in February 2008 (cropped).jpg'],
     ['Big Show', '#1f78d1', 'w', 98, 40, 70, 80, 75, 8, 'File:Bigshow0902.jpg'],
     ['Kurt Angle', '#c8a21a', 'w', 85, 80, 82, 92, 88, 6, 'File:Kurt Angle 2005-08-21.jpg'],
@@ -31,7 +31,7 @@ module.exports = {
     ['Batista', '#444', 'w', 92, 65, 75, 85, 88, 6, 'File:Batista PR.jpeg'],
     ['Chris Jericho', '#c0392b', 'w', 72, 80, 92, 85, 86, 9, 'File:Jerichoentrance.jpg'],
     ['Eddie Guerrero', '#1f78d1', 'w', 68, 90, 90, 85, 82, 3, 'File:Eddie Guerrero on SmackDown cropped.jpg'],
-    ['Goldberg', '#c8a21a', 'w', 94, 70, 70, 55, 95, 3, 'File:DDP Goldberg 46.jpg'],
+    ['Goldberg', '#c8a21a', 'w', 94, 70, 70, 55, 95, 3, 'File:Bill goldberg.jpg'],
     ['Booker T', '#2e8b3a', 'w', 76, 82, 88, 82, 84, 6, 'File:Booker T principal.jpg'],
     ['Rob Van Dam', '#6c3fb5', 'w', 70, 92, 88, 80, 82, 4, 'File:Rob Van Dam AWR 2009 (cropped).JPG'],
     ['Jeff Hardy', '#444', 'w', 68, 90, 86, 80, 86, 5, 'File:Jeff Hardy 1999.jpg'],
@@ -39,26 +39,26 @@ module.exports = {
     ['Matt Hardy', '#1f78d1', 'w', 72, 85, 80, 82, 78, 6, 'File:Matt Hardy 1999.jpg'],
     ['Christian', '#c8a21a', 'w', 70, 82, 86, 82, 80, 13, 'File:Christian - September 2008.jpg'],
     ['Trish Stratus', '#2e8b3a', 'w', 60, 86, 92, 84, 80, 7, 'File:Trish Stratus and Ben Mulroney.jpg'],
-    ['Lita', '#6c3fb5', 'w', 58, 88, 90, 80, 82, 4, 'Lita (wrestler)'],
-    ['Chyna', '#444', 'w', 82, 68, 88, 78, 80, 3],
-    ['Rikishi', '#c0392b', 'w', 92, 50, 86, 70, 78, 5, 'File:Rikishi and Crash Holly 1999 WWF Smackdown (WWE) (cropped).jpg'],
+    ['Lita', '#6c3fb5', 'w', 58, 88, 90, 80, 82, 4, 'File:Amy \'Lita\' Dumas crop.jpg'],
+    ['Chyna', '#444', 'w', 82, 68, 88, 78, 80, 3, 'File:Chyna.jpg'],
+    ['Rikishi', '#c0392b', 'w', 92, 50, 86, 70, 78, 5, 'File:Solofa Fatu3.jpg'],
     ['Mark Henry', '#1f78d1', 'w', 98, 50, 76, 80, 82, 4, 'File:Mark Henry and Tony Atlas.jpg'],
     ['JBL', '#c8a21a', 'w', 88, 58, 86, 80, 80, 3, 'File:John Bradshaw Layfield.jpg'],
     ['Shelton Benjamin', '#2e8b3a', 'w', 80, 92, 70, 82, 80, 5, 'File:Shelton Benjamin ROH World Tag Team Champion.jpg'],
     ['Kevin Nash', '#6c3fb5', 'w', 88, 52, 88, 70, 82, 6, 'File:DDP Nash.jpg'],
-    ['Scott Hall', '#444', 'w', 82, 62, 90, 70, 80, 5],
+    ['Scott Hall', '#444', 'w', 82, 62, 90, 70, 80, 5, 'File:Razor Ramon IC Champ.jpg'],
     ['X-Pac', '#c0392b', 'w', 62, 90, 82, 80, 80, 6, 'File:X-Pac 111007.jpg'],
-    ['Road Dogg', '#1f78d1', 'w', 65, 70, 90, 76, 76, 7],
-    ['Billy Gunn', '#c8a21a', 'w', 76, 68, 80, 78, 80, 6, 'File:Billy Gunn in 1996.jpg'],
+    ['Road Dogg', '#1f78d1', 'w', 65, 70, 90, 76, 76, 7, 'File:B.G.JamesLockdown.jpg'],
+    ['Billy Gunn', '#c8a21a', 'w', 76, 68, 80, 78, 80, 6, 'File:Billy Gunn in Mannheim.JPG'],
     ['Bubba Ray Dudley', '#2e8b3a', 'w', 90, 55, 84, 80, 80, 20, 'File:Bubbaray0901.jpg'],
     ['D-Von Dudley', '#6c3fb5', 'w', 84, 60, 82, 80, 78, 20, 'File:D-Von2009.jpg'],
-    ['Ken Shamrock', '#444', 'w', 88, 70, 70, 82, 78, 2],
-    ['Val Venis', '#c0392b', 'w', 72, 68, 82, 74, 70, 3, 'File:Val Venis 2003.jpg'],
+    ['Ken Shamrock', '#444', 'w', 88, 70, 70, 82, 78, 2, 'File:WWE - Manchester 040498 (5).jpg'],
+    ['Val Venis', '#c0392b', 'w', 72, 68, 82, 74, 70, 3, 'File:ValVenis chalkphoto.jpg'],
     ['Umaga', '#1f78d1', 'w', 90, 60, 72, 80, 82, 3, 'File:UMAGA.jpg'],
     ['The Miz', '#c8a21a', 'w', 72, 76, 92, 82, 80, 8, 'File:Tha Miz.jpg'],
     ['Kofi Kingston', '#2e8b3a', 'w', 72, 92, 84, 82, 82, 15, 'File:Kofi Kingston Rosemont IL 031108.jpg'],
     ['Carlito', '#6c3fb5', 'w', 66, 80, 86, 78, 72, 4, 'File:WWE Smackdown carlito (33661061).jpg'],
-    ['Mr. Kennedy', '#444', 'w', 74, 70, 88, 76, 76, 2, 'File:Kennedy-dominates-Holly,-RLA-Melb-10.11.2007.jpg'],
+    ['Mr. Kennedy', '#444', 'w', 74, 70, 88, 76, 76, 2, 'File:KennedySmackdown.jpg'],
     ['Shane McMahon', '#c0392b', 'w', 72, 76, 86, 86, 78, 4, 'File:Shane-07 b.jpg'],
     ['Big Bossman', '#1f78d1', 'w', 88, 58, 76, 76, 72, 4, 'File:Big Boss Man.jpg']
   ]

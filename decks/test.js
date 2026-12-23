@@ -1,7 +1,7 @@
 // Test Legends. One card per line. Stats are approximate.
 // Row: [name, colour, role, Matches, Total Runs, Highest Score, Batting Average, 100s, Wickets, Catches, wikipediaTitle?]
-// role sets the drawn portrait pose: b batter, w bowler, k keeper, a all rounder.
-// The last item is optional: the exact Wikipedia page title, only if the name alone finds the wrong page.
+// role is a note for you, the game does not show it: b batter, w bowler, k keeper, a all rounder.
+// The last item is optional: the name of the player's photo source, listed in photos.json. Leave it as it is.
 // To make the lowest value win a stat, write it as { n: 'Economy', lower: true }.
 module.exports = {
   title: "Test Legends",
@@ -30,7 +30,7 @@ module.exports = {
     ['Steve Smith', '#c8c21a', 'b', 128, 11075, 239, 55.09, 37, 19, 225, 'Steve Smith (cricketer, born 1989)'],
     ['Matthew Hayden', '#c8c21a', 'b', 103, 8625, 380, 50.73, 30, 0, 128],
     ['Allan Border', '#c8c21a', 'b', 156, 11174, 205, 50.56, 27, 39, 156],
-    ['Greg Chappell', '#c8c21a', 'b', 87, 7110, 247, 53.86, 24, 47, 122],
+    ['Michael Clarke', '#c8c21a', 'b', 115, 8643, 329, 49.1, 28, 31, 134, 'Michael Clarke (cricketer)'],
     ['Hashim Amla', '#4aa83a', 'b', 124, 9282, 311, 46.64, 28, 0, 108],
     ['Graeme Smith', '#4aa83a', 'b', 117, 9265, 277, 48.25, 27, 8, 169],
     ['Jacques Kallis', '#4aa83a', 'b', 166, 13289, 224, 55.37, 45, 292, 200],
@@ -44,7 +44,7 @@ module.exports = {
     ['James Anderson', '#2f9be0', 'w', 188, 1353, 81, 8.96, 0, 704, 107, 'James Anderson (cricketer)'],
     ['Ben Stokes', '#2f9be0', 'b', 122, 7273, 258, 34.46, 14, 252, 115],
     ['Garry Sobers', '#8a3a2e', 'b', 93, 8032, 365, 57.78, 26, 235, 109],
-    ['Malcolm Marshall', '#8a3a2e', 'w', 81, 1810, 92, 18.85, 0, 376, 25],
+    ['Michael Holding', '#8a3a2e', 'w', 60, 910, 73, 13.78, 0, 249, 22],
     ['Brian Lara', '#8a3a2e', 'b', 131, 11953, 400, 52.88, 34, 0, 164],
     ['Viv Richards', '#8a3a2e', 'b', 121, 8540, 291, 50.23, 24, 32, 122],
     ['Curtly Ambrose', '#8a3a2e', 'w', 98, 1439, 53, 12.4, 0, 405, 18],
@@ -56,7 +56,7 @@ module.exports = {
     ['Inzamam-ul-Haq', '#2e8b3a', 'b', 120, 8830, 329, 49.6, 25, 0, 81],
     ['Younis Khan', '#2e8b3a', 'b', 118, 10099, 313, 52.05, 34, 9, 139],
     ['Brendon McCullum', '#444', 'b', 101, 6453, 302, 38.64, 12, 1, 198],
-    ['Richard Hadlee', '#444', 'w', 86, 3124, 151, 27.16, 2, 431, 39],
+    ['Richard Hadlee', '#444', 'w', 86, 3124, 151, 27.16, 2, 431, 39, 'File:Richard Hadlee, 1973.png'],
     ['Kane Williamson', '#444', 'b', 110, 9515, 251, 54.06, 33, 30, 96],
     ['Muttiah Muralitharan', '#1b4f9c', 'w', 133, 1256, 67, 11.67, 0, 800, 72],
     ['Kumar Sangakkara', '#1b4f9c', 'k', 134, 12400, 319, 57.4, 38, 0, 182],
