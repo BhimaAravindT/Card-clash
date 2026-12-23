@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Card Clash</title>
+<style>
+:root{--bg:#f6f4ef;--fg:#1c1c1c;--card:#fff;--ac:#1f6f4a;--mu:#777;--bd:#ddd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#161a18;--fg:#eee;--card:#222826;--ac:#4cc38a;--mu:#9a9a9a;--bd:#3a423e}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:16px;max-width:480px;margin:auto}
+h1{font-size:22px;margin:8px 0 16px}select,input,.btn{font:inherit;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);width:100%;margin:4px 0}
+.btn.go{background:var(--ac);color:#fff;border:0;font-weight:600}.btn:disabled{opacity:.5}
+.mu{color:var(--mu);font-size:14px}.c{text-align:center}.err{color:#c0392b}.pl{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)}.out{opacity:.4;text-decoration:line-through}
+.code{font-size:36px;letter-spacing:6px;font-weight:700;text-align:center;margin:8px 0}
+.tc{position:relative;background:var(--card);border:6px solid var(--c);border-radius:14px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.25);margin:12px auto;max-width:300px;animation:deal .7s cubic-bezier(.2,.8,.2,1) both}
+.ph{position:relative;overflow:hidden;height:150px;background:#d9c79a}
+.ph svg{position:absolute;inset:0;width:100%;height:100%;filter:sepia(.35) contrast(1.05)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;opacity:0;transition:opacity .4s;filter:sepia(.28) contrast(1.06) saturate(.9)}.ph img.on{opacity:1}
+.ph::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 24px rgba(60,35,10,.55);pointer-events:none;z-index:1}
+.rib{position:absolute;top:0;left:0;z-index:2;background:#fff;color:#333;font-size:9px;font-weight:700;padding:3px 12px 3px 6px;clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}
+.nm{background:var(--c);color:#fff;text-shadow:0 1px 2px #0008;text-align:center;font-weight:700;padding:6px 4px;font-size:15px;text-transform:uppercase}
+.st{padding:6px}.row{display:flex;justify-content:space-between;width:100%;padding:9px 8px;border:1px solid transparent;border-radius:8px;background:none;color:var(--fg);font:inherit;text-align:left}
+.row.pick{border-color:var(--c);margin:2px 0;cursor:pointer}.row.pick:active{background:var(--c);color:#fff}.row.sel{background:var(--c);color:#fff;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mini{margin:0;max-width:none;animation:flipin .6s var(--d) both}
+.mini .ph{height:72px}.mini .row{padding:4px 6px;font-size:12px}.mini .nm{font-size:11px;padding:4px 2px}
+.mini.w{animation:flipin .6s var(--d) both,win .6s 1.9s forwards}.mini.l{animation:flipin .6s var(--d) both,lose .5s 2.1s forwards}
+.back{position:absolute;inset:0;z-index:3;background:repeating-linear-gradient(45deg,var(--c),var(--c) 8px,#0004 8px,#0004 16px);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:20px;animation:backhide .7s var(--d) both}
+.who{position:absolute;top:2px;right:4px;z-index:4;font-size:10px;background:#000a;color:#fff;border-radius:6px;padding:1px 5px}
+.msg{text-align:center;font-weight:700;font-size:18px;animation:fadein .5s 2s both}
+.packs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pk{font:inherit;text-align:left;padding:10px;border-radius:12px;border:2px solid var(--bd);border-left:6px solid var(--t);background:var(--card);color:var(--fg);display:flex;flex-direction:column;gap:2px;cursor:pointer}.pk span{font-size:11px;color:var(--mu)}.pk.on{border-color:var(--t);box-shadow:0 0 0 2px var(--t)}
+.gl{margin:10px 0}.fan{display:flex;justify-content:center;margin:14px 0 8px}.gc{width:24%;margin:0 -4px;border:3px solid var(--c);border-radius:8px;overflow:hidden;background:var(--card);box-shadow:0 4px 10px rgba(0,0,0,.3)}.gc .ph{height:64px}.gc .nm{font-size:8px;padding:3px 1px}
+@keyframes deal{from{transform:translateY(-70px) rotateY(90deg) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes flipin{from{transform:rotateY(90deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
+@keyframes backhide{0%,55%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes win{to{transform:scale(1.06);box-shadow:0 0 0 4px gold,0 0 26px gold}}
+@keyframes lose{to{opacity:.35;transform:scale(.93)}}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style></head><body><h1>Card Clash</h1><div id="app"><p class=mu>Loading cards...</p></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const s=io(),app=document.getElementById('app');let S=null,DECKS={},busy=false,lastSeq=0,peek={};
+const LEVELS=[['Easy',1],['Medium',2],['Hard',3]];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+// Drawn sepia portrait. It sits under the photo and shows whenever the photo is missing or still loading.
+function art(c,k){const w=k==='wwe',cc=c.c,seed=[...c.n].reduce((a,x)=>a+x.charCodeAt(0),0),sk=['#e0b48c','#c58c5e','#a86f45','#8a5a38'][seed%4],fl=seed%2&&!w;
+const role=c.r==='k'?'keep':c.r==='w'?'bowl':'bat';
+let crowd='';const pal=[cc,'#f4f1ea','#555','#a33'];for(let r=0;r<3;r++)for(let i=0;i<26;i++)crowd+=`<circle cx="${i*4.7+(r%2)*2.3}" cy="${8+r*8}" r="2.1" fill="${pal[(seed+i*3+r)%4]}" opacity=".45"/>`;
+const W='#f4f1ea',st='stroke-linecap="round" stroke-linejoin="round" fill="none"';let fig='';
+if(w)fig=`<g ${st}><line x1="52" y1="62" x2="50" y2="86" stroke="#2b2b2b" stroke-width="9"/><line x1="68" y1="62" x2="70" y2="86" stroke="#2b2b2b" stroke-width="9"/><polyline points="45,36 32,30 34,14" stroke="${sk}" stroke-width="8"/><polyline points="75,36 88,30 86,14" stroke="${sk}" stroke-width="8"/></g><rect x="49" y="54" width="22" height="14" rx="3" fill="${cc}"/><path d="M44 34L76 34L70 56L50 56Z" fill="${sk}"/><circle cx="34" cy="12" r="5" fill="${sk}"/><circle cx="86" cy="12" r="5" fill="${sk}"/><circle cx="60" cy="24" r="7.5" fill="${sk}"/><rect x="52" y="19" width="16" height="4" fill="${cc}"/><rect x="54" y="50" width="12" height="7" rx="2" fill="#d4af37" stroke="#7a5c12"/>`;
+else if(role==='bowl')fig=`<g ${st}><polyline points="54,56 66,68 78,78" stroke="${W}" stroke-width="7"/><polyline points="52,58 44,68 46,82" stroke="${W}" stroke-width="7"/><line x1="46" y1="82" x2="41" y2="83" stroke="#222" stroke-width="4"/><line x1="78" y1="78" x2="83" y2="79" stroke="#222" stroke-width="4"/><line x1="58" y1="34" x2="64" y2="9" stroke="${W}" stroke-width="5"/><line x1="50" y1="37" x2="36" y2="46" stroke="${W}" stroke-width="5"/></g><path d="M50 32L62 34L60 58L48 56Z" fill="${W}"/><path d="M52 32L56 38L60 33Z" fill="${cc}"/><circle cx="64" cy="6" r="3.2" fill="#b22"/><circle cx="54" cy="26" r="6.5" fill="${sk}"/><path d="M47 25Q54 16 61 25Q54 21 47 25Z" fill="${cc}"/>`;
+else if(role==='keep')fig=`<g ${st}><line x1="94" y1="56" x2="94" y2="78" stroke="#e9e2c8" stroke-width="2"/><line x1="98" y1="56" x2="98" y2="78" stroke="#e9e2c8" stroke-width="2"/><line x1="102" y1="56" x2="102" y2="78" stroke="#e9e2c8" stroke-width="2"/><polyline points="56,64 50,74 58,80" stroke="${W}" stroke-width="8"/><polyline points="64,64 72,72 66,80" stroke="${W}" stroke-width="8"/><line x1="66" y1="50" x2="80" y2="62" stroke="${W}" stroke-width="5"/></g><path d="M52 44L66 44L68 66L52 66Z" fill="${W}"/><circle cx="82" cy="63" r="5.5" fill="#d9a441"/><circle cx="61" cy="38" r="6.5" fill="${sk}"/><path d="M54 37Q61 28 68 37Q61 33 54 37Z" fill="${cc}"/>`;
+else fig=`<g ${st}><line x1="54" y1="56" x2="47" y2="80" stroke="${W}" stroke-width="7"/><line x1="62" y1="56" x2="70" y2="80" stroke="${W}" stroke-width="7"/><line x1="47" y1="80" x2="42" y2="81" stroke="#222" stroke-width="4"/><line x1="70" y1="80" x2="75" y2="81" stroke="#222" stroke-width="4"/><line x1="62" y1="36" x2="72" y2="42" stroke="${W}" stroke-width="5"/><line x1="72" y1="42" x2="82" y2="26" stroke="#9a6b3c" stroke-width="4"/><line x1="80" y1="28" x2="88" y2="12" stroke="#c99a5a" stroke-width="8"/></g><path d="M51 32L63 32L66 58L50 58Z" fill="${W}"/><path d="M53 32L57 38L61 32Z" fill="${cc}"/><circle cx="57" cy="25" r="6.5" fill="${sk}"/><path d="M50 24Q57 14 64 24Q57 20 50 24Z" fill="${cc}"/>`;
+return `<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="90" fill="#d9c79a"/><rect width="120" height="34" fill="#b9a574"/>${crowd}<rect y="66" width="120" height="24" fill="#8c9462"/><polygon points="38,90 82,90 72,66 48,66" fill="#c9b27c"/><g${fl?' transform="translate(120,0) scale(-1,1)"':''}>${fig}</g></svg>`}
+
+// Real photos from Wikipedia, or a chosen File: photo from Wikimedia. One request per pack, cached in localStorage so each phone asks only once.
+const PH={},asked={};
+function loadPhotos(k){if(asked[k]||!DECKS[k])return;asked[k]=1;
+ const need=DECKS[k].cards.map(c=>c.w).filter(t=>{let v=null;try{v=localStorage.getItem('ph2:'+t)}catch(e){}if(v!==null){PH[t]=v;return false}return true});
+ if(!need.length)return hydrate();
+ fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages|imageinfo&piprop=thumbnail&pithumbsize=400&pilimit=50&iiprop=url&iiurlwidth=400&titles='+encodeURIComponent(need.join('|')))
+ .then(r=>r.json()).then(j=>{const q=j.query||{},alias={},pages={};(q.normalized||[]).concat(q.redirects||[]).forEach(a=>alias[a.from]=a.to);Object.values(q.pages||{}).forEach(p=>pages[p.title]=p);
+  need.forEach(t=>{let x=t;for(let n=0;alias[x]&&n<4;n++)x=alias[x];const p=pages[x];PH[t]=p&&(p.thumbnail?p.thumbnail.source:p.imageinfo&&p.imageinfo[0].thumburl)||'';try{localStorage.setItem('ph2:'+t,PH[t])}catch(e){}});hydrate()})
+ .catch(()=>{asked[k]=0})}// not cached on failure, so the next screen tries again
+function hydrate(){document.querySelectorAll('img[data-w]:not([src])').forEach(im=>{const u=PH[im.dataset.w];if(u){im.onload=()=>{aim(im);im.classList.add('on')};im.src=u}})}
+// Crops the photo so the face sits in the middle of the frame, a little above centre. Without a face point the CSS default stays.
+function aim(im){if(!im.dataset.f)return;const [fx,fy,fh]=im.dataset.f.split(' ').map(v=>v/100),W=im.naturalWidth,H=im.naturalHeight,bw=im.clientWidth,bh=im.clientHeight;if(!W||!bw)return;
+ const k=Math.max(bw/W,bh/H),pos=(box,size,f,at)=>size-box<1?50:Math.min(100,Math.max(0,(f*size-at*box)/(size-box)*100));
+ const px=pos(bw,W*k,fx,.5),py=pos(bh,H*k,fy,.45);im.style.objectPosition=px+'% '+py+'%';
+ // Small faces in action shots: zoom in around the face until it fills about 40% of the frame, at most 2.5 times.
+ const z=fh?Math.min(2.5,Math.max(1,.4*bh/(fh*H*k))):1;if(z>1){const ox=(bw-W*k)*px/100,oy=(bh-H*k)*py/100;im.style.transformOrigin=(ox+fx*W*k)+'px '+(oy+fy*H*k)+'px';im.style.transform='scale('+z+')'}}
+new MutationObserver(hydrate).observe(app,{childList:true});
+
+const photo=c=>`<div class=ph>${art(c,S.deckKey)}<img data-w="${esc(c.w)}" data-f="${c.f||''}" alt=""></div>`;
+function tc(c,o={}){const D=DECKS[S.deckKey],mini=o.mini;
+ return `<div class="tc ${mini?'mini '+(o.cls||''):''}" style="--c:${esc(c.c)};--d:${o.d||0}s">${mini?`<div class=back>?</div><div class=who>${esc(o.who)}</div>`:''}<div class=rib>${esc(D.rib)}</div>
+ ${photo(c)}<div class=nm>${esc(c.n)}</div>
+ <div class=st>${D.stats.map((st,i)=>`<button class="row ${o.pick?'pick':''} ${o.sel===i?'sel':''}" ${o.pick?`onclick="s.emit('pick',${i})"`:'disabled'}><span>${esc(st.n)}</span><b>${c.s[i]}</b></button>`).join('')}</div></div>`}
+function glimpse(k){const D=DECKS[k];if(!peek[k])peek[k]=shuffle(D.cards.slice()).slice(0,4);
+ return `<div class=gl><div class=mu>${esc(D.blurb)}</div><div class=fan>${peek[k].map((c,i)=>`<div class=gc style="--c:${esc(c.c)};transform:rotate(${(i-1.5)*7}deg) translateY(${Math.abs(i-1.5)*5}px)">${photo(c)}<div class=nm>${esc(c.n)}</div></div>`).join('')}</div><p class=mu>${D.cards.length} cards. Stats: ${D.stats.map(s=>esc(s.n)).join(', ')}.</p><button class=btn onclick="peek[S.deckKey]=0;draw()">Peek at other cards</button></div>`}
+
+const nm=()=>document.getElementById('n').value.trim();
+function home(err){app.innerHTML=`<input id=n placeholder="Your name" maxlength=14><button class="btn go" onclick="mk(0)">Create room for friends</button><button class=btn onclick="mk(1)">Play against bots</button>
+<p class=mu>Or join a friend</p><input id=c placeholder="Room code" maxlength=4 style="text-transform:uppercase"><button class=btn onclick="jn()">Join room</button><p class=err>${esc(err||'')}</p>`}
+function mk(b){if(!nm())return home('Enter your name');s.emit('create',nm(),b,()=>{})}
+function jn(){const c=document.getElementById('c').value.trim();if(!nm())return home('Enter your name');s.emit('join',c,nm(),r=>r.error&&home(r.error))}
+const pls=()=>S.players.map(p=>`<div class="pl ${p.out?'out':''}"><span>${esc(p.name)}${p.you?' (you)':''}${p.name===S.turnName&&S.phase==='play'?' *':''}</span><span>${S.phase==='play'?p.count+' cards':''}</span></div>`).join('');
+function showReveal(l){const tie=!l.rows.some(r=>r.won);
+ app.innerHTML=`<p class="mu c">Stat: <b>${esc(DECKS[S.deckKey].stats[l.i].n)}</b></p><div class=grid>${l.rows.map((r,k)=>tc(r.card,{mini:1,sel:l.i,who:r.name,d:k*.45,cls:tie?'':(r.won?'w':'l')})).join('')}</div><p class=msg>${l.winner?esc(l.winner)+' takes the cards':'Tie. Cards go to the pot'}</p>`}
+s.on('state',st=>{S=st;loadPhotos(st.deckKey);if(st.phase==='lobby')lastSeq=0;
+ if(st.last&&st.last.seq>lastSeq){lastSeq=st.last.seq;busy=true;showReveal(st.last);setTimeout(()=>{busy=false;S&&draw()},3600)}else if(!busy)draw()});
+function draw(){const D=DECKS[S.deckKey],hasBots=S.players.some(p=>p.bot);
+ if(S.phase==='lobby'){app.innerHTML=`<div class="mu c">Room code</div><div class=code>${S.code}</div>${pls()}
+ ${S.isHost?`<p class=mu>Choose a pack</p><div class=packs>${Object.entries(DECKS).map(([k,d])=>`<button class="pk ${k===S.deckKey?'on':''}" style="--t:${esc(d.theme)}" onclick="s.emit('deck','${k}')"><b>${esc(d.title)}</b><span>${esc(d.tag)}</span></button>`).join('')}</div>${glimpse(S.deckKey)}
+ <p class=mu>Bot level</p><select onchange="s.emit('level',this.value)">${LEVELS.map(([t,v])=>`<option value=${v} ${v===S.level?'selected':''}>${t}</option>`).join('')}</select>
+ <button class=btn onclick="s.emit('addbot')" ${S.players.length>=6?'disabled':''}>Add a bot</button><button class=btn onclick="s.emit('rmbot')" ${hasBots?'':'disabled'}>Remove a bot</button>
+ <button class="btn go" onclick="s.emit('start')" ${S.players.length<2?'disabled':''}>Start game</button><p class=mu>A game ends after ${S.maxRounds} rounds and the player with the most cards wins.</p>`
+ :`<p class=mu>Pack: <b>${esc(D.title)}</b>${hasBots?`. Bot level: <b>${LEVELS[S.level-1][0]}</b>`:''}</p>${glimpse(S.deckKey)}<p class=mu>Waiting for the host to start.</p>`}`}
+ else if(S.phase==='play'){app.innerHTML=`<p class=mu>Round ${S.round+1} of ${S.maxRounds}</p>${pls()}${S.pot?`<p class=mu>Pot: ${S.pot} cards</p>`:''}<p><b>${S.myTurn?'Your turn. Pick a stat.':esc(S.turnName)+' is choosing a stat.'}</b></p>${S.top?tc(S.top,{pick:S.myTurn}):'<p class=mu>You are out of cards.</p>'}`}
+ else{app.innerHTML=`<h2 class=c>${S.winnerName==='Nobody'?'It is a draw':esc(S.winnerName)+' wins!'}</h2>${S.timeUp?`<p class="mu c">Time up after ${S.maxRounds} rounds. The most cards wins.</p>`:''}${pls()}${S.isHost?`<button class="btn go" onclick="s.emit('again')">Back to lobby</button>`:'<p class=mu>Waiting for the host.</p>'}`}
+ app.insertAdjacentHTML('beforeend','<button class=btn onclick="leave()">Leave game</button>')}
+// A fresh connection makes the server treat us as gone: lobby seat freed, or cards to the pot mid game.
+function leave(){if(S.phase==='play'&&!confirm('Leave this game? Your cards go to the pot.'))return;S=null;busy=false;lastSeq=0;s.disconnect().connect();home()}
+fetch('/decks.json').then(r=>r.json()).then(d=>{DECKS=d;home()});
+</script></body></html>
