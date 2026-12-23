@@ -8,8 +8,8 @@ app.get('/decks.json', (req, res) => res.json(decks));
 const count = { since: new Date(), people: new Set(), cards: 0, book: 0 };
 app.get('/stats', (req, res) => {
   const live = Object.values(rooms).filter(r => r.phase === 'play'), when = count.since.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
-  res.set('Cache-Control', 'no-store').send(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="30"><title>Card Clash players</title>
-<body style="font:20px/1.7 system-ui;max-width:460px;margin:30px auto;padding:0 20px"><h1>Card Clash players</h1>
+  res.set('Cache-Control', 'no-store').send(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="30"><title>Last Bench players</title>
+<body style="font:20px/1.7 system-ui;max-width:460px;margin:30px auto;padding:0 20px"><h1>Last Bench players</h1>
 <h2>Right now</h2>People with the game open: <b>${io.engine.clientsCount}</b><br>People in a game: <b>${live.reduce((n, r) => n + humans(r).filter(p => !p.away).length, 0)}</b><br>Games being played: <b>${live.length}</b>
 <h2>Since ${when}</h2>People who played: <b>${count.people.size}</b><br>Stat card games: <b>${count.cards}</b><br>Book cricket games: <b>${count.book}</b>
 <p><small>Bots are not counted. A person who closes the game and opens it again counts again. The totals start again when the server sleeps or restarts.</small></p>`);

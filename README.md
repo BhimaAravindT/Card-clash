@@ -1,4 +1,4 @@
-# Card Clash
+# Last Bench
 
 A stat card game for cricket and WWE. Play with friends online or against bots, right from your phone.
 
@@ -30,7 +30,7 @@ Then open http://localhost:3000
 
         git init
         git add .
-        git commit -m "Card Clash"
+        git commit -m "Last Bench"
         git branch -M main
         git remote add origin https://github.com/YOUR-NAME/card-clash.git
         git push -u origin main
