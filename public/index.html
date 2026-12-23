@@ -18,8 +18,13 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .edge{position:absolute;inset:0;box-shadow:inset 0 0 22vmin #1c0b03c4}
 .cut{position:absolute;font:700 30px/1 Hand,cursive;color:#2b1409a8;text-shadow:0 1px 0 #d59a6166;white-space:nowrap}
 #app{position:relative;z-index:1;min-height:100%;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center}
-#snd{position:fixed;z-index:9;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
+#tools{position:fixed;z-index:9;display:flex;gap:8px;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
 .tag{min-height:40px;border:0;background:#ecd9ae;color:#5a3a1c;padding:6px 12px;border-radius:3px;font-size:15px;box-shadow:0 2px 5px #0006;transform:rotate(-1deg)}
+
+.tip{background:#ffe9a3;color:#3b2310;padding:8px 12px;line-height:1.4;font-size:17px;box-shadow:0 2px 5px #0005;transform:rotate(-.6deg);margin:12px 0 0}.sub+.tip{margin:0 0 12px}.page p.tip{margin:12px 0 0}
+.btn small{display:block;font-weight:400;font-size:16px;line-height:1.3}
+dialog{width:min(94vw,560px);max-height:88dvh;overflow:auto;border:0;border-radius:4px;padding:20px 22px;background:var(--paper);color:var(--ink);box-shadow:0 16px 40px #000c}dialog::backdrop{background:#1c0b03b3}
+dialog h2{margin:18px 0 4px;font-size:22px;color:var(--red)}dialog h2:first-child{margin-top:0}dialog dl{margin:0}dialog dt{font-weight:700;margin-top:8px}dialog dd{margin:0}dialog form{position:sticky;bottom:-20px;padding-bottom:12px;background:var(--paper)}
 
 /* Home: a school notebook covered in brown paper, with a name label. */
 .cover{position:relative;width:min(100%,470px);min-height:min(680px,calc(100dvh - 28px));border-radius:4px 14px 14px 4px;padding:46px 24px 24px 44px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#0004 0 3px,transparent 3px 20px,#0002 22px,transparent 26px),linear-gradient(135deg,#c3935c,#a87440 60%,#96642f);box-shadow:6px 8px 0 -2px #e9dfc5,7px 9px 0 -1px #9a8a68,16px 24px 40px #000a;color:#3b2310;transform:rotate(-1.2deg)}
@@ -67,7 +72,7 @@ input:focus{border-bottom-style:solid;background:#e9eefb}input::placeholder{colo
 /* The desk while playing. It always fills the screen exactly. */
 body.play{overflow:hidden}
 body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-start;padding-inline:0}
-.bar{align-self:stretch;display:flex;gap:10px;align-items:center;padding:0 12px;color:var(--chalk);font-size:17px;min-height:40px;padding-right:110px}
+.bar{align-self:stretch;display:flex;gap:10px;align-items:center;padding:0 12px;color:var(--chalk);font-size:16px;min-height:40px;padding-right:158px}
 .seats{align-self:stretch;display:flex;justify-content:space-evenly;padding:8px 6px 0}
 .seat{position:relative;display:flex;flex-direction:column;align-items:center;flex:0 1 150px;min-width:0;color:var(--chalk);text-shadow:0 1px 3px #000}
 .pile{position:relative;width:38px;height:50px;transform:rotate(var(--r,3deg))}.pile .bk{position:absolute;width:38px;height:50px}
@@ -112,7 +117,7 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 @keyframes leaf{0%{transform:rotateY(0)}99%{opacity:1}100%{transform:rotateY(-179deg);opacity:0}}
 @keyframes ring{to{border-color:var(--red);color:var(--red)}}
 /* A phone on its side: photo on the left, stats on the right. */
-@media(max-height:540px) and (orientation:landscape){.hand{--w:min(66vw,560px);flex:1 1 auto;max-height:250px}.hand .card{display:grid;grid-template-columns:42% 1fr;grid-template-rows:1fr auto}.hand .ph{aspect-ratio:auto}.hand .st{grid-column:2;grid-row:1/3}.seats{padding-top:0}.bar{position:absolute;top:8px}.seats{padding-inline:130px}.say{margin:2px;font-size:17px}.mecount{position:absolute;left:14px;bottom:10px;width:84px;line-height:1.2}.t{width:min(calc((100dvh - 200px)*.66),var(--tw),16vw)}}
+@media(max-height:540px) and (orientation:landscape){.hand{--w:min(66vw,560px);flex:1 1 auto;max-height:250px}.hand .card{display:grid;grid-template-columns:42% 1fr;grid-template-rows:1fr auto}.hand .ph{aspect-ratio:auto}.hand .st{grid-column:2;grid-row:1/3}.seats{padding-top:0}.bar{position:absolute;top:8px}.seats{padding-inline:170px}.say{margin:2px;font-size:17px}.mecount{position:absolute;left:14px;bottom:10px;width:84px;line-height:1.2}.t{width:min(calc((100dvh - 200px)*.66),var(--tw),16vw)}}
 @media(max-height:540px) and (orientation:landscape){.desk{--h:calc(100dvh - 190px)}.shut span{font-size:12px;padding:4px 8px}.leaf{font-size:12px}.open .stamp{font-size:32px}}
 .st{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 @keyframes turn{to{transform:rotate(1turn)}}
@@ -128,7 +133,30 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 <div class="room" aria-hidden="true"><div class="sun"></div>
 <span class="cut" style="left:5%;top:24%;transform:rotate(-9deg)">10 B</span><span class="cut" style="right:4%;top:33%;transform:rotate(7deg);font-size:24px">SACHIN 200*</span><span class="cut" style="left:4%;bottom:9%;transform:rotate(-86deg) translateX(40%);transform-origin:left;font-size:22px">last bench</span><span class="cut" style="right:9%;bottom:20%;transform:rotate(-12deg)">WWF</span><span class="cut" style="left:7%;top:52%;transform:rotate(4deg);font-size:26px">|||| ||||  ||</span>
 <div class="fan"></div><div class="edge"></div></div>
-<button id="snd" class="tag" onclick="toggleSound()"></button>
+<div id="tools"><button class="tag" onclick="document.getElementById('help').showModal()">Help</button><button id="snd" class="tag" onclick="toggleSound()"></button></div>
+<dialog id="help" aria-label="Help">
+<h2 tabindex="-1" autofocus style="outline:0">Start here</h2><dl>
+<dt>Play against bots</dt><dd>Play alone. The computer is your opponent. No friend and no code needed.</dd>
+<dt>Play with friends</dt><dd>Opens a room and gives you a 4 letter code. Send the code to your friends and wait for them.</dd>
+<dt>Join</dt><dd>Only if a friend sent you a code. Type the code, then press Join.</dd></dl>
+<h2>In the room</h2><dl>
+<dt>Play against a bot now</dt><dd>No friend yet? This starts a game with the computer at once.</dd>
+<dt>Stat cards or Book cricket</dt><dd>Chooses the game.</dd>
+<dt>Add a bot, Remove a bot</dt><dd>Adds or removes a computer player. Up to six can play.</dd>
+<dt>Easy, Medium, Hard</dt><dd>How clever the bots are in stat cards.</dd>
+<dt>Pick a pack</dt><dd>Chooses the players on the cards.</dd>
+<dt>Cards in the game, Wickets each</dt><dd>A small number is a short game.</dd>
+<dt>Shuffle and peek again</dt><dd>Shows five other cards from the pack. It does not change the game.</dd>
+<dt>Deal the cards, Start the match</dt><dd>Starts the game for everyone in the room. Only the person who opened the room can press it.</dd></dl>
+<h2>Playing stat cards</h2><dl>
+<dt>Tap a stat on your card</dt><dd>Your number is compared with the same stat on every other card. The best number wins all the cards. You can also hold the stat and throw the card up.</dd>
+<dt>Who goes next</dt><dd>The winner of the round picks the next stat. If it is a tie, the cards stay on the desk for the next winner.</dd></dl>
+<h2>Playing book cricket</h2><dl>
+<dt>Tap the book</dt><dd>Opens a page. The last digit of the left page is your score: 2, 4 and 6 are runs, 8 is one run and 0 is out.</dd></dl>
+<h2>Any time</h2><dl>
+<dt>Sound on, Sound off</dt><dd>Turns the sounds on or off.</dd>
+<dt>Leave</dt><dd>Leaves the game and goes back to the first page.</dd></dl>
+<form method="dialog"><button class="btn go">Close help</button></form></dialog>
 <main id="app"><p style="color:var(--chalk)">Taking the cards out of the bag...</p></main>
 <script src="/socket.io/socket.io.js"></script>
 <script>
@@ -154,10 +182,10 @@ function cardHtml(c){const D=DECKS[S.deckKey];return `<div class=card style="--c
 
 const nm=()=>document.getElementById('n').value.trim();
 function home(err){const old=document.getElementById('n')?nm():'';document.body.className='';shown=null;
- app.innerHTML=`<div class=cover><h1>Card Clash</h1><p class=sub>Last bench. Lunch break. One more game.</p>
+ app.innerHTML=`<div class=cover><h1>Card Clash</h1><p class=sub>Last bench. Lunch break. One more game.</p><p class=tip>Write your name, then choose how to play.</p>
  <div class=label><label for=n>Name</label><input id=n maxlength=14 autocomplete=off value="${esc(old)}"><p class=err role=alert>${esc(err||'')}</p>
- <button class="btn go" onclick="mk(0)">Play with friends</button><button class=btn onclick="mk(1)">Play against bots</button></div>
- <div class="label join"><label for=c>Room code from a friend</label><div class=two><input id=c maxlength=4 autocomplete=off autocapitalize=characters style="text-transform:uppercase;letter-spacing:4px"><button class=btn onclick="jn()">Join</button></div></div>
+ <button class="btn go" onclick="mk(0)">Play with friends<small>You get a code to send them</small></button><button class=btn onclick="mk(1)">Play against bots<small>Play alone, no code needed</small></button></div>
+ <div class="label join"><label for=c>Did a friend send you a code? Type it here</label><div class=two><input id=c maxlength=4 autocomplete=off autocapitalize=characters style="text-transform:uppercase;letter-spacing:4px"><button class=btn onclick="jn()">Join</button></div></div>
  <a href="credits.html">Photo credits</a></div>`}
 function mk(b){if(!nm())return home('Write your name first');s.emit('create',nm(),b,()=>{})}
 function jn(){const c=document.getElementById('c').value.trim();if(!nm())return home('Write your name first');s.emit('join',c,nm(),r=>r.error&&home(r.error))}
@@ -165,23 +193,24 @@ function jn(){const c=document.getElementById('c').value.trim();if(!nm())return 
 const names=()=>`<ul class=names>${S.players.map(p=>`<li class="${p.out&&S.phase!=='lobby'?'out':''}"><span>${esc(p.name)}${p.you?' (you)':''}</span><span>${S.phase==='lobby'?'':S.game==='book'?tally(p):plural(p.count)}</span></li>`).join('')}</ul>`;
 const BOOK=()=>S.game==='book',tally=p=>`${total(p)} for ${wkts(p)} (${p.log.length} ${p.log.length===1?'ball':'balls'})`;
 const total=p=>p.log.reduce((a,b)=>a+b,0),wkts=p=>p.log.filter(b=>!b).length;
+const solo=`<button class="btn go" onclick="s.emit('addbot');s.emit('start')">Play against a bot now<small>No friend needed. Starts at once.</small></button>`;
 const leaveBtn='<button class=btn onclick="leave()">Leave game</button>';
 function glimpse(k){const D=DECKS[k];if(!peek[k])peek[k]=shuffle(D.cards.slice()).slice(0,5);
  return `<div class=spread>${peek[k].map((c,i)=>`<div class="card small" style="--c:${esc(c.c)};transform:rotate(${(i-2)*7}deg) translateY(${Math.abs(i-2)**2*4}px)">${photo(c,k)}<div class=nm>${esc(c.n.split(' ').pop())}</div></div>`).join('')}</div><p>${esc(D.blurb)} Stats: ${D.stats.map(x=>esc(x.n)).join(', ')}.</p><button class=btn onclick="peek[S.deckKey]=0;draw()">Shuffle and peek again</button>`}
-function lobby(){const D=DECKS[S.deckKey],bots=S.players.some(p=>p.bot),lv=LEVELS[S.level-1][0];
- app.innerHTML=`<div class=page><div class=cols><section><h2>Room code</h2><div class=code>${S.code}</div><p>${S.isHost?'Tell your friends this code.':'Waiting for the host to start.'}</p>
+function lobby(){const alone=S.players.length<2,D=DECKS[S.deckKey],bots=S.players.some(p=>p.bot),lv=LEVELS[S.level-1][0];
+ app.innerHTML=`<div class=page><div class=cols><section><h2>Room code</h2><div class=code>${S.code}</div><p class=tip>${!S.isHost?'You are in! Wait here. The game begins when the host starts it.':alone?'Send this code to a friend and wait here. They open the same game, type the code and press Join.':`Choose the game below, then press ${BOOK()?'Start the match':'Deal the cards'} at the bottom.`}</p>${S.isHost&&alone?solo:''}
  ${S.isHost?`<h2>What shall we play?</h2><div class=levels>${[['cards','Stat cards'],['book','Book cricket']].map(([k,t])=>`<button aria-pressed=${k===S.game} onclick="s.emit('game','${k}')">${t}</button>`).join('')}</div>`:`<h2>Game: ${BOOK()?'Book cricket':'Stat cards'}</h2>`}
  <h2>At the desk</h2>${names()}
  ${S.isHost?`<button class=btn onclick="s.emit('addbot')" ${S.players.length>=6?'disabled':''}>Add a bot</button><button class=btn onclick="s.emit('rmbot')" ${bots?'':'disabled'}>Remove a bot</button>
  ${BOOK()?'':`<h2>Bot level</h2><div class=levels>${LEVELS.map(([t,v])=>`<button aria-pressed=${v===S.level} onclick="s.emit('level',${v})">${t}</button>`).join('')}</div>`}`:bots&&!BOOK()?`<h2>Bot level: ${lv}</h2>`:''}</section>
  <section>${BOOK()?bookRules():`${S.isHost?`<h2>Pick a pack</h2><div class=packs>${Object.entries(DECKS).map(([k,d])=>`<button class=box style="--t:${esc(d.theme)}" aria-pressed=${k===S.deckKey} onclick="s.emit('deck','${k}')">${esc(d.title)}<small>${esc(d.tag)}</small></button>`).join('')}</div>`:`<h2>Pack: ${esc(D.title)}</h2>`}${S.isHost?`<h2>Cards in the game</h2><div class=levels>${S.sizes.map(n=>`<button aria-pressed=${n===S.size} aria-label="${n} cards" onclick="s.emit('size',${n})">${n}</button>`).join('')}</div>`:`<h2>Cards in the game: ${S.size}</h2>`}${glimpse(S.deckKey)}`}</section></div>
- ${S.isHost?`<button class="btn go" onclick="s.emit('start')" ${S.players.length<2?'disabled':''}>${S.players.length<2?'Waiting for one more player':BOOK()?'Start the match':'Deal the cards'}</button>${BOOK()?'':`<p>The game ends after ${S.maxRounds} rounds. Most cards wins.</p>`}`:''}${leaveBtn}</div>`}
+ ${S.isHost?`${alone?solo:`<button class="btn go" onclick="s.emit('start')">${BOOK()?'Start the match':'Deal the cards'}</button>`}${BOOK()?'':`<p>The game ends after ${S.maxRounds} rounds. Most cards wins.</p>`}`:''}${leaveBtn}</div>`}
 
 const pile=(n,r=3)=>`<div class=pile style="--r:${r}deg">${Array.from({length:Math.min(6,Math.ceil(n/6))},(_,i)=>`<div class=bk style="left:${i*1.2}px;top:${-i*2.4}px"></div>`).join('')}</div>`;
 const seats=pl=>`<div class=seats>${pl.map((p,i)=>p.you?'':`<div class="seat ${p.out?'out':''} ${p.name===S.turnName&&!busy?'on':''}">${pile(p.count,i%2?4:-5)}<div class=slip><b>${esc(p.name)}</b>${p.out?'out':plural(p.count)}</div></div>`).join('')}</div>`;
-const bar=r=>`<div class=bar><button class=tag onclick="leave()">Leave</button><span>Round ${r} of ${S.maxRounds}</span></div>`;
+const bar=r=>`<div class=bar><button class=tag onclick="leave()">Leave</button><span>Round ${r}/${S.maxRounds}</span></div>`;
 function table(){const me=S.players.find(p=>p.you)||{count:0},key=S.top?S.top.n+S.round:'',fresh=key!==shown;shown=key;sent=false;document.body.className='play';document.body.style.setProperty('--t',DECKS[S.deckKey].theme);
- app.innerHTML=`${bar(S.round+1)}${seats(S.players)}<div class=say role=status>${!S.top?'You are out of cards.<small>Stay and watch the others.</small>':S.myTurn?'Your turn!<small>Tap a stat, or hold it and throw the card.</small>':esc(S.turnName)+' is thinking...'}</div>
+ app.innerHTML=`${bar(S.round+1)}${seats(S.players)}<div class=say role=status>${!S.top?'You are out of cards.<small>Stay and watch the others.</small>':S.myTurn?'Your turn!<small>Tap the stat you think is best. The best number wins the cards.</small>':esc(S.turnName)+' is picking a stat.<small>Watch the desk. You play next if you win.</small>'}</div>
  ${S.top?`<div class="hand ${S.myTurn?'mine':'wait'} ${fresh?'fresh':''} ${me.count<2?'last1':''}">${cardHtml(S.top)}</div>`:''}<div class=mecount>${S.top?`You have ${plural(me.count)}.`:''}${S.pot?` ${S.pot} more on the desk to win.`:''}</div>`;if(fresh){flick(0);dealt=performance.now()}}
 // A new card ignores taps until it has settled, so a second tap meant for the last card can not play it.
 const settling=()=>performance.now()-dealt<800;
@@ -211,7 +240,7 @@ function bookScreen(pl,by,middle,say){document.body.className='play bookplay';
 const spread=(cls,page)=>`<div class="open ${cls}"><div class=leaf>${page?`${SUBJECTS[page%7]}<div class=no>${Math.floor(page/10)||''}<b>${page%10}</b></div>`:''}</div><div class=leaf>${page?`<div class=no>${page+1}</div>`:''}</div>${[0,1,2,3,4].map(i=>`<div class=flip style="--i:${i}"></div>`).join('')}`;
 function bookTable(){sent=false;const by=S.players.findIndex(p=>!p.out&&p.name===S.turnName&&wkts(p)<S.wkts),p=S.players[by],rest=S.players.filter(x=>x!==p&&!x.out),last=rest.every(x=>wkts(x)>=S.wkts),need=Math.max(...rest.map(total))+1-total(p);
  bookScreen(S.players,by,`<button class=shut ${S.myTurn?'':'disabled'} onclick="openBook()" aria-label="Open the book"><span>Name: ${esc(p.name)}<br>Class: 10 B<br>Subject: Cricket</span></button>`,
- `<div class=say role=status>${S.myTurn?'You are batting!':esc(p.name)+' is batting'}<small>${last?`${need} to win. `:''}${S.myTurn?'Tap the book to open a page.':''}</small></div>`)}
+ `<div class=say role=status>${S.myTurn?'You are batting!':esc(p.name)+' is batting'}<small>${last?`${need} to win. `:''}${S.myTurn?'Tap the book. The last digit of the left page is your score.':'Wait for your turn to bat.'}</small></div>`)}
 const riffle=()=>{for(let i=0;i<6;i++)hiss(i*.09,.07,2300,.3,'bandpass')};
 function openBook(){if(sent)return;sent=true;app.querySelector('.desk').innerHTML=spread('riff')+'</div>';riffle();s.emit('pick',0)}
 function bookReveal(l,before){const p=S.players[l.by],who=p.you?'You are':esc(p.name)+' is',all=wkts(p)>=S.wkts;
