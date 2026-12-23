@@ -5,21 +5,25 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.get('/decks.json', (req, res) => res.json(decks));
 // Player counts for the owner: numbers only, no names. Bots are never counted.
 // shortcut: kept in memory, so it starts again when Render sleeps or restarts. Move to a database if the history matters.
-const count = { since: new Date(), people: 0, cards: 0, book: 0 };
+const count = { since: new Date(), people: new Set(), cards: 0, book: 0 };
 app.get('/stats', (req, res) => {
   const live = Object.values(rooms).filter(r => r.phase === 'play'), when = count.since.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
   res.set('Cache-Control', 'no-store').send(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="30"><title>Card Clash players</title>
 <body style="font:20px/1.7 system-ui;max-width:460px;margin:30px auto;padding:0 20px"><h1>Card Clash players</h1>
-<h2>Right now</h2>People with the game open: <b>${io.engine.clientsCount}</b><br>People in a game: <b>${live.reduce((n, r) => n + humans(r).length, 0)}</b><br>Games being played: <b>${live.length}</b>
-<h2>Since ${when}</h2>People who played: <b>${count.people}</b><br>Stat card games: <b>${count.cards}</b><br>Book cricket games: <b>${count.book}</b>
-<p><small>Bots are not counted. A person who refreshes the page counts again. The totals start again when the server sleeps or restarts.</small></p>`);
+<h2>Right now</h2>People with the game open: <b>${io.engine.clientsCount}</b><br>People in a game: <b>${live.reduce((n, r) => n + humans(r).filter(p => !p.away).length, 0)}</b><br>Games being played: <b>${live.length}</b>
+<h2>Since ${when}</h2>People who played: <b>${count.people.size}</b><br>Stat card games: <b>${count.cards}</b><br>Book cricket games: <b>${count.book}</b>
+<p><small>Bots are not counted. A person who closes the game and opens it again counts again. The totals start again when the server sleeps or restarts.</small></p>`);
 });
 const server = http.createServer(app), io = new Server(server);
 const rooms = {};
 const MAX_ROUNDS = 100;
 const SIZES = [10, 20, 30, 40, 50], WICKETS = [1, 3, 5, 10];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const newCode = () => { let c; do { c = Math.random().toString(36).slice(2, 6).toUpperCase(); } while (rooms[c]); return c; };
+const KEEP_LOBBY = +process.env.KEEP_LOBBY || 10 * 60000, KEEP_PLAY = +process.env.KEEP_PLAY || 2 * 60000;
+// No 0, O, 1, I, L, 2, Z, 5, S, U or V, so a code can not be misread.
+const LETTERS = 'ABCDEFGHJKMNPQRTWXY';
+const newCode = () => { let c; do { c = Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join(''); } while (rooms[c]); return c; };
+const roomOf = id => Object.values(rooms).find(r => r.players.some(p => p.id === id && !p.left));
 const active = r => r.players.filter(p => !p.out);
 const humans = r => r.players.filter(p => !p.bot && !p.left);
 const BOTS = ['Bot Ben', 'Bot Raj', 'Bot Sam', 'Bot Lee', 'Bot Tom'];
@@ -29,7 +33,7 @@ const beats = (st, a, b) => st.lower ? b - a : a - b;
 function view(r, p) {
   const cur = r.players[r.turn];
   return { code: r.code, deckKey: r.deckKey, level: r.level, size: r.size, sizes: SIZES, game: r.game, wkts: r.wkts, wickets: WICKETS, phase: r.phase, isHost: r.host === p.id,
-    players: r.players.map(x => ({ name: x.name, count: x.cards.length, out: x.out, you: x.id === p.id, bot: !!x.bot, log: x.log || [] })),
+    players: r.players.map(x => ({ name: x.name, count: x.cards.length, out: x.out, you: x.id === p.id, bot: !!x.bot, away: !!x.away, log: x.log || [] })),
     myTurn: r.phase === 'play' && !!cur && cur.id === p.id, turnName: cur && cur.name, top: p.cards[0] || null,
     last: r.last, pot: r.pot.length, round: r.round, maxRounds: MAX_ROUNDS, winnerName: r.winnerName, timeUp: r.timeUp };
 }
@@ -98,24 +102,56 @@ function doPick(r, i) {
   checkEnd(r); sync(r); schedule(r);
 }
 
+// Room chat. It lives only as long as the room, and only the people in the room get it.
+const line = (m, id) => ({ name: m.name, text: m.text, sys: !!m.sys, you: m.from === id });
+const history = (r, id) => io.to(id).emit('chat', r.chat.map(m => line(m, id)));
+function post(r, m) {
+  r.chat.push(m); if (r.chat.length > 40) r.chat.shift();
+  humans(r).forEach(p => io.to(p.id).emit('say', line(m, p.id)));
+}
+
+// A player really leaves: the lobby seat is freed, or their cards go to the pot mid game.
+function drop(id) {
+  const r = roomOf(id); if (!r) return;
+  const p = r.players.find(x => x.id === id); clearTimeout(p.t); p.left = true;
+  if (r.phase === 'lobby') r.players = r.players.filter(x => x !== p);
+  else { r.pot.push(...p.cards); p.cards = []; p.out = true; if (r.phase === 'play') { checkEnd(r); schedule(r); } }
+  if (!humans(r).length) { clearTimeout(r.bt); delete rooms[r.code]; return; }
+  if (r.host === id) r.host = humans(r)[0].id;
+  post(r, { sys: true, text: `${p.name} left the room.` });
+  sync(r);
+}
+
 io.on('connection', socket => {
-  const room = () => Object.values(rooms).find(r => r.players.some(p => p.id === socket.id));
-  const hostLobby = () => { const r = room(); return r && r.host === socket.id && r.phase === 'lobby' ? r : null; };
+  // The browser sends its own secret id, so the same person gets the same seat back after a lost connection.
+  const own = socket.handshake.auth.id, id = typeof own === 'string' && /^[\w-]{20,60}$/.test(own) ? own : socket.id;
+  socket.join(id);
+  const room = () => roomOf(id), back = room();
+  if (back) { const p = back.players.find(x => x.id === id); clearTimeout(p.t); p.away = false; history(back, id); sync(back); } else socket.emit('gone');
+  const hostLobby = () => { const r = room(); return r && r.host === id && r.phase === 'lobby' ? r : null; };
   socket.on('create', (name, bots, cb) => {
+    drop(id);
     const c = newCode();
-    const r = rooms[c] = { code: c, host: socket.id, deckKey: 'test', level: 2, size: 50, game: 'cards', wkts: 3, phase: 'lobby', players: [{ id: socket.id, name: String(name).slice(0, 14) || 'Host', cards: [] }], turn: 0, pot: [], last: null, seq: 0, round: 0 };
+    const r = rooms[c] = { code: c, host: id, deckKey: 'test', level: 2, size: 50, game: 'cards', wkts: 3, chat: [], phase: 'lobby', players: [{ id, name: String(name).slice(0, 14) || 'Host', cards: [] }], turn: 0, pot: [], last: null, seq: 0, round: 0 };
     for (let i = 0; i < Math.min(+bots || 0, 5); i++) r.players.push({ id: 'bot' + i, bot: true, name: BOTS[i], cards: [] });
-    typeof cb === 'function' && cb({ ok: true }); sync(r);
+    typeof cb === 'function' && cb({ ok: true }); history(r, id); sync(r);
   });
   socket.on('join', (c, name, cb) => {
     if (typeof cb !== 'function') return;
-    const r = rooms[String(c).toUpperCase()];
-    if (!r) return cb({ error: 'Room not found' });
+    const r = rooms[String(c).toUpperCase().replace(/[^A-Z]/g, '')];
+    if (!r) return cb({ error: 'No room has that code. Check it with your friend.' });
+    if (room() === r) { cb({ ok: true }); return sync(r); }
     if (r.phase !== 'lobby') return cb({ error: 'Game already started' });
     if (r.players.length >= 6) return cb({ error: 'Room is full' });
-    r.players.push({ id: socket.id, name: String(name).slice(0, 14) || 'Player', cards: [] });
-    cb({ ok: true }); sync(r);
+    drop(id);
+    r.players.push({ id, name: String(name).slice(0, 14) || 'Player', cards: [] });
+    cb({ ok: true }); history(r, id); sync(r);
+    post(r, { sys: true, text: `${r.players.find(p => p.id === id).name} came into the room!` });
   });
+  // One talker can not flood the room: a short gap is needed between two messages.
+  const talker = () => { const r = room(), p = r && r.players.find(x => x.id === id), t = Date.now(); if (!p || t - (p.said || 0) < 150) return null; p.said = t; return { r, p }; };
+  socket.on('say', t => { const text = typeof t === 'string' ? t.trim().slice(0, 120) : '', x = text && talker(); if (x) post(x.r, { from: id, name: x.p.name, text }); });
+  socket.on('fling', e => { const x = Number.isInteger(e) && e >= 0 && e < 8 && talker(); if (x) humans(x.r).forEach(p => io.to(p.id).emit('fling', { e, name: x.p.name, you: p.id === id })); });
   socket.on('deck', k => { const r = hostLobby(); if (r && Object.hasOwn(decks, k)) { r.deckKey = k; sync(r); } });
   socket.on('level', l => { const r = hostLobby(); if (r && [1, 2, 3].includes(+l)) { r.level = +l; sync(r); } });
   socket.on('size', n => { const r = hostLobby(); if (r && SIZES.includes(+n)) { r.size = +n; sync(r); } });
@@ -130,20 +166,18 @@ io.on('connection', socket => {
     if (r.game === 'book') { r.players.forEach(p => { p.cards = []; p.log = []; }); pile.length = 0; }
     Object.assign(r, { phase: 'play', turn: 0, pot: pile.slice(n * per), last: null, seq: 0, round: 0, timeUp: false });
     count[r.game]++;
-    humans(r).forEach(p => { const d = io.sockets.sockets.get(p.id)?.data; if (d && !d.played) { d.played = true; count.people++; } });
+    humans(r).forEach(p => count.people.add(p.id));
     console.log(`GAME ${r.game}, people ${humans(r).length}, bots ${r.players.filter(p => p.bot).length}`);
     sync(r); schedule(r);
   });
-  socket.on('pick', i => { const r = room(); if (r && r.phase === 'play' && r.players[r.turn].id === socket.id) { clearTimeout(r.bt); r.game === 'book' ? openBook(r) : doPick(r, i); } });
-  socket.on('again', () => { const r = room(); if (r && r.host === socket.id && r.phase === 'over') { r.phase = 'lobby'; r.last = null; r.pot = []; r.players.forEach(p => { p.cards = []; p.out = false; }); sync(r); } });
+  socket.on('pick', i => { const r = room(); if (r && r.phase === 'play' && r.players[r.turn].id === id) { clearTimeout(r.bt); r.game === 'book' ? openBook(r) : doPick(r, i); } });
+  socket.on('again', () => { const r = room(); if (r && r.host === id && r.phase === 'over') { r.phase = 'lobby'; r.last = null; r.pot = []; r.players = r.players.filter(p => !p.left); r.players.forEach(p => { p.cards = []; p.out = false; }); sync(r); } });
+  socket.on('leave', cb => { drop(id); typeof cb === 'function' && cb(); });
+  // Phones cut the connection when people open WhatsApp to send the code, so a seat is kept for a while.
   socket.on('disconnect', () => {
-    const r = room(); if (!r) return;
-    const p = r.players.find(x => x.id === socket.id); p.left = true;
-    if (r.phase === 'lobby') r.players = r.players.filter(x => x !== p);
-    else { r.pot.push(...p.cards); p.cards = []; p.out = true; if (r.phase === 'play') { checkEnd(r); schedule(r); } }
-    if (!humans(r).length) { clearTimeout(r.bt); delete rooms[r.code]; return; }
-    if (r.host === socket.id) r.host = humans(r)[0].id;
-    sync(r);
+    const r = roomOf(id); if (!r || io.sockets.adapter.rooms.has(id)) return;
+    const p = r.players.find(x => x.id === id); p.away = true;
+    clearTimeout(p.t); p.t = setTimeout(() => drop(id), r.phase === 'lobby' ? KEEP_LOBBY : KEEP_PLAY); sync(r);
   });
 });
 server.listen(process.env.PORT || 3000, () => console.log('Running on port ' + (process.env.PORT || 3000)));

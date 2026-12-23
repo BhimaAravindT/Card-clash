@@ -11,6 +11,9 @@ There is also book cricket. The host picks it in the lobby, with 1, 3, 5 or 10 w
 Open the book and look at the last digit of the left page: 2, 4 and 6 are runs, 8 is one run and 0 is out.
 Everyone bats once and the most runs wins. The rules are in book.js.
 
+Create a room, share the code, and friends who type it come straight in. The room has a chat, ready banter lines and pictures to throw.
+Chats are never saved. They are gone when the room closes.
+
 To see how many real people are playing, open /stats on the game's link. It shows numbers only, and bots are not counted.
 
 ## Run it on your computer
