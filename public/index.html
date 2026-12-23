@@ -23,6 +23,17 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 
 .tip{background:#ffe9a3;color:#3b2310;padding:8px 12px;line-height:1.4;font-size:17px;box-shadow:0 2px 5px #0005;transform:rotate(-.6deg);margin:12px 0 0}.sub+.tip{margin:0 0 12px}.page p.tip{margin:12px 0 0}
 .btn small{display:block;font-weight:400;font-size:16px;line-height:1.3}
+.wait1 .code{font-size:72px;line-height:96px;letter-spacing:12px}.dots{text-align:center;margin-top:12px!important}.dots::after{content:"...";animation:dots 1.5s steps(4) infinite;display:inline-block;overflow:hidden;width:1.2em;text-align:left;vertical-align:bottom}@keyframes dots{from{width:0}}
+.chat{line-height:1.35;margin-top:10px;background:#fffaeb;border:2px solid var(--ink);border-radius:10px 4px 12px 5px;padding:8px 10px;color:var(--ink)}.chead{display:none;justify-content:space-between;align-items:center}
+.log{height:150px;overflow-y:auto;overscroll-behavior:contain;font-size:17px}.log p{margin:0 0 4px;overflow-wrap:anywhere}.log .sys{color:#6b5a33;font-size:15px;text-align:center}.log .mineline{color:var(--red)}
+.emo{display:grid;grid-template-columns:repeat(8,1fr)}.emo button{background:none;border:0;font-size:clamp(22px,7vw,30px);min-height:44px;padding:0;line-height:1}.emo button:active{transform:scale(1.35)}
+.lines{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;overscroll-behavior:contain}.lines button{flex:none;min-height:40px;border:1.5px solid var(--ink);border-radius:18px;background:var(--paper);padding:4px 12px;font-size:16px}
+.chat .two input{font-size:18px;min-width:0}.chat .two .btn{min-height:42px;padding:4px 16px}
+#banter{display:none;position:fixed;z-index:5;right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));background:#ffe08a;font-weight:700}.chatty.play #banter{display:block}
+.chatty .mecount{align-self:stretch;padding:9px 120px 4px 16px}.chatty .over{align-self:stretch;text-align:left;padding-right:120px}
+body>.chat{display:none;position:fixed;z-index:8;left:50%;transform:translateX(-50%);bottom:var(--kb,0px);width:min(100%,560px);margin:0;padding-bottom:max(10px,env(safe-area-inset-bottom));border-radius:14px 14px 0 0;box-shadow:0 -10px 30px #000a}body>.chat.up{display:block}body>.chat .chead{display:flex}body>.chat .log{height:min(130px,20dvh)}
+.bubble{position:fixed;z-index:7;left:50%;top:112px;transform:translateX(-50%);max-width:88vw;background:#fffaeb;color:var(--ink);border:2px solid var(--ink);border-radius:18px 18px 18px 4px;padding:6px 14px;font-weight:700;box-shadow:0 4px 10px #0007;pointer-events:none;overflow-wrap:anywhere;animation:rise .2s both}
+.fling{position:fixed;z-index:10;top:0;font-size:64px;line-height:1;pointer-events:none;animation:fling 1.4s cubic-bezier(.2,.7,.4,1) both}@keyframes fling{from{transform:translate(-50%,var(--from)) scale(.6)}38%{transform:translate(-50%,var(--to)) rotate(var(--spin)) scale(1.5)}46%{transform:translate(-50%,var(--to)) rotate(var(--spin)) scale(1.9,1.3)}70%{opacity:1}to{transform:translate(-50%,calc(var(--to) + 12vh)) rotate(var(--spin)) scale(1.5);opacity:0}}
 dialog{width:min(94vw,560px);max-height:88dvh;overflow:auto;border:0;border-radius:4px;padding:20px 22px;background:var(--paper);color:var(--ink);box-shadow:0 16px 40px #000c}dialog::backdrop{background:#1c0b03b3}
 dialog h2{margin:18px 0 4px;font-size:22px;color:var(--red)}dialog h2:first-child{margin-top:0}dialog dl{margin:0}dialog dt{font-weight:700;margin-top:8px}dialog dd{margin:0}dialog form{position:sticky;bottom:-20px;padding-bottom:12px;background:var(--paper)}
 
@@ -118,7 +129,7 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 @keyframes ring{to{border-color:var(--red);color:var(--red)}}
 /* A phone on its side: photo on the left, stats on the right. */
 @media(max-height:540px) and (orientation:landscape){.hand{--w:min(66vw,560px);flex:1 1 auto;max-height:250px}.hand .card{display:grid;grid-template-columns:42% 1fr;grid-template-rows:1fr auto}.hand .ph{aspect-ratio:auto}.hand .st{grid-column:2;grid-row:1/3}.seats{padding-top:0}.bar{position:absolute;top:8px}.seats{padding-inline:170px}.say{margin:2px;font-size:17px}.mecount{position:absolute;left:14px;bottom:10px;width:84px;line-height:1.2}.t{width:min(calc((100dvh - 200px)*.66),var(--tw),16vw)}}
-@media(max-height:540px) and (orientation:landscape){.desk{--h:calc(100dvh - 190px)}.shut span{font-size:12px;padding:4px 8px}.leaf{font-size:12px}.open .stamp{font-size:32px}}
+@media(max-height:540px) and (orientation:landscape){.chatty .mecount{padding:0}.desk{--h:calc(100dvh - 190px)}.shut span{font-size:12px;padding:4px 8px}.leaf{font-size:12px}.open .stamp{font-size:32px}}
 .st{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 @keyframes turn{to{transform:rotate(1turn)}}
 @keyframes draw{from{transform:translate(-30px,70vh) rotate(-14deg)}}
@@ -128,17 +139,18 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 @keyframes stamp{from{transform:translate(-50%,-50%) rotate(-24deg) scale(3);opacity:0}to{transform:translate(-50%,-50%) rotate(-12deg)}}
 @keyframes fade{to{filter:brightness(.55) saturate(.6)}}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
-@media(prefers-reduced-motion:reduce){.fan{animation:none}.t{animation:rise .01s var(--d) both}.t .in{animation-duration:.01s}.hand.fresh .card,.riff .flip{animation:none}.flip{display:none}}
+@media(prefers-reduced-motion:reduce){.fling{animation-name:rise}.fan{animation:none}.t{animation:rise .01s var(--d) both}.t .in{animation-duration:.01s}.hand.fresh .card,.riff .flip{animation:none}.flip{display:none}}
 </style></head><body>
 <div class="room" aria-hidden="true"><div class="sun"></div>
 <span class="cut" style="left:5%;top:24%;transform:rotate(-9deg)">10 B</span><span class="cut" style="right:4%;top:33%;transform:rotate(7deg);font-size:24px">SACHIN 200*</span><span class="cut" style="left:4%;bottom:9%;transform:rotate(-86deg) translateX(40%);transform-origin:left;font-size:22px">last bench</span><span class="cut" style="right:9%;bottom:20%;transform:rotate(-12deg)">WWF</span><span class="cut" style="left:7%;top:52%;transform:rotate(4deg);font-size:26px">|||| ||||  ||</span>
 <div class="fan"></div><div class="edge"></div></div>
 <div id="tools"><button class="tag" onclick="document.getElementById('help').showModal()">Help</button><button id="snd" class="tag" onclick="toggleSound()"></button></div>
+<button id="banter" class="tag" onclick="openChat(!chat.classList.contains('up'))">Banter</button>
 <dialog id="help" aria-label="Help">
 <h2 tabindex="-1" autofocus style="outline:0">Start here</h2><dl>
-<dt>Play against bots</dt><dd>Play alone. The computer is your opponent. No friend and no code needed.</dd>
-<dt>Play with friends</dt><dd>Opens a room and gives you a 4 letter code. Send the code to your friends and wait for them.</dd>
-<dt>Join</dt><dd>Only if a friend sent you a code. Type the code, then press Join.</dd></dl>
+<dt>Create a room</dt><dd>Gives you a 4 letter code. Press Share the code to send it to your friends. They come into your room when they type it.</dd>
+<dt>Join room</dt><dd>If a friend sent you a code, type it and press Join room. You go straight into their room.</dd>
+<dt>Play against bots</dt><dd>Play alone. The computer is your opponent. No friend and no code needed.</dd></dl>
 <h2>In the room</h2><dl>
 <dt>Play against a bot now</dt><dd>No friend yet? This starts a game with the computer at once.</dd>
 <dt>Stat cards or Book cricket</dt><dd>Chooses the game.</dd>
@@ -153,6 +165,10 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 <dt>Who goes next</dt><dd>The winner of the round picks the next stat. If it is a tie, the cards stay on the desk for the next winner.</dd></dl>
 <h2>Playing book cricket</h2><dl>
 <dt>Tap the book</dt><dd>Opens a page. The last digit of the left page is your score: 2, 4 and 6 are runs, 8 is one run and 0 is out.</dd></dl>
+<h2>Banter with friends</h2><dl>
+<dt>Banter</dt><dd>Opens the chat while you play. In the room it is already open.</dd>
+<dt>The small pictures</dt><dd>Throws one at your friends. Tap fast for a fight.</dd>
+<dt>The ready lines, Send</dt><dd>Tap a ready line to say it, or type your own and press Send. Only people in the room see it.</dd></dl>
 <h2>Any time</h2><dl>
 <dt>Sound on, Sound off</dt><dd>Turns the sounds on or off.</dd>
 <dt>Leave</dt><dd>Leaves the game and goes back to the first page.</dd></dl>
@@ -160,7 +176,11 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 <main id="app"><p style="color:var(--chalk)">Taking the cards out of the bag...</p></main>
 <script src="/socket.io/socket.io.js"></script>
 <script>
-const s=io(),app=document.getElementById('app');let S=null,DECKS={},busy=false,lastSeq=0,peek={},revealT=0,shown=null,sent=false,drag=null,dealt=0;
+// A secret id for this tab, so a lost connection or a refresh gets the same seat back.
+let me=null;try{me=sessionStorage.getItem('me')}catch(e){}
+if(!me){me=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');try{sessionStorage.setItem('me',me)}catch(e){}}
+let leaving=false;
+const s=io({auth:{id:me},autoConnect:false}),app=document.getElementById('app');let S=null,DECKS={},busy=false,lastSeq=0,peek={},revealT=0,shown=null,sent=false,drag=null,dealt=0;
 const LEVELS=[['Easy',1],['Medium',2],['Hard',3]];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -181,36 +201,44 @@ function photo(c,k=S.deckKey){return `<div class=ph>${c.p<0?esc(c.n.split(' ').m
 function cardHtml(c){const D=DECKS[S.deckKey];return `<div class=card style="--c:${esc(c.c)}"><div class=rib>${esc(D.rib)}</div>${photo(c)}<div class=nm>${esc(c.n)}</div><div class=st style="min-height:${D.stats.length*27}px">${D.stats.map((st,i)=>`<button class=row data-i=${i} ${S.myTurn?'':'disabled'}><span>${esc(st.n)}</span><b>${c.s[i]}</b></button>`).join('')}</div></div>`}
 
 const nm=()=>document.getElementById('n').value.trim();
-function home(err){const old=document.getElementById('n')?nm():'';document.body.className='';shown=null;
- app.innerHTML=`<div class=cover><h1>Card Clash</h1><p class=sub>Last bench. Lunch break. One more game.</p><p class=tip>Write your name, then choose how to play.</p>
- <div class=label><label for=n>Name</label><input id=n maxlength=14 autocomplete=off value="${esc(old)}"><p class=err role=alert>${esc(err||'')}</p>
- <button class="btn go" onclick="mk(0)">Play with friends<small>You get a code to send them</small></button><button class=btn onclick="mk(1)">Play against bots<small>Play alone, no code needed</small></button></div>
- <div class="label join"><label for=c>Did a friend send you a code? Type it here</label><div class=two><input id=c maxlength=4 autocomplete=off autocapitalize=characters style="text-transform:uppercase;letter-spacing:4px"><button class=btn onclick="jn()">Join</button></div></div>
+let invite=(new URLSearchParams(location.search).get('room')||'').replace(/[^a-z]/gi,'').slice(0,4).toUpperCase();
+function home(err,joinErr){const old=document.getElementById('n')?nm():'',code=joinErr?document.getElementById('c')?.value||'':invite;chat.remove();document.body.classList.remove('chatty');document.body.className='';shown=null;
+ app.innerHTML=`<div class=cover><h1>Card Clash</h1><p class=sub>Last bench. Lunch break. One more game.</p><p class=tip>${invite?`Your friend is waiting for you in room <b>${invite}</b>. Write your name and press Join room.`:'Write your name, then choose how to play.'}</p>
+ <div class=label><label for=n>Your name</label><input id=n maxlength=14 autocomplete=off value="${esc(old)}"><p class=err role=alert>${esc(err||'')}</p>
+ ${invite?`<button class="btn go" onclick="jn()">Join room ${invite}</button><button class=btn onclick="forget();home()">Play something else</button><input id=c type=hidden value="${invite}"><p class=err role=alert>${esc(joinErr||'')}</p></div>`:`<button class="btn go" onclick="mk(0)">Create a room<small>Get a code and share it with friends</small></button><button class=btn onclick="mk(1)">Play against bots<small>Play alone, no code needed</small></button></div>
+ <div class="label join"><label for=c>Friend sent you a code? Type it here</label><div class=two><input id=c maxlength=9 autocomplete=off autocorrect=off spellcheck=false value="${esc(code)}" autocapitalize=characters style="text-transform:uppercase;letter-spacing:4px"><button class=btn onclick="jn()">Join room</button></div><p class=err role=alert>${esc(joinErr||'')}</p></div>`}
  <p class=made><b>Created by Bhima Aravind Tammana</b><br>© 2026 Bhima Aravind Tammana. All rights reserved.<br>Photos belong to their owners. <a href="credits.html">Photo credits</a></p></div>`}
+const forget=()=>{invite='';history.replaceState(null,'',location.pathname)};
 function mk(b){if(!nm())return home('Write your name first');s.emit('create',nm(),b,()=>{})}
-function jn(){const c=document.getElementById('c').value.trim();if(!nm())return home('Write your name first');s.emit('join',c,nm(),r=>r.error&&home(r.error))}
+function jn(){const c=document.getElementById('c').value.trim();if(!nm())return home('Write your name here first','Write your name at the top first, then press Join room.');if(!c)return home('','Type the 4 letter code from your friend.');s.emit('join',c,nm(),r=>{if(!r.error)return forget();const typed=c;forget();home('',r.error);document.getElementById('c').value=typed})}
+// Phones open their own share list, with WhatsApp in it. A computer copies the message.
+function share(b){const url=`${location.origin}/?room=${S.code}`,text=`Come and play Card Clash with me! Room code: ${S.code}`;if(navigator.share)return navigator.share({title:'Card Clash',text,url}).catch(()=>{});
+ const full=`${text}\n${url}`;(navigator.clipboard?navigator.clipboard.writeText(full):Promise.reject()).then(()=>b.textContent='Copied! Now paste it to your friend',()=>prompt('Copy this for your friend',full))}
 
-const names=()=>`<ul class=names>${S.players.map(p=>`<li class="${p.out&&S.phase!=='lobby'?'out':''}"><span>${esc(p.name)}${p.you?' (you)':''}</span><span>${S.phase==='lobby'?'':S.game==='book'?tally(p):plural(p.count)}</span></li>`).join('')}</ul>`;
+const names=()=>`<ul class=names>${S.players.map(p=>`<li class="${p.out&&S.phase!=='lobby'?'out':''}"><span>${esc(p.name)}${p.you?' (you)':p.away?' (away)':''}</span><span>${S.phase==='lobby'?'':S.game==='book'?tally(p):plural(p.count)}</span></li>`).join('')}</ul>`;
 const BOOK=()=>S.game==='book',tally=p=>`${total(p)} for ${wkts(p)} (${p.log.length} ${p.log.length===1?'ball':'balls'})`;
 const total=p=>p.log.reduce((a,b)=>a+b,0),wkts=p=>p.log.filter(b=>!b).length;
-const solo=`<button class="btn go" onclick="s.emit('addbot');s.emit('start')">Play against a bot now<small>No friend needed. Starts at once.</small></button>`;
+const waitFor=()=>S.players.some(p=>p.away&&p.name===S.turnName)?`${esc(S.turnName)} lost the connection.<small>We wait up to 2 minutes, then the game goes on.</small>`:'';
+const solo=`<button class=btn onclick="s.emit('addbot');s.emit('start')">Play against a bot now<small>No friend needed. Starts at once.</small></button>`;
 const leaveBtn='<button class=btn onclick="leave()">Leave game</button>';
 function glimpse(k){const D=DECKS[k];if(!peek[k])peek[k]=shuffle(D.cards.slice()).slice(0,5);
  return `<div class=spread>${peek[k].map((c,i)=>`<div class="card small" style="--c:${esc(c.c)};transform:rotate(${(i-2)*7}deg) translateY(${Math.abs(i-2)**2*4}px)">${photo(c,k)}<div class=nm>${esc(c.n.split(' ').pop())}</div></div>`).join('')}</div><p>${esc(D.blurb)} Stats: ${D.stats.map(x=>esc(x.n)).join(', ')}.</p><button class=btn onclick="peek[S.deckKey]=0;draw()">Shuffle and peek again</button>`}
-function lobby(){const alone=S.players.length<2,D=DECKS[S.deckKey],bots=S.players.some(p=>p.bot),lv=LEVELS[S.level-1][0];
- app.innerHTML=`<div class=page><div class=cols><section><h2>Room code</h2><div class=code>${S.code}</div><p class=tip>${!S.isHost?'You are in! Wait here. The game begins when the host starts it.':alone?'Send this code to a friend and wait here. They open the same game, type the code and press Join.':`Choose the game below, then press ${BOOK()?'Start the match':'Deal the cards'} at the bottom.`}</p>${S.isHost&&alone?solo:''}
+function waiting(){app.innerHTML=`<div class="page fin wait1"><h2>Your room is ready</h2><div class=code>${S.code}</div><button class="btn go" onclick="share(this)">Share the code</button>
+ <p class=tip>Your friend types this code and comes straight into this room. The room stays open while you send it.</p><p class=dots>Waiting for your friend</p>${solo}${leaveBtn}</div>`}
+function lobby(){if(S.players.length<2&&S.isHost)return waiting();const D=DECKS[S.deckKey],bots=S.players.some(p=>p.bot),lv=LEVELS[S.level-1][0];
+ app.innerHTML=`<div class=page><div class=cols><section><h2>Room code</h2><div class=code>${S.code}</div><button class=btn onclick="share(this)">Share the code</button><p class=tip>${!S.isHost?'You are in the room! The game begins when the host starts it.':`Choose the game below, then press ${BOOK()?'Start the match':'Deal the cards'} at the bottom.`}</p>
+ <h2>In the room</h2>${names()}<div id=slot></div>
  ${S.isHost?`<h2>What shall we play?</h2><div class=levels>${[['cards','Stat cards'],['book','Book cricket']].map(([k,t])=>`<button aria-pressed=${k===S.game} onclick="s.emit('game','${k}')">${t}</button>`).join('')}</div>`:`<h2>Game: ${BOOK()?'Book cricket':'Stat cards'}</h2>`}
- <h2>At the desk</h2>${names()}
  ${S.isHost?`<button class=btn onclick="s.emit('addbot')" ${S.players.length>=6?'disabled':''}>Add a bot</button><button class=btn onclick="s.emit('rmbot')" ${bots?'':'disabled'}>Remove a bot</button>
  ${BOOK()?'':`<h2>Bot level</h2><div class=levels>${LEVELS.map(([t,v])=>`<button aria-pressed=${v===S.level} onclick="s.emit('level',${v})">${t}</button>`).join('')}</div>`}`:bots&&!BOOK()?`<h2>Bot level: ${lv}</h2>`:''}</section>
  <section>${BOOK()?bookRules():`${S.isHost?`<h2>Pick a pack</h2><div class=packs>${Object.entries(DECKS).map(([k,d])=>`<button class=box style="--t:${esc(d.theme)}" aria-pressed=${k===S.deckKey} onclick="s.emit('deck','${k}')">${esc(d.title)}<small>${esc(d.tag)}</small></button>`).join('')}</div>`:`<h2>Pack: ${esc(D.title)}</h2>`}${S.isHost?`<h2>Cards in the game</h2><div class=levels>${S.sizes.map(n=>`<button aria-pressed=${n===S.size} aria-label="${n} cards" onclick="s.emit('size',${n})">${n}</button>`).join('')}</div>`:`<h2>Cards in the game: ${S.size}</h2>`}${glimpse(S.deckKey)}`}</section></div>
- ${S.isHost?`${alone?solo:`<button class="btn go" onclick="s.emit('start')">${BOOK()?'Start the match':'Deal the cards'}</button>`}${BOOK()?'':`<p>The game ends after ${S.maxRounds} rounds. Most cards wins.</p>`}`:''}${leaveBtn}</div>`}
+ ${S.isHost?`<button class="btn go" onclick="s.emit('start')">${BOOK()?'Start the match':'Deal the cards'}</button>${BOOK()?'':`<p>The game ends after ${S.maxRounds} rounds. Most cards wins.</p>`}`:''}${leaveBtn}</div>`}
 
 const pile=(n,r=3)=>`<div class=pile style="--r:${r}deg">${Array.from({length:Math.min(6,Math.ceil(n/6))},(_,i)=>`<div class=bk style="left:${i*1.2}px;top:${-i*2.4}px"></div>`).join('')}</div>`;
 const seats=pl=>`<div class=seats>${pl.map((p,i)=>p.you?'':`<div class="seat ${p.out?'out':''} ${p.name===S.turnName&&!busy?'on':''}">${pile(p.count,i%2?4:-5)}<div class=slip><b>${esc(p.name)}</b>${p.out?'out':plural(p.count)}</div></div>`).join('')}</div>`;
 const bar=r=>`<div class=bar><button class=tag onclick="leave()">Leave</button><span>Round ${r}/${S.maxRounds}</span></div>`;
 function table(){const me=S.players.find(p=>p.you)||{count:0},key=S.top?S.top.n+S.round:'',fresh=key!==shown;shown=key;sent=false;document.body.className='play';document.body.style.setProperty('--t',DECKS[S.deckKey].theme);
- app.innerHTML=`${bar(S.round+1)}${seats(S.players)}<div class=say role=status>${!S.top?'You are out of cards.<small>Stay and watch the others.</small>':S.myTurn?'Your turn!<small>Tap the stat you think is best. The best number wins the cards.</small>':esc(S.turnName)+' is picking a stat.<small>Watch the desk. You play next if you win.</small>'}</div>
+ app.innerHTML=`${bar(S.round+1)}${seats(S.players)}<div class=say role=status>${!S.top?'You are out of cards.<small>Stay and watch the others.</small>':S.myTurn?'Your turn!<small>Tap the stat you think is best. The best number wins the cards.</small>':waitFor()||esc(S.turnName)+' is picking a stat.<small>Watch the desk. You play next if you win.</small>'}</div>
  ${S.top?`<div class="hand ${S.myTurn?'mine':'wait'} ${fresh?'fresh':''} ${me.count<2?'last1':''}">${cardHtml(S.top)}</div>`:''}<div class=mecount>${S.top?`You have ${plural(me.count)}.`:''}${S.pot?` ${S.pot} more on the desk to win.`:''}</div>`;if(fresh){flick(0);dealt=performance.now()}}
 // A new card ignores taps until it has settled, so a second tap meant for the last card can not play it.
 const settling=()=>performance.now()-dealt<800;
@@ -229,6 +257,24 @@ function reveal(l,before){const D=DECKS[S.deckKey],n=l.rows.length,win=l.rows.fi
   return `<div class="t ${me?'up':''} ${win&&!r.won?'lose':''}" style="--x:${x}px;--y:${y}px;--gx:${g[0]}px;--gy:${g[1]}px;--r:${[-5,4,3,-4,6,-3][i]}deg;--d:${d}s;--f:${f}s"><div class=by>${esc(r.name)}</div><div class=in><div class=card style="--c:${esc(r.card.c)}">${photo(r.card)}<div class=nm>${esc(r.card.n)}</div><div class=val><small>${esc(D.stats[l.i].n)}</small>${r.card.s[l.i]}</div></div><div class=bk></div></div>${r.won?'<div class=stamp>WON</div>':''}</div>`}).join('');
  app.innerHTML=`${bar(S.round)}${seats(before)}<div class=throw style="--tw:${wide?90/n:cols===2?43:29}vw;--rows:${wide?1:Math.ceil(n/cols)}">${cards}</div><div class="say result" role=status>${win?`${S.players[win.by].you?'You take':esc(win.name)+' takes'} the cards!`:'Same number! The cards stay on the desk.'}</div>`;
  thump(2.4);if(win)scoop(3.75)}
+// Room chat. One box, moved between the room page and a pull up sheet while playing, so typing is never lost.
+const EMO=['😂','🔥','👏','😭','🍅','🥚','👊','💩'],LINES=['My grandmother bats better!','Is that a card or a bus ticket?','Go home and do your homework!','Even the umpire is laughing!','You play like a tail ender!','Crying already?','Pure luck!','Hurry up, the bell will ring!','One more game? Or scared?','Shabash! Well played.'];
+const chat=document.createElement('section');let unread=0;chat.className='chat';chat.setAttribute('aria-label','Banter');
+chat.innerHTML=`<div class=chead><b>Banter</b><button class=tag onclick="openChat(false)">Close</button></div><div class=log role=log></div><div class=emo>${EMO.map((e,i)=>`<button aria-label="Throw ${e}" onclick="s.emit('fling',${i})">${e}</button>`).join('')}</div><div class=lines>${LINES.map(t=>`<button onclick="s.emit('say',this.textContent)">${t}</button>`).join('')}</div><form class=two><input maxlength=120 autocomplete=off aria-label="Your message" placeholder="Say something"><button class=btn>Send</button></form>`;
+const log=chat.querySelector('.log'),typed=chat.querySelector('input'),chatBtn=document.getElementById('banter');
+chat.querySelector('form').onsubmit=e=>{e.preventDefault();if(typed.value.trim())s.emit('say',typed.value);typed.value=''};
+function addLine(m){const p=document.createElement('p');p.className=m.sys?'sys':m.you?'mineline':'';if(!m.sys){const b=document.createElement('b');b.textContent=(m.you?'You':m.name)+': ';p.append(b)}p.append(m.text);log.append(p);while(log.children.length>40)log.firstChild.remove();log.scrollTop=log.scrollHeight}
+const showUnread=()=>chatBtn.textContent=unread?`Banter (${unread})`:'Banter';
+function openChat(on){chat.classList.toggle('up',on);if(on){document.querySelector('.bubble')?.remove();unread=0;showUnread();log.scrollTop=log.scrollHeight}else typed.blur()}
+function placeChat(){const friends=!!S&&S.players.filter(p=>!p.bot).length>1,slot=document.getElementById('slot'),typing=document.activeElement===typed||placeChat.typing;placeChat.typing=false;
+ document.body.classList.toggle('chatty',friends);if(!friends)return chat.remove();const to=slot||document.body;if(chat.parentNode!==to){to.append(chat);if(slot){unread=0;showUnread()}log.scrollTop=log.scrollHeight;if(typing)typed.focus({preventScroll:true})}}
+s.on('chat',all=>{log.textContent='';unread=0;showUnread();all.forEach(addLine)});
+s.on('say',m=>{addLine(m);if(m.sys&&/came into/.test(m.text))[660,880].forEach((f,i)=>tone(i*.14,.4,f,.2));if(chat.parentNode===document.body&&!chat.classList.contains('up')&&!m.you){unread++;showUnread();
+ document.querySelector('.bubble')?.remove();const b=document.createElement('div');b.className='bubble';b.textContent=m.sys?m.text:`${m.name}: ${m.text}`;document.body.append(b);setTimeout(()=>b.remove(),3500)}});
+// Thrown things fly up from you, and down from everyone else.
+s.on('fling',f=>{if(document.querySelectorAll('.fling').length>40)return;const d=document.createElement('div');d.className='fling';d.setAttribute('aria-hidden','true');d.textContent=EMO[f.e];d.style.cssText=`left:${15+Math.random()*70}%;--from:${f.you?'105vh':'-12vh'};--to:${25+Math.random()*30}vh;--spin:${Math.random()*720-360}deg`;document.body.append(d);hiss(.42,.12,f.e>3?700:2200,.5);setTimeout(()=>d.remove(),1500)});
+// Keep the message box above the phone keyboard.
+window.visualViewport?.addEventListener('resize',()=>chat.style.setProperty('--kb',Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop)+'px'));
 // Book cricket. The server picks the page, so everyone sees the same one.
 const SUBJECTS=['Photosynthesis','The Mughal Empire','Algebra','The Solar System','Light and Shadow','Trigonometry','Rivers of India'];
 function bookRules(){return `${S.isHost?`<h2>Wickets each</h2><div class=levels>${S.wickets.map(n=>`<button aria-pressed=${n===S.wkts} aria-label="${n} wickets" onclick="s.emit('wkts',${n})">${n}</button>`).join('')}</div>`:`<h2>Wickets each: ${S.wkts}</h2>`}
@@ -240,20 +286,21 @@ function bookScreen(pl,by,middle,say){document.body.className='play bookplay';
 const spread=(cls,page)=>`<div class="open ${cls}"><div class=leaf>${page?`${SUBJECTS[page%7]}<div class=no>${Math.floor(page/10)||''}<b>${page%10}</b></div>`:''}</div><div class=leaf>${page?`<div class=no>${page+1}</div>`:''}</div>${[0,1,2,3,4].map(i=>`<div class=flip style="--i:${i}"></div>`).join('')}`;
 function bookTable(){sent=false;const by=S.players.findIndex(p=>!p.out&&p.name===S.turnName&&wkts(p)<S.wkts),p=S.players[by],rest=S.players.filter(x=>x!==p&&!x.out),last=rest.every(x=>wkts(x)>=S.wkts),need=Math.max(...rest.map(total))+1-total(p);
  bookScreen(S.players,by,`<button class=shut ${S.myTurn?'':'disabled'} onclick="openBook()" aria-label="Open the book"><span>Name: ${esc(p.name)}<br>Class: 10 B<br>Subject: Cricket</span></button>`,
- `<div class=say role=status>${S.myTurn?'You are batting!':esc(p.name)+' is batting'}<small>${last?`${need} to win. `:''}${S.myTurn?'Tap the book. The last digit of the left page is your score.':'Wait for your turn to bat.'}</small></div>`)}
+ `<div class=say role=status>${waitFor()||(S.myTurn?'You are batting!':esc(p.name)+' is batting')+`<small>${last?`${need} to win. `:''}${S.myTurn?'Tap the book. The last digit of the left page is your score.':'Wait for your turn to bat.'}</small>`}</div>`)}
 const riffle=()=>{for(let i=0;i<6;i++)hiss(i*.09,.07,2300,.3,'bandpass')};
 function openBook(){if(sent)return;sent=true;app.querySelector('.desk').innerHTML=spread('riff')+'</div>';riffle();s.emit('pick',0)}
 function bookReveal(l,before){const p=S.players[l.by],who=p.you?'You are':esc(p.name)+' is',all=wkts(p)>=S.wkts;
  bookScreen(before,l.by,spread('',l.page)+`<div class="stamp ${l.got?'runs':''}">${l.got?l.got+(l.got===1?' run':' runs'):'OUT!'}</div></div>`,
  `<div class="say result" role=status>${l.got?l.got===6?'Six! Over the school wall!':l.got===4?'Four! Past the blackboard!':l.page%10===8?'An 8 is one run.':'Two runs.':all?`${who} all out for ${total(p)}.`:`${who} out! Next one in.`}</div>`);
  riffle();thump(1.1);if(l.got>3)[660,880,1320].slice(0,l.got/2).forEach((f,i)=>tone(1.15+i*.1,.25,f,.15))}
-s.on('state',st=>{const before=S&&S.phase==='play'?S.players:st.players;S=st;if(st.phase==='lobby'){lastSeq=0;busy=false;clearTimeout(revealT)}
+s.on('gone',()=>{if(!S||leaving)return;S=null;busy=false;clearTimeout(revealT);home('That room has closed. Please open a new one.')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!s.connected&&Object.keys(DECKS).length)s.connect()});
+s.on('state',st=>{if(leaving)return;placeChat.typing=document.activeElement===typed;const before=S&&S.phase==='play'?S.players:st.players;S=st;if(st.phase==='lobby'){lastSeq=0;busy=false;clearTimeout(revealT)}
  if(st.phase==='play'&&!st.last)lastSeq=0;
- if(st.last&&st.last.seq>lastSeq){lastSeq=st.last.seq;busy=true;drag=null;(BOOK()?bookReveal:reveal)(st.last,before);clearTimeout(revealT);revealT=setTimeout(()=>{busy=false;if(S){draw();if(S.phase==='over')bell()}},BOOK()?2600:4300)}else if(!busy)draw()});
+ if(st.last&&st.last.seq>lastSeq){lastSeq=st.last.seq;busy=true;drag=null;(BOOK()?bookReveal:reveal)(st.last,before);clearTimeout(revealT);revealT=setTimeout(()=>{busy=false;if(S){placeChat.typing=document.activeElement===typed;draw();placeChat();if(S.myTurn&&S.phase==='play'&&!typed.value)openChat(false);if(S.phase==='over')bell()}},BOOK()?2600:4300)}else if(!busy)draw();placeChat()});
 function draw(){if(S.phase==='play')return BOOK()?bookTable():table();document.body.className='';shown=null;if(S.phase==='lobby')return lobby();
  const me=S.players.some(p=>p.you&&p.name===S.winnerName);
- app.innerHTML=`<div class="page fin"><h2>The bell rings</h2><div class=big>${S.winnerName==='Nobody'?'It is a draw!':me?'You win!':esc(S.winnerName)+' wins!'}</div>${S.timeUp?`<p>${S.maxRounds} rounds are over. Most cards wins.</p>`:''}<h2>${BOOK()?'Scorecard':'Final count'}</h2>${names()}${S.isHost?`<button class="btn go" onclick="s.emit('again')">One more game</button>`:'<p>Waiting for the host.</p>'}${leaveBtn}</div>`}
-// A fresh connection makes the server treat us as gone: lobby seat freed, or cards to the pot mid game.
-function leave(){if(S.phase==='play'&&!confirm(BOOK()?'Leave this game? Your runs will not count.':'Leave this game? Your cards go to the pot.'))return;S=null;busy=false;clearTimeout(revealT);lastSeq=0;s.disconnect().connect();home()}
-showSound();fetch('/decks.json').then(r=>r.json()).then(d=>{DECKS=d;home()});
+ app.innerHTML=`<div class="page fin"><h2>The bell rings</h2><div class=big>${S.winnerName==='Nobody'?'It is a draw!':me?'You win!':esc(S.winnerName)+' wins!'}</div>${S.timeUp?`<p>${S.maxRounds} rounds are over. Most cards wins.</p>`:''}<h2>${BOOK()?'Scorecard':'Final count'}</h2>${names()}<div id=slot></div>${S.isHost?`<button class="btn go" onclick="s.emit('again')">One more game</button>`:'<p>Waiting for the host.</p>'}${leaveBtn}</div>`}
+function leave(){if(S.phase==='play'&&!confirm(BOOK()?'Leave this game? Your runs will not count.':'Leave this game? Your cards go to the pot.'))return;S=null;busy=false;clearTimeout(revealT);lastSeq=0;leaving=true;s.emit('leave',()=>leaving=false);home()}
+showSound();fetch('/decks.json').then(r=>r.json()).then(d=>{DECKS=d;home();s.connect()});
 </script></body></html>
