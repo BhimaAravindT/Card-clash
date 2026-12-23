@@ -152,3 +152,12 @@ Every cricket card was compared with the career stats box on the player's Wikipe
 - Steve Smith, Joe Root, Alex Carey, Nathan Lyon, Mohammad Rizwan and Nicholas Pooran in Current Heroes. Their Wikipedia stats box leaves out a format they played, so their totals could not be added up.
 - Mohammad Rizwan and Sunil Narine in T20 Global, for the same reason.
 - WWE ratings, which are fan ratings and not real stats.
+
+## Players changed on 23 December 2026
+
+These players had no photo that is free to use, so similar players took their place. Their numbers come from Wikipedia. The strike rates come from ESPNcricinfo, CricketArchive and Cricket Australia figures found through search.
+
+- Test Legends: Greg Chappell to Michael Clarke, Malcolm Marshall to Michael Holding
+- ODI Greats: Michael Bevan to Andrew Symonds
+- T20 Global: Tim David to Shane Watson, Heinrich Klaasen to Faf du Plessis, Nicholas Pooran to Kieron Pollard, Pathum Nissanka to Tillakaratne Dilshan, Rahmanullah Gurbaz to Yuvraj Singh
+- Current Heroes: Daryl Mitchell to Tom Latham, Mitchell Santner to Glenn Phillips, Heinrich Klaasen to Keshav Maharaj, Nicholas Pooran to Shimron Hetmyer, Pathum Nissanka to Angelo Mathews

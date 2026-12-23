@@ -65,7 +65,7 @@ function doPick(r, i) {
   const played = active(r).map(p => ({ p, card: p.cards.shift() }));
   const best = played.reduce((m, x) => beats(st, x.card.s[i], m) > 0 ? x.card.s[i] : m, played[0].card.s[i]);
   const winners = played.filter(x => x.card.s[i] === best);
-  const rows = played.map(x => ({ name: x.p.name, card: x.card, won: winners.length === 1 && winners[0] === x }));
+  const rows = played.map(x => ({ by: r.players.indexOf(x.p), name: x.p.name, card: x.card, won: winners.length === 1 && winners[0] === x }));
   const all = played.map(x => x.card);
   r.seq++; r.round++;
   if (winners.length === 1) {

@@ -47,22 +47,23 @@ Each pack is one file in the decks folder, with one card per line:
     ['Sachin Tendulkar', '#1f78d1', 'b', 200, 15921, 248, 53.78, 51, 46, 115],
 
 The order is name, card colour, role, then the stats in the order shown at the top of the file.
-The role picks the pose for the drawn portrait: b batter, w bowler, k keeper, a all rounder. WWE cards use w.
+The role is only a note for you: b batter, w bowler, k keeper, a all rounder. WWE cards use w.
+Some lines end with one more name. That connects the card to its photo, so leave it as it is.
 
-If a card shows the wrong photo, add the exact Wikipedia page title at the end of the line. You can also put a Wikimedia photo name that starts with File:, which is how the WWE cards get photos from their wrestling days:
-
-    ['Matt Henry', '#444444', 'w', 150, 800, 0, 320, 'Matt Henry (cricketer)'],
-
-If Wikipedia has no photo, the card keeps its drawn portrait.
 If a line has a mistake, the server will not start and it tells you which card to fix.
 
 To add a new pack, copy one of the pack files, give it a new name, and add that name to the list in decks/index.js.
 
+After any change to the cards, run this. It tells you if a card is missing a stat or a photo:
+
+    npm test
+
 ## Photos
 
-Photos come from Wikipedia. Each phone asks Wikipedia once per pack and then remembers the photos.
-These cards had no photo on Wikipedia when this was checked, so they show the drawn portrait:
-Greg Chappell, Malcolm Marshall, Michael Bevan, Tim David, Heinrich Klaasen, Devon Conway, Nicholas Pooran,
-Pathum Nissanka, Rahmanullah Gurbaz, Daryl Mitchell and Mitchell Santner.
+Every card has a real photo. They are part of the game, so nothing is loaded from Wikipedia while you play.
+Each pack has one picture file in public/photos with all 50 faces in it, ten across and five down.
+decks/photos.json says which place belongs to which player. You can change stats and the order of the cards freely.
+A new player needs a new photo in that picture file. Until then the card shows the player's initials.
 
-Each photo is cropped and zoomed around the face. The face positions are in decks/faces.json, made with face detection. If you change a photo, its card falls back to a crop near the top until you add its face position there as x, y and face height in percent.
+The photos come from Wikimedia Commons and Flickr under free licences. The photographers are named on the
+Photo credits page, which the licences ask for, so please keep that page.
