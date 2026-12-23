@@ -84,7 +84,8 @@ Photo credits page, which the licences ask for, so please keep that page.
 ## Tip button
 
 In public/index.html, find the line that starts with const TIP='' and paste your public payment page between the quotes.
-The button then shows on the first page and on the result page, and Help explains it. While it is empty, nothing shows.
+The button then shows on the first page and in the share note after a game, and Help explains it.
+Its words say Razorpay, so change them if you use another service. While it is empty, nothing shows.
 Never put a password, a bank account number or a secret key there. Everybody can read that file.
 
 ## Copyright
