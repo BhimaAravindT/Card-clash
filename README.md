@@ -81,6 +81,12 @@ A new player needs a new photo in that picture file. Until then the card shows t
 The photos come from Wikimedia Commons and Flickr under free licences. The photographers are named on the
 Photo credits page, which the licences ask for, so please keep that page.
 
+## Tip button
+
+In public/index.html, find the line that starts with const TIP='' and paste your public payment page between the quotes.
+The button then shows on the first page and on the result page, and Help explains it. While it is empty, nothing shows.
+Never put a password, a bank account number or a secret key there. Everybody can read that file.
+
 ## Copyright
 
 Created by Bhima Aravind Tammana. © 2026 Bhima Aravind Tammana. All rights reserved.
