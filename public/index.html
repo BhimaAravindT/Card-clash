@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#4a2a16">
-<title>Card Clash</title>
+<title>Last Bench</title>
 <style>
 @font-face{font-family:Hand;src:url(hand.woff2);font-weight:400;font-display:swap}
 @font-face{font-family:Hand;src:url(hand-bold.woff2);font-weight:700;font-display:swap}
@@ -50,7 +50,11 @@ input{width:100%;background:none;border:0;border-bottom:2px dotted #6d7fb0;borde
 input:focus{border-bottom-style:solid;background:#e9eefb}input::placeholder{color:#7d87a5;font-weight:400}
 .btn{display:block;width:100%;min-height:50px;margin-top:12px;padding:9px 14px;border:2px solid currentColor;border-radius:240px 14px 225px 16px/16px 225px 14px 255px;background:#fffaeb;color:var(--ink);font-weight:700;font-size:19px}
 .btn.go{background:var(--ink);border-color:var(--ink);color:#fff}.btn:active{transform:translateY(2px)}.btn:disabled{opacity:.45;cursor:default}
-.two{display:flex;gap:12px;align-items:end}.two .btn{width:auto;flex:none;margin:0;padding:6px 20px}.join{margin-top:16px}
+.two{display:flex;gap:12px;align-items:end}.two .btn{width:auto;flex:none;margin:0;padding:6px 20px}.join{margin-top:4px}
+.pickgame,.chosen{display:flex;gap:14px;align-items:center;width:100%;margin:0 0 12px;padding:10px;text-align:left;color:var(--ink);background:#fdfaf0;border:2px solid var(--ink);border-radius:14px 6px 16px 7px/7px 16px 6px 14px;box-shadow:0 3px 7px #0006}.pickgame:active{transform:translateY(2px)}@media(hover:hover){.pickgame:hover{background:#ffe9a3}}
+.pickgame b,.chosen b{display:block;font-size:23px;line-height:1.15}.pickgame small,.chosen small{display:block;font-size:16px;line-height:1.25;margin-top:3px}
+.pic{flex:none;width:84px;height:84px;border:4px solid #fffdf4;border-radius:8px;box-shadow:0 2px 5px #0008;transform:rotate(-4deg);background:url(start.webp) 7% 50%/auto 100%}.p-wwe{background-position:93% 50%;transform:rotate(3deg)}
+.p-book{background:linear-gradient(90deg,transparent 46%,#5b3a1c66 50%,transparent 54%),repeating-linear-gradient(transparent 0 9px,#3a332a44 9px 11px),#f6eed8;position:relative}.p-book b{position:absolute;left:3px;bottom:2px;font:700 24px/28px Georgia,serif;color:var(--red);border:2px solid var(--red);border-radius:50%;width:30px;text-align:center;background:#f6eed8}
 .err{color:var(--red);font-weight:700;margin:10px 0 0}.err:empty{display:none}
 .made{margin:18px 0 0;font-size:15px;line-height:1.4}.cover a{color:inherit}
 
@@ -67,7 +71,7 @@ input:focus{border-bottom-style:solid;background:#e9eefb}input::placeholder{colo
 .spread{display:flex;justify-content:center;padding:24px 0 30px}
 .levels{display:flex;gap:10px;margin:10px 0}section+section>h2:first-child{margin-top:32px}.levels button{flex:1;min-height:44px;background:none;border:2px solid transparent;border-radius:50%;line-height:1}
 .levels [aria-pressed=true]{border-color:var(--red);font-weight:700;border-radius:52% 48% 55% 45%/60% 45% 55% 40%;transform:rotate(-2deg)}
-@media(min-width:820px){section+section>h2:first-child{margin-top:0}.cols{display:grid;grid-template-columns:1fr 1.5fr;gap:44px}.packs{grid-template-columns:repeat(5,1fr);gap:9px}.box{font-size:16px;padding-inline:8px}}
+@media(min-width:820px){section+section>h2:first-child{margin-top:0}.cols{display:grid;grid-template-columns:1fr 1.5fr;gap:44px}.packs{grid-template-columns:repeat(4,1fr);gap:9px}.box{font-size:16px;padding-inline:8px}}
 
 /* The cards: printed in the nineties, handled every lunch break. */
 .card{position:relative;display:flex;flex-direction:column;background:#fffdf4;border-radius:13px;padding:8px;font-family:Cards,"Arial Narrow",sans-serif;color:#231c14;box-shadow:0 1px 0 #cbbd98,0 2px 0 #fff8e2,0 3px 0 #b8a97f,0 14px 26px #0009;overflow:hidden}
@@ -152,19 +156,20 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 <div id="strip"><button id="banter" onclick="openChat(true)"></button></div>
 <dialog id="help" aria-label="Help">
 <h2 tabindex="-1" autofocus style="outline:0">Start here</h2><dl>
-<dt>Create a room</dt><dd>Gives you a 4 letter code. Press Share the code to send it to your friends. They come into your room when they type it.</dd>
-<dt>Join room</dt><dd>If a friend sent you a code, type it and press Join room. You go straight into their room.</dd>
+<dt>Cricket cards, WWE cards, Book cricket</dt><dd>Choose the game first. You can still change it later in the room.</dd>
+<dt>Play with friends</dt><dd>Creates a room and gives you a 4 letter code. Press Share the code to send it to your friends. They come into your room when they type it.</dd>
+<dt>I have a room code</dt><dd>If a friend sent you a code, tap this, type the code and press Join room. You go straight into their room.</dd>
 <dt>Play against bots</dt><dd>Play alone. The computer is your opponent. No friend and no code needed.</dd></dl>
 <h2>In the room</h2><dl>
 <dt>Play against a bot now</dt><dd>No friend yet? This starts a game with the computer at once.</dd>
-<dt>Stat cards or Book cricket</dt><dd>Chooses the game.</dd>
+<dt>What shall we play?</dt><dd>Changes the game: cricket cards, WWE cards or book cricket.</dd>
 <dt>Add a bot, Remove a bot</dt><dd>Adds or removes a computer player. Up to six can play.</dd>
-<dt>Easy, Medium, Hard</dt><dd>How clever the bots are in stat cards.</dd>
-<dt>Pick a pack</dt><dd>Chooses the players on the cards.</dd>
+<dt>Easy, Medium, Hard</dt><dd>How clever the bots are in the card games.</dd>
+<dt>Pick a cricket pack</dt><dd>Chooses which cricketers are on the cards.</dd>
 <dt>Cards in the game, Wickets each</dt><dd>A small number is a short game.</dd>
 <dt>Shuffle and peek again</dt><dd>Shows five other cards from the pack. It does not change the game.</dd>
 <dt>Deal the cards, Start the match</dt><dd>Starts the game for everyone in the room. Only the person who opened the room can press it.</dd></dl>
-<h2>Playing stat cards</h2><dl>
+<h2>Playing cricket or WWE cards</h2><dl>
 <dt>Tap a stat on your card</dt><dd>Your number is compared with the same stat on every other card. The best number wins all the cards. You can also hold the stat and throw the card up.</dd>
 <dt>Who goes next</dt><dd>The winner of the round picks the next stat. If it is a tie, the cards stay on the desk for the next winner.</dd></dl>
 <h2>Playing book cricket</h2><dl>
@@ -206,17 +211,30 @@ function cardHtml(c){const D=DECKS[S.deckKey];return `<div class=card style="--c
 
 const nm=()=>document.getElementById('n').value.trim();
 let invite=(new URLSearchParams(location.search).get('room')||'').replace(/[^a-z]/gi,'').slice(0,4).toUpperCase();
-function home(err,joinErr){const old=document.getElementById('n')?nm():'',code=joinErr?document.getElementById('c')?.value||'':invite;chat.remove();document.body.classList.remove('chatty');document.body.className='';shown=null;
- app.innerHTML=`<div class=cover><h1>Card Clash</h1><p class=sub>Last bench. Lunch break. One more game.</p><p class=tip>${invite?`Your friend is waiting for you in room <b>${invite}</b>. Write your name and press Join room.`:'Write your name, then choose how to play.'}</p>
- <div class=label><label for=n>Your name</label><input id=n maxlength=14 autocomplete=off value="${esc(old)}"><p class=err role=alert>${esc(err||'')}</p>
- ${invite?`<button class="btn go" onclick="jn()">Join room ${invite}</button><button class=btn onclick="forget();home()">Play something else</button><input id=c type=hidden value="${invite}"><p class=err role=alert>${esc(joinErr||'')}</p></div>`:`<button class="btn go" onclick="mk(0)">Create a room<small>Get a code and share it with friends</small></button><button class=btn onclick="mk(1)">Play against bots<small>Play alone, no code needed</small></button></div>
- <div class="label join"><label for=c>Friend sent you a code? Type it here</label><div class=two><input id=c maxlength=9 autocomplete=off autocorrect=off spellcheck=false value="${esc(code)}" autocapitalize=characters style="text-transform:uppercase;letter-spacing:4px"><button class=btn onclick="jn()">Join room</button></div><p class=err role=alert>${esc(joinErr||'')}</p></div>`}
+// The first page asks one thing: which game. The next page asks for a name.
+const NAME='Last Bench',KINDS={cricket:['Cricket cards','Tendulkar, Dhoni, Warne and more. The best number wins the cards.'],wwe:['WWE cards','The Rock, Stone Cold, Undertaker and more. The best number wins the cards.'],book:['Book cricket','Open a page. The last digit is your runs, and 0 is out.']};
+let step='',myName='';
+const go=x=>{const n=document.getElementById('n');if(n)myName=nm();step=x;home();scrollTo(0,0)};
+const pic=k=>`<span class="pic p-${k}" aria-hidden=true>${k==='book'?'<b>6</b>':''}</span>`;
+function home(err,joinErr){const n=document.getElementById('n'),code=document.getElementById('c')?.value||invite;if(n)myName=nm();chat.remove();document.body.className='';shown=null;if(invite)step='join';
+ const nameBox=`<label for=n>Your name</label><input id=n maxlength=14 autocomplete=off value="${esc(myName)}"><p class=err role=alert>${esc(err||'')}</p>`,back=`<button class=btn onclick="forget();go('')">Back to all games</button>`;
+ app.innerHTML=`<div class=cover><h1>${NAME}</h1>${step===''?`<p class=sub>What do you want to play?</p>${err?`<p class="tip" role=alert>${esc(err)}</p>`:''}
+ ${Object.entries(KINDS).map(([k,[t,d]])=>`<button class=pickgame onclick="go('${k}')">${pic(k)}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}
+ <button class="btn join" onclick="go('join')">I have a room code<small>A friend invited me</small></button>`
+ :step==='join'?`<p class=tip>${invite?`Your friend is waiting for you in room <b>${invite}</b>. Write your name and press Join room.`:'Write your name and the code your friend sent you.'}</p><div class=label>${nameBox}
+ ${invite?`<input id=c type=hidden value="${invite}">`:`<label for=c>Room code</label><input id=c maxlength=9 autocomplete=off autocorrect=off spellcheck=false value="${esc(code)}" autocapitalize=characters style="text-transform:uppercase;letter-spacing:4px">`}
+ <p class=err role=alert>${esc(joinErr||'')}</p><button class="btn go" onclick="jn()">Join room${invite?' '+invite:''}</button>${back}</div>`
+ :`<div class=chosen>${pic(step)}<span><b>${KINDS[step][0]}</b><small>${KINDS[step][1]}</small></span></div><div class=label>${nameBox}
+ <button class="btn go" onclick="mk(0)">Play with friends<small>Create a room and share the code</small></button><button class=btn onclick="mk(1)">Play against bots<small>Play alone, no code needed</small></button>${back}</div>`}
  <p class=made><b>Created by Bhima Aravind Tammana</b><br>© 2026 Bhima Aravind Tammana. All rights reserved.<br>Photos belong to their owners. <a href="credits.html">Photo credits</a></p></div>`}
 const forget=()=>{invite='';history.replaceState(null,'',location.pathname)};
-function mk(b){if(!nm())return home('Write your name first');s.emit('create',nm(),b,()=>{})}
-function jn(){const c=document.getElementById('c').value.trim();if(!nm())return home('Write your name here first','Write your name at the top first, then press Join room.');if(!c)return home('','Type the 4 letter code from your friend.');s.emit('join',c,nm(),r=>{if(!r.error)return forget();const typed=c;forget();home('',r.error);document.getElementById('c').value=typed})}
+function mk(b){myName=nm();if(!nm())return home('Write your name first');s.emit('create',nm(),b,()=>{});choose(step)}
+// Sets the game in the room. Cricket keeps the cricket pack you already picked.
+function choose(k){s.emit('game',k==='book'?'book':'cards');if(k==='wwe')s.emit('deck','wwe');if(k==='cricket'&&(!S||S.deckKey==='wwe'))s.emit('deck','test')}
+const kind=()=>BOOK()?'book':S.deckKey==='wwe'?'wwe':'cricket';
+function jn(){myName=nm();const c=document.getElementById('c').value.trim();if(!nm())return home('Write your name here first');if(!c)return home('','Type the 4 letter code from your friend.');s.emit('join',c,nm(),r=>{if(!r.error)return forget();const typed=c;forget();home('',r.error);document.getElementById('c').value=typed})}
 // Phones open their own share list, with WhatsApp in it. A computer copies the message.
-function share(b){const url=`${location.origin}/?room=${S.code}`,text=`Come and play Card Clash with me! Room code: ${S.code}`;if(navigator.share)return navigator.share({title:'Card Clash',text,url}).catch(()=>{});
+function share(b){const url=`${location.origin}/?room=${S.code}`,text=`Come and play ${KINDS[kind()][0]} with me on ${NAME}! Room code: ${S.code}`;if(navigator.share)return navigator.share({title:NAME,text,url}).catch(()=>{});
  const full=`${text}\n${url}`;(navigator.clipboard?navigator.clipboard.writeText(full):Promise.reject()).then(()=>b.textContent='Copied! Now paste it to your friend',()=>prompt('Copy this for your friend',full))}
 
 const names=()=>`<ul class=names>${S.players.map(p=>`<li class="${p.out&&S.phase!=='lobby'?'out':''}"><span>${esc(p.name)}${p.you?' (you)':p.away?' (away)':''}</span><span>${S.phase==='lobby'?'':S.game==='book'?tally(p):plural(p.count)}</span></li>`).join('')}</ul>`;
@@ -232,10 +250,10 @@ function waiting(){app.innerHTML=`<div class="page fin wait1"><h2>Your room is r
 function lobby(){if(S.players.length<2&&S.isHost)return waiting();const D=DECKS[S.deckKey],bots=S.players.some(p=>p.bot),lv=LEVELS[S.level-1][0];
  app.innerHTML=`<div class=page><div class=cols><section><h2>Room code</h2><div class=code>${S.code}</div><button class=btn onclick="share(this)">Share the code</button><p class=tip>${!S.isHost?'You are in the room! The game begins when the host starts it.':`Choose the game below, then press ${BOOK()?'Start the match':'Deal the cards'} at the bottom.`}</p>
  <h2>In the room</h2>${names()}<div id=slot></div>
- ${S.isHost?`<h2>What shall we play?</h2><div class=levels>${[['cards','Stat cards'],['book','Book cricket']].map(([k,t])=>`<button aria-pressed=${k===S.game} onclick="s.emit('game','${k}')">${t}</button>`).join('')}</div>`:`<h2>Game: ${BOOK()?'Book cricket':'Stat cards'}</h2>`}
+ ${S.isHost?`<h2>What shall we play?</h2><div class=levels>${Object.keys(KINDS).map(k=>`<button aria-pressed=${k===kind()} onclick="choose('${k}')">${KINDS[k][0]}</button>`).join('')}</div>`:`<h2>Game: ${KINDS[kind()][0]}</h2>`}
  ${S.isHost?`<button class=btn onclick="s.emit('addbot')" ${S.players.length>=6?'disabled':''}>Add a bot</button><button class=btn onclick="s.emit('rmbot')" ${bots?'':'disabled'}>Remove a bot</button>
  ${BOOK()?'':`<h2>Bot level</h2><div class=levels>${LEVELS.map(([t,v])=>`<button aria-pressed=${v===S.level} onclick="s.emit('level',${v})">${t}</button>`).join('')}</div>`}`:bots&&!BOOK()?`<h2>Bot level: ${lv}</h2>`:''}</section>
- <section>${BOOK()?bookRules():`${S.isHost?`<h2>Pick a pack</h2><div class=packs>${Object.entries(DECKS).map(([k,d])=>`<button class=box style="--t:${esc(d.theme)}" aria-pressed=${k===S.deckKey} onclick="s.emit('deck','${k}')">${esc(d.title)}<small>${esc(d.tag)}</small></button>`).join('')}</div>`:`<h2>Pack: ${esc(D.title)}</h2>`}${S.isHost?`<h2>Cards in the game</h2><div class=levels>${S.sizes.map(n=>`<button aria-pressed=${n===S.size} aria-label="${n} cards" onclick="s.emit('size',${n})">${n}</button>`).join('')}</div>`:`<h2>Cards in the game: ${S.size}</h2>`}${glimpse(S.deckKey)}`}</section></div>
+ <section>${BOOK()?bookRules():`${kind()==='wwe'?'':S.isHost?`<h2>Pick a cricket pack</h2><div class=packs>${Object.entries(DECKS).filter(([k])=>k!=='wwe').map(([k,d])=>`<button class=box style="--t:${esc(d.theme)}" aria-pressed=${k===S.deckKey} onclick="s.emit('deck','${k}')">${esc(d.title)}<small>${esc(d.tag)}</small></button>`).join('')}</div>`:`<h2>Pack: ${esc(D.title)}</h2>`}${S.isHost?`<h2>Cards in the game</h2><div class=levels>${S.sizes.map(n=>`<button aria-pressed=${n===S.size} aria-label="${n} cards" onclick="s.emit('size',${n})">${n}</button>`).join('')}</div>`:`<h2>Cards in the game: ${S.size}</h2>`}${glimpse(S.deckKey)}`}</section></div>
  ${S.isHost?`<button class="btn go" onclick="s.emit('start')">${BOOK()?'Start the match':'Deal the cards'}</button>${BOOK()?'':`<p>The game ends after ${S.maxRounds} rounds. Most cards wins.</p>`}`:''}${leaveBtn}</div>`}
 
 const pile=(n,r=3)=>`<div class=pile style="--r:${r}deg">${Array.from({length:Math.min(6,Math.ceil(n/6))},(_,i)=>`<div class=bk style="left:${i*1.2}px;top:${-i*2.4}px"></div>`).join('')}</div>`;
@@ -300,7 +318,7 @@ function bookReveal(l,before){const p=S.players[l.by],who=p.you?'You are':esc(p.
  bookScreen(before,l.by,spread('',l.page)+`<div class="stamp ${l.got?'runs':''}">${l.got?l.got+(l.got===1?' run':' runs'):'OUT!'}</div></div>`,
  `<div class="say result" role=status>${l.got?l.got===6?'Six! Over the school wall!':l.got===4?'Four! Past the blackboard!':l.page%10===8?'An 8 is one run.':'Two runs.':all?`${who} all out for ${total(p)}.`:`${who} out! Next one in.`}</div>`);
  riffle();thump(1.1);if(l.got>3)[660,880,1320].slice(0,l.got/2).forEach((f,i)=>tone(1.15+i*.1,.25,f,.15))}
-s.on('gone',()=>{if(!S||leaving)return;S=null;busy=false;clearTimeout(revealT);home('That room has closed. Please open a new one.')});
+s.on('gone',()=>{if(!S||leaving)return;S=null;busy=false;clearTimeout(revealT);step='';home('That room has closed. Please open a new one.')});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!s.connected&&Object.keys(DECKS).length)s.connect()});
 s.on('state',st=>{if(leaving)return;placeChat.typing=document.activeElement===typed;const before=S&&S.phase==='play'?S.players:st.players;S=st;if(st.phase==='lobby'){lastSeq=0;busy=false;clearTimeout(revealT)}
  if(st.phase==='play'&&!st.last)lastSeq=0;
@@ -308,6 +326,6 @@ s.on('state',st=>{if(leaving)return;placeChat.typing=document.activeElement===ty
 function draw(){if(S.phase==='play')return BOOK()?bookTable():table();document.body.className='';shown=null;if(S.phase==='lobby')return lobby();
  const me=S.players.some(p=>p.you&&p.name===S.winnerName);
  app.innerHTML=`<div class="page fin"><h2>The bell rings</h2><div class=big>${S.winnerName==='Nobody'?'It is a draw!':me?'You win!':esc(S.winnerName)+' wins!'}</div>${S.timeUp?`<p>${S.maxRounds} rounds are over. Most cards wins.</p>`:''}<h2>${BOOK()?'Scorecard':'Final count'}</h2>${names()}<div id=slot></div>${S.isHost?`<button class="btn go" onclick="s.emit('again')">One more game</button>`:'<p>Waiting for the host.</p>'}${leaveBtn}</div>`}
-function leave(){if(S.phase==='play'&&!confirm(BOOK()?'Leave this game? Your runs will not count.':'Leave this game? Your cards go to the pot.'))return;S=null;busy=false;clearTimeout(revealT);lastSeq=0;leaving=true;s.emit('leave',()=>leaving=false);home()}
+function leave(){if(S.phase==='play'&&!confirm(BOOK()?'Leave this game? Your runs will not count.':'Leave this game? Your cards go to the pot.'))return;S=null;busy=false;clearTimeout(revealT);lastSeq=0;step='';leaving=true;s.emit('leave',()=>leaving=false);home()}
 showSound();fetch('/decks.json').then(r=>r.json()).then(d=>{DECKS=d;home();s.connect()});
 </script></body></html>
