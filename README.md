@@ -6,7 +6,7 @@ Five packs of 50 cards: Test Legends, ODI Greats, T20 Global, Current Heroes and
 Choose cricket cards, WWE cards or book cricket on the first page.
 A game with friends has a room code. A game against bots has none.
 The host picks the cricket pack, the number of cards (10, 20, 30, 40 or 50) and the bot level (Easy, Medium or Hard) in the lobby.
-Bots never pick the stat that was used in the round before. Their rules are in bot.js.
+Bots never pick a zero, or the stat that was used in the round before. Their rules are in bot.js.
 With fewer than 50 cards, each game gets a fresh random pick from the pack.
 A stat card game ends when one player holds every card, or after 100 rounds. Then the player with the most cards wins.
 
