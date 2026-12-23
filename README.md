@@ -5,7 +5,11 @@ A stat card game for cricket and WWE. Play with friends online or against bots, 
 Five packs of 50 cards: Test Legends, ODI Greats, T20 Global, Current Heroes and WWE Millennial Era.
 The host picks the pack, the number of cards (10, 20, 30, 40 or 50) and the bot level (Easy, Medium or Hard) in the lobby.
 With fewer than 50 cards, each game gets a fresh random pick from the pack.
-A game ends when one player holds every card, or after 100 rounds. Then the player with the most cards wins.
+A stat card game ends when one player holds every card, or after 100 rounds. Then the player with the most cards wins.
+
+There is also book cricket. The host picks it in the lobby, with 1, 3, 5 or 10 wickets each.
+Open the book and look at the last digit of the left page: 2, 4 and 6 are runs, 8 is one run and 0 is out.
+Everyone bats once and the most runs wins. The rules are in book.js.
 
 ## Run it on your computer
 
