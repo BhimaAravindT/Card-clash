@@ -81,6 +81,12 @@ A new player needs a new photo in that picture file. Until then the card shows t
 The photos come from Wikimedia Commons and Flickr under free licences. The photographers are named on the
 Photo credits page, which the licences ask for, so please keep that page.
 
+## Changing the game's link
+
+Render can not rename a link. Make a second web service from the same repository with the new name, then put its link
+in NEW_LINK near the top of server.js. The old link then sends everybody to the new one, with their room code.
+Keep the old service on Render, or the old link stops working.
+
 ## Tip button
 
 In public/index.html, find the line that starts with const TIP='' and paste your public payment page between the quotes.
