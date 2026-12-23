@@ -52,6 +52,7 @@ input:focus{border-bottom-style:solid;background:#e9eefb}input::placeholder{colo
 .btn{display:block;width:100%;min-height:50px;margin-top:12px;padding:9px 14px;border:2px solid currentColor;border-radius:240px 14px 225px 16px/16px 225px 14px 255px;background:#fffaeb;color:var(--ink);font-weight:700;font-size:19px}
 .btn.go{background:var(--ink);border-color:var(--ink);color:#fff}.btn:active{transform:translateY(2px)}.btn:disabled{opacity:.45;cursor:default}
 .two{display:flex;gap:12px;align-items:end}.two .btn{width:auto;flex:none;margin:0;padding:6px 20px}.join{margin-top:4px}
+.liked{position:relative;margin:12px 0 16px;padding:12px 14px 14px;background:#ffe9a3;color:#3b2310;box-shadow:0 3px 8px #0006;transform:rotate(-.8deg);animation:pop .5s .6s cubic-bezier(.3,1.6,.6,1) both}.liked b{display:block;font-size:21px;line-height:1.25;padding-right:40px}.liked .btn{margin:10px 0 0}.closenote{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:inherit;font-size:28px;line-height:1}@keyframes pop{from{transform:scale(.3) rotate(6deg);opacity:0}}
 .pickgame,.chosen{display:flex;gap:14px;align-items:center;width:100%;margin:0 0 12px;padding:10px;text-align:left;color:var(--ink);background:#fdfaf0;border:2px solid var(--ink);border-radius:14px 6px 16px 7px/7px 16px 6px 14px;box-shadow:0 3px 7px #0006}.pickgame:active{transform:translateY(2px)}@media(hover:hover){.pickgame:hover{background:#ffe9a3}}
 .pickgame b,.chosen b{display:block;font-size:23px;line-height:1.15}.pickgame small,.chosen small{display:block;font-size:16px;line-height:1.25;margin-top:3px}
 .pic{flex:none;width:84px;height:84px;border:4px solid #fffdf4;border-radius:8px;box-shadow:0 2px 5px #0008;transform:rotate(-4deg);background:url(start.webp) 7% 50%/auto 100%}.p-wwe{background-position:93% 50%;transform:rotate(3deg)}
@@ -146,7 +147,7 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 @keyframes stamp{from{transform:translate(-50%,-50%) rotate(-24deg) scale(3);opacity:0}to{transform:translate(-50%,-50%) rotate(-12deg)}}
 @keyframes fade{to{filter:brightness(.55) saturate(.6)}}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
-@media(prefers-reduced-motion:reduce){.fling{animation-name:rise}.fan{animation:none}.t{animation:rise .01s var(--d) both}.t .in{animation-duration:.01s}.hand.fresh .card,.riff .flip{animation:none}.flip{display:none}}
+@media(prefers-reduced-motion:reduce){.liked{animation:none}.fling{animation-name:rise}.fan{animation:none}.t{animation:rise .01s var(--d) both}.t .in{animation-duration:.01s}.hand.fresh .card,.riff .flip{animation:none}.flip{display:none}}
 @media(max-height:540px) and (orientation:landscape){body.play.chatty #app{padding-bottom:10px}#strip{left:auto;right:max(8px,env(safe-area-inset-right));bottom:8px;width:min(16vw,150px);flex-wrap:wrap;justify-content:space-between;border-radius:12px;gap:2px;padding:5px}#banter{flex:1 0 100%;font-size:14px;padding:2px 8px}.quick{width:31%;font-size:21px;min-height:40px}}
 @media(min-width:900px) and (min-height:541px){.chatty.play #strip{display:none}body.play.chatty #app{padding:14px 330px 14px 0}.play>.chat,.play>.chat.up{display:flex;flex-direction:column;left:auto;right:12px;top:64px;bottom:14px;width:310px;transform:none;border-radius:10px 4px 12px 5px;box-shadow:0 10px 24px #0009}.play>.chat .log{flex:1;height:auto;min-height:60px}.play>.chat .chead .tag{display:none}.play>.chat .emo{grid-template-columns:repeat(4,1fr)}.play>.chat .lines{flex-wrap:wrap;overflow:auto;max-height:26vh;flex:none}}
 </style></head><body>
@@ -164,7 +165,7 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 <h2>In the room</h2><dl>
 <dt>Play against a bot now</dt><dd>No friend yet? This starts a game with the computer at once.</dd>
 <dt>Add a bot, Remove a bot</dt><dd>Adds or removes a computer player. Up to six can play.</dd>
-<dt>Easy, Medium, Hard</dt><dd>How clever the bots are in the card games. No bot picks the stat that was just used.</dd>
+<dt>Easy, Medium, Hard</dt><dd>How well the bots judge their cards. No bot picks a zero, or the stat that was just used.</dd>
 <dt>Pick a cricket pack</dt><dd>Chooses which cricketers are on the cards.</dd>
 <dt>Cards in the game, Wickets each</dt><dd>A small number is a short game.</dd>
 <dt>Shuffle and peek again</dt><dd>Shows five other cards from the pack. It does not change the game.</dd>
@@ -218,7 +219,7 @@ const go=x=>{const n=document.getElementById('n');if(n)myName=nm();step=x;home()
 const pic=k=>`<span class="pic p-${k}" aria-hidden=true>${k==='book'?'<b>6</b>':''}</span>`;
 function home(err,joinErr){const n=document.getElementById('n'),code=document.getElementById('c')?.value||invite;if(n)myName=nm();chat.remove();document.body.className='';shown=null;if(invite)step='join';
  const nameBox=`<label for=n>Your name</label><input id=n maxlength=14 autocomplete=off value="${esc(myName)}"><p class=err role=alert>${esc(err||'')}</p>`,back=`<button class=btn onclick="forget();go('')">Back to all games</button>`;
- app.innerHTML=`<div class=cover><h1>${NAME}</h1>${step===''?`<p class=sub>What do you want to play?</p>${err?`<p class="tip" role=alert>${esc(err)}</p>`:''}
+ app.innerHTML=`<div class=cover><h1>${NAME}</h1>${step===''?`${played?liked():''}<p class=sub>What do you want to play?</p>${err?`<p class="tip" role=alert>${esc(err)}</p>`:''}
  ${Object.entries(KINDS).map(([k,[t,d]])=>`<button class=pickgame onclick="go('${k}')">${pic(k)}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}
  <button class="btn join" onclick="go('join')">I have a room code<small>A friend invited me</small></button>`
  :step==='join'?`<p class=tip>${invite?`Your friend is waiting for you in room <b>${invite}</b>. Write your name and press Join room.`:'Write your name and the code your friend sent you.'}</p><div class=label>${nameBox}
@@ -232,8 +233,14 @@ function mk(b){myName=nm();if(!nm())return home('Write your name first');s.emit(
 const kind=()=>BOOK()?'book':S.deckKey==='wwe'?'wwe':'cricket';
 function jn(){myName=nm();const c=document.getElementById('c').value.trim();if(!nm())return home('Write your name here first');if(!c)return home('','Type the 4 letter code from your friend.');s.emit('join',c,nm(),r=>{if(!r.error)return forget();const typed=c;forget();home('',r.error);document.getElementById('c').value=typed})}
 // Phones open their own share list, with WhatsApp in it. A computer copies the message.
-function share(b){const url=`${location.origin}/?room=${S.code}`,text=`Come and play ${KINDS[kind()][0]} with me on ${NAME}! Room code: ${S.code}`;if(navigator.share)return navigator.share({title:NAME,text,url}).catch(()=>{});
+function share(b){const url=`${location.origin}/?room=${S.code}`,text=`Come and play ${KINDS[kind()][0]} with me on ${NAME}! Room code: ${S.code}`;send(b,text,url)}
+function send(b,text,url){if(navigator.share)return navigator.share({title:NAME,text,url}).catch(()=>{});
  const full=`${text}\n${url}`;(navigator.clipboard?navigator.clipboard.writeText(full):Promise.reject()).then(()=>b.textContent='Copied! Now paste it to your friend',()=>prompt('Copy this for your friend',full))}
+// "Liked it?" note: on the result page, and on the first page after a game. Closed or used once, it stays away until the tab is closed.
+let played=false,asked=!!sessionStorage.getItem('asked');
+const done=()=>{asked=true;sessionStorage.setItem('asked',1)},won=()=>S&&S.phase==='over'&&S.players.some(p=>p.you&&p.name===S.winnerName);
+const liked=()=>asked?'':`<div class=liked><button class=closenote aria-label="Close this note" onclick="done();this.parentNode.remove()">&times;</button><b>${won()?'What a win! Tell your friends.':'Liked it? Please share it!'}</b><button class="btn go" onclick="tellAll(this)">Share ${NAME}</button></div>`;
+function tellAll(b){done();send(b,won()?`I just won at ${KINDS[kind()][0]} on ${NAME}! Can you beat me?`:`I am playing ${NAME}: cricket cards, WWE cards and book cricket, just like our school days. Come and play!`,location.origin)}
 
 const names=()=>`<ul class=names>${S.players.map(p=>`<li class="${p.out&&S.phase!=='lobby'?'out':''}"><span>${esc(p.name)}${p.you?' (you)':p.away?' (away)':''}</span><span>${S.phase==='lobby'?'':S.game==='book'?tally(p):plural(p.count)}</span></li>`).join('')}</ul>`;
 const BOOK=()=>S.game==='book',tally=p=>`${total(p)} for ${wkts(p)} (${p.log.length} ${p.log.length===1?'ball':'balls'})`;
@@ -322,7 +329,7 @@ s.on('state',st=>{if(leaving)return;placeChat.typing=document.activeElement===ty
  if(st.last&&st.last.seq>lastSeq){lastSeq=st.last.seq;busy=true;drag=null;(BOOK()?bookReveal:reveal)(st.last,before);clearTimeout(revealT);revealT=setTimeout(()=>{busy=false;if(S){placeChat.typing=document.activeElement===typed;draw();placeChat();if(S.myTurn&&S.phase==='play'&&!typed.value)openChat(false);if(S.phase==='over')bell()}},BOOK()?2600:4300)}else if(!busy)draw();placeChat()});
 function draw(){if(S.phase==='play')return BOOK()?bookTable():table();document.body.className='';shown=null;if(S.phase==='lobby')return lobby();
  const me=S.players.some(p=>p.you&&p.name===S.winnerName);
- app.innerHTML=`<div class="page fin"><h2>The bell rings</h2><div class=big>${S.winnerName==='Nobody'?'It is a draw!':me?'You win!':esc(S.winnerName)+' wins!'}</div>${S.timeUp?`<p>${S.maxRounds} rounds are over. Most cards wins.</p>`:''}<h2>${BOOK()?'Scorecard':'Final count'}</h2>${names()}<div id=slot></div>${S.isHost?`<button class="btn go" onclick="s.emit('again')">One more game</button>`:'<p>Waiting for the host.</p>'}${leaveBtn}</div>`}
-function leave(){if(S.phase==='play'&&!confirm(BOOK()?'Leave this game? Your runs will not count.':'Leave this game? Your cards go to the pot.'))return;S=null;busy=false;clearTimeout(revealT);lastSeq=0;step='';leaving=true;s.emit('leave',()=>leaving=false);home()}
+ app.innerHTML=`<div class="page fin"><h2>The bell rings</h2><div class=big>${S.winnerName==='Nobody'?'It is a draw!':me?'You win!':esc(S.winnerName)+' wins!'}</div>${S.timeUp?`<p>${S.maxRounds} rounds are over. Most cards wins.</p>`:''}${liked()}<h2>${BOOK()?'Scorecard':'Final count'}</h2>${names()}<div id=slot></div>${S.isHost?`<button class="btn go" onclick="s.emit('again')">One more game</button>`:'<p>Waiting for the host.</p>'}${leaveBtn}</div>`}
+function leave(){if(S.phase==='play'&&!confirm(BOOK()?'Leave this game? Your runs will not count.':'Leave this game? Your cards go to the pot.'))return;played=S.phase!=='lobby';S=null;busy=false;clearTimeout(revealT);lastSeq=0;step='';leaving=true;s.emit('leave',()=>leaving=false);home()}
 showSound();fetch('/decks.json').then(r=>r.json()).then(d=>{DECKS=d;home();s.connect()});
 </script></body></html>
