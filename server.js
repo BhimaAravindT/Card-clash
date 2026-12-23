@@ -1,5 +1,5 @@
 const express = require('express'), http = require('http'), path = require('path'), { Server } = require('socket.io');
-const decks = require('./decks'), book = require('./book');
+const decks = require('./decks'), book = require('./book'), bot = require('./bot');
 const app = express();
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/decks.json', (req, res) => res.json(decks));
@@ -27,12 +27,10 @@ const roomOf = id => Object.values(rooms).find(r => r.players.some(p => p.id ===
 const active = r => r.players.filter(p => !p.out);
 const humans = r => r.players.filter(p => !p.bot && !p.left);
 const BOTS = ['Bot Ben', 'Bot Raj', 'Bot Sam', 'Bot Lee', 'Bot Tom'];
-// Positive when a beats b on this stat.
-const beats = (st, a, b) => st.lower ? b - a : a - b;
 
 function view(r, p) {
   const cur = r.players[r.turn];
-  return { code: r.code, deckKey: r.deckKey, level: r.level, size: r.size, sizes: SIZES, game: r.game, wkts: r.wkts, wickets: WICKETS, phase: r.phase, isHost: r.host === p.id,
+  return { code: r.code, solo: r.solo, deckKey: r.deckKey, level: r.level, size: r.size, sizes: SIZES, game: r.game, wkts: r.wkts, wickets: WICKETS, phase: r.phase, isHost: r.host === p.id,
     players: r.players.map(x => ({ name: x.name, count: x.cards.length, out: x.out, you: x.id === p.id, bot: !!x.bot, away: !!x.away, log: x.log || [] })),
     myTurn: r.phase === 'play' && !!cur && cur.id === p.id, turnName: cur && cur.name, top: p.cards[0] || null,
     last: r.last, pot: r.pot.length, round: r.round, maxRounds: MAX_ROUNDS, winnerName: r.winnerName, timeUp: r.timeUp };
@@ -53,33 +51,11 @@ function checkEnd(r) {
     r.phase = 'over'; r.timeUp = true; r.winnerName = top.length === 1 ? top[0].name : 'Nobody';
   } else fixTurn(r);
 }
-// Easy: random. Medium: best ratio to the deck best. Hard: best chance to beat every card it cannot see.
-function botChoice(r, p) {
-  const d = decks[r.deckKey], top = p.cards[0];
-  if (r.level === 1) return Math.floor(Math.random() * d.stats.length);
-  let best = 0, bs = -Infinity;
-  if (r.level === 2) {
-    d.stats.forEach((st, i) => {
-      const vals = d.cards.map(c => c.s[i]), mx = Math.max(...vals) || 1, mn = Math.min(...vals) || 1;
-      const sc = st.lower ? mn / (top.s[i] || 1) : top.s[i] / mx;
-      if (sc > bs) { bs = sc; best = i; }
-    });
-    return best;
-  }
-  const unseen = d.cards.filter(c => !p.cards.includes(c)), opp = Math.max(1, active(r).length - 1);
-  d.stats.forEach((st, i) => {
-    let wins = 0;
-    unseen.forEach(c => { const b = beats(st, top.s[i], c.s[i]); wins += b > 0 ? 1 : b === 0 ? 0.5 : 0; });
-    const sc = Math.pow(wins / (unseen.length || 1), opp);
-    if (sc > bs) { bs = sc; best = i; }
-  });
-  return best;
-}
 function schedule(r) {
   clearTimeout(r.bt);
   if (r.phase !== 'play') return;
   const cur = r.players[r.turn];
-  if (cur && cur.bot) r.bt = setTimeout(() => { if (r.phase !== 'play' || r.players[r.turn] !== cur) return; r.game === 'book' ? openBook(r) : doPick(r, botChoice(r, cur)); }, r.game === 'book' ? 3200 : r.last ? 5200 : 1800);
+  if (cur && cur.bot) r.bt = setTimeout(() => { if (r.phase !== 'play' || r.players[r.turn] !== cur) return; r.game === 'book' ? openBook(r) : doPick(r, bot.choose(decks[r.deckKey], cur.cards, Math.max(1, active(r).length - 1), r.level, r.last && r.last.i)); }, r.game === 'book' ? 3200 : r.last ? 5200 : 1800);
 }
 function openBook(r) {
   const page = book.randomPage(), got = book.score(page);
@@ -90,7 +66,7 @@ function openBook(r) {
 function doPick(r, i) {
   const st = decks[r.deckKey].stats[i]; if (!st) return;
   const played = active(r).map(p => ({ p, card: p.cards.shift() }));
-  const best = played.reduce((m, x) => beats(st, x.card.s[i], m) > 0 ? x.card.s[i] : m, played[0].card.s[i]);
+  const best = played.reduce((m, x) => bot.beats(st, x.card.s[i], m) > 0 ? x.card.s[i] : m, played[0].card.s[i]);
   const winners = played.filter(x => x.card.s[i] === best);
   const rows = played.map(x => ({ by: r.players.indexOf(x.p), name: x.p.name, card: x.card, won: winners.length === 1 && winners[0] === x }));
   const all = played.map(x => x.card);
@@ -132,7 +108,7 @@ io.on('connection', socket => {
   socket.on('create', (name, bots, cb) => {
     drop(id);
     const c = newCode();
-    const r = rooms[c] = { code: c, host: id, deckKey: 'test', level: 2, size: 50, game: 'cards', wkts: 3, chat: [], phase: 'lobby', players: [{ id, name: String(name).slice(0, 14) || 'Host', cards: [] }], turn: 0, pot: [], last: null, seq: 0, round: 0 };
+    const r = rooms[c] = { code: c, host: id, deckKey: 'test', level: 2, size: 50, game: 'cards', solo: bots > 0, wkts: 3, chat: [], phase: 'lobby', players: [{ id, name: String(name).slice(0, 14) || 'Host', cards: [] }], turn: 0, pot: [], last: null, seq: 0, round: 0 };
     for (let i = 0; i < Math.min(+bots || 0, 5); i++) r.players.push({ id: 'bot' + i, bot: true, name: BOTS[i], cards: [] });
     typeof cb === 'function' && cb({ ok: true }); history(r, id); sync(r);
   });
