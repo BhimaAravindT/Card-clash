@@ -3,6 +3,17 @@ const decks = require('./decks'), book = require('./book');
 const app = express();
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/decks.json', (req, res) => res.json(decks));
+// Player counts for the owner: numbers only, no names. Bots are never counted.
+// shortcut: kept in memory, so it starts again when Render sleeps or restarts. Move to a database if the history matters.
+const count = { since: new Date(), people: 0, cards: 0, book: 0 };
+app.get('/stats', (req, res) => {
+  const live = Object.values(rooms).filter(r => r.phase === 'play'), when = count.since.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+  res.set('Cache-Control', 'no-store').send(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="30"><title>Card Clash players</title>
+<body style="font:20px/1.7 system-ui;max-width:460px;margin:30px auto;padding:0 20px"><h1>Card Clash players</h1>
+<h2>Right now</h2>People with the game open: <b>${io.engine.clientsCount}</b><br>People in a game: <b>${live.reduce((n, r) => n + humans(r).length, 0)}</b><br>Games being played: <b>${live.length}</b>
+<h2>Since ${when}</h2>People who played: <b>${count.people}</b><br>Stat card games: <b>${count.cards}</b><br>Book cricket games: <b>${count.book}</b>
+<p><small>Bots are not counted. A person who refreshes the page counts again. The totals start again when the server sleeps or restarts.</small></p>`);
+});
 const server = http.createServer(app), io = new Server(server);
 const rooms = {};
 const MAX_ROUNDS = 100;
@@ -118,6 +129,9 @@ io.on('connection', socket => {
     r.players.forEach((p, i) => { p.cards = pile.slice(i * per, (i + 1) * per); p.out = false; });
     if (r.game === 'book') { r.players.forEach(p => { p.cards = []; p.log = []; }); pile.length = 0; }
     Object.assign(r, { phase: 'play', turn: 0, pot: pile.slice(n * per), last: null, seq: 0, round: 0, timeUp: false });
+    count[r.game]++;
+    humans(r).forEach(p => { const d = io.sockets.sockets.get(p.id)?.data; if (d && !d.played) { d.played = true; count.people++; } });
+    console.log(`GAME ${r.game}, people ${humans(r).length}, bots ${r.players.filter(p => p.bot).length}`);
     sync(r); schedule(r);
   });
   socket.on('pick', i => { const r = room(); if (r && r.phase === 'play' && r.players[r.turn].id === socket.id) { clearTimeout(r.bt); r.game === 'book' ? openBook(r) : doPick(r, i); } });
