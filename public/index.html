@@ -1,103 +1,191 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#4a2a16">
 <title>Card Clash</title>
 <style>
-:root{--bg:#f6f4ef;--fg:#1c1c1c;--card:#fff;--ac:#1f6f4a;--mu:#777;--bd:#ddd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root{--bg:#161a18;--fg:#eee;--card:#222826;--ac:#4cc38a;--mu:#9a9a9a;--bd:#3a423e}}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:16px;max-width:480px;margin:auto}
-h1{font-size:22px;margin:8px 0 16px}select,input,.btn{font:inherit;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);width:100%;margin:4px 0}
-.btn.go{background:var(--ac);color:#fff;border:0;font-weight:600}.btn:disabled{opacity:.5}
-.mu{color:var(--mu);font-size:14px}.c{text-align:center}.err{color:#c0392b}.pl{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)}.out{opacity:.4;text-decoration:line-through}
-.code{font-size:36px;letter-spacing:6px;font-weight:700;text-align:center;margin:8px 0}
-.tc{position:relative;background:var(--card);border:6px solid var(--c);border-radius:14px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.25);margin:12px auto;max-width:300px;animation:deal .7s cubic-bezier(.2,.8,.2,1) both}
-.ph{position:relative;overflow:hidden;height:150px;background:#d9c79a}
-.ph svg{position:absolute;inset:0;width:100%;height:100%;filter:sepia(.35) contrast(1.05)}
-.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;opacity:0;transition:opacity .4s;filter:sepia(.28) contrast(1.06) saturate(.9)}.ph img.on{opacity:1}
-.ph::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 24px rgba(60,35,10,.55);pointer-events:none;z-index:1}
-.rib{position:absolute;top:0;left:0;z-index:2;background:#fff;color:#333;font-size:9px;font-weight:700;padding:3px 12px 3px 6px;clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}
-.nm{background:var(--c);color:#fff;text-shadow:0 1px 2px #0008;text-align:center;font-weight:700;padding:6px 4px;font-size:15px;text-transform:uppercase}
-.st{padding:6px}.row{display:flex;justify-content:space-between;width:100%;padding:9px 8px;border:1px solid transparent;border-radius:8px;background:none;color:var(--fg);font:inherit;text-align:left}
-.row.pick{border-color:var(--c);margin:2px 0;cursor:pointer}.row.pick:active{background:var(--c);color:#fff}.row.sel{background:var(--c);color:#fff;font-weight:700}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mini{margin:0;max-width:none;animation:flipin .6s var(--d) both}
-.mini .ph{height:72px}.mini .row{padding:4px 6px;font-size:12px}.mini .nm{font-size:11px;padding:4px 2px}
-.mini.w{animation:flipin .6s var(--d) both,win .6s 1.9s forwards}.mini.l{animation:flipin .6s var(--d) both,lose .5s 2.1s forwards}
-.back{position:absolute;inset:0;z-index:3;background:repeating-linear-gradient(45deg,var(--c),var(--c) 8px,#0004 8px,#0004 16px);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:20px;animation:backhide .7s var(--d) both}
-.who{position:absolute;top:2px;right:4px;z-index:4;font-size:10px;background:#000a;color:#fff;border-radius:6px;padding:1px 5px}
-.msg{text-align:center;font-weight:700;font-size:18px;animation:fadein .5s 2s both}
-.packs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pk{font:inherit;text-align:left;padding:10px;border-radius:12px;border:2px solid var(--bd);border-left:6px solid var(--t);background:var(--card);color:var(--fg);display:flex;flex-direction:column;gap:2px;cursor:pointer}.pk span{font-size:11px;color:var(--mu)}.pk.on{border-color:var(--t);box-shadow:0 0 0 2px var(--t)}
-.gl{margin:10px 0}.fan{display:flex;justify-content:center;margin:14px 0 8px}.gc{width:24%;margin:0 -4px;border:3px solid var(--c);border-radius:8px;overflow:hidden;background:var(--card);box-shadow:0 4px 10px rgba(0,0,0,.3)}.gc .ph{height:64px}.gc .nm{font-size:8px;padding:3px 1px}
-@keyframes deal{from{transform:translateY(-70px) rotateY(90deg) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
-@keyframes flipin{from{transform:rotateY(90deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
-@keyframes backhide{0%,55%{opacity:1}100%{opacity:0;visibility:hidden}}
-@keyframes win{to{transform:scale(1.06);box-shadow:0 0 0 4px gold,0 0 26px gold}}
-@keyframes lose{to{opacity:.35;transform:scale(.93)}}
-@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-</style></head><body><h1>Card Clash</h1><div id="app"><p class=mu>Loading cards...</p></div>
+@font-face{font-family:Hand;src:url(hand.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Hand;src:url(hand-bold.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:Cards;src:url(cards.woff2);font-weight:600 700;font-display:swap}
+:root{--ink:#1f3b82;--pencil:#4b4742;--red:#b3261e;--paper:#f7f0dc;--chalk:#fbeed3;--w:min(84vw,340px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font:400 18px/1.45 Hand,"Segoe Print","Bradley Hand",cursive;color:var(--ink);background:#5b341c url(desk.webp) 50% 0/2000px;overflow-x:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+/* The room around the desk: window light, a ceiling fan turning slowly, and years of carvings. */
+.room{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.sun{position:absolute;inset:-20%;background:repeating-linear-gradient(112deg,transparent 0 9vmax,#ffdf9a3d 11vmax 20vmax,transparent 22vmax 25vmax);filter:blur(6px);-webkit-mask:radial-gradient(circle at 75% 20%,#000 10%,transparent 65%);mask:radial-gradient(circle at 75% 20%,#000 10%,transparent 65%)}
+.fan{position:absolute;left:50%;top:42%;width:150vmax;height:150vmax;margin:-75vmax;background:repeating-conic-gradient(#1a0a0030 0 22deg,transparent 34deg 108deg,#1a0a0030 120deg);animation:turn 14s linear infinite;border-radius:50%}
+.edge{position:absolute;inset:0;box-shadow:inset 0 0 22vmin #1c0b03c4}
+.cut{position:absolute;font:700 30px/1 Hand,cursive;color:#2b1409a8;text-shadow:0 1px 0 #d59a6166;white-space:nowrap}
+#app{position:relative;z-index:1;min-height:100%;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center}
+#snd{position:fixed;z-index:9;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top))}
+.tag{min-height:40px;border:0;background:#ecd9ae;color:#5a3a1c;padding:6px 12px;border-radius:3px;font-size:15px;box-shadow:0 2px 5px #0006;transform:rotate(-1deg)}
+
+/* Home: a school notebook covered in brown paper, with a name label. */
+.cover{position:relative;width:min(100%,470px);min-height:min(680px,calc(100dvh - 28px));border-radius:4px 14px 14px 4px;padding:46px 24px 24px 44px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#0004 0 3px,transparent 3px 20px,#0002 22px,transparent 26px),linear-gradient(135deg,#c3935c,#a87440 60%,#96642f);box-shadow:6px 8px 0 -2px #e9dfc5,7px 9px 0 -1px #9a8a68,16px 24px 40px #000a;color:#3b2310;transform:rotate(-1.2deg)}
+.cover::after{content:"";position:absolute;right:0;top:0;border:26px solid;border-color:#7c4f24 #6b3f1b80 transparent transparent;border-top-right-radius:14px}
+h1{font-size:clamp(46px,13vw,64px);line-height:1;margin:0;letter-spacing:-1px}
+.sub{margin:6px 0 22px;font-size:19px}
+.label{background:#fdfaf0;border:2px solid var(--red);outline:1px solid var(--red);outline-offset:-7px;border-radius:8px;padding:18px 20px 20px;color:var(--ink);box-shadow:0 2px 4px #0005}
+.label label{display:block;font-size:16px}
+input{width:100%;background:none;border:0;border-bottom:2px dotted #6d7fb0;border-radius:0;font-size:24px;font-weight:700;padding:2px 4px;outline:0}
+input:focus{border-bottom-style:solid;background:#e9eefb}input::placeholder{color:#7d87a5;font-weight:400}
+.btn{display:block;width:100%;min-height:50px;margin-top:12px;padding:9px 14px;border:2px solid currentColor;border-radius:240px 14px 225px 16px/16px 225px 14px 255px;background:#fffaeb;color:var(--ink);font-weight:700;font-size:19px}
+.btn.go{background:var(--ink);border-color:var(--ink);color:#fff}.btn:active{transform:translateY(2px)}.btn:disabled{opacity:.45;cursor:default}
+.two{display:flex;gap:12px;align-items:end}.two .btn{width:auto;flex:none;margin:0;padding:6px 20px}.join{margin-top:16px}
+.err{color:var(--red);font-weight:700;margin:10px 0 0}.err:empty{display:none}
+.cover a{color:inherit;font-size:15px;margin-top:18px}
+
+/* Lobby and result: a ruled page. Text sits on a 32px line. */
+.page{position:relative;width:min(100%,980px);line-height:32px;padding:32px 20px 32px 58px;border-radius:3px;box-shadow:0 14px 34px #000a,0 1px 0 #fff inset;background:linear-gradient(90deg,transparent 43px,#e0707a 43px 45px,transparent 45px),repeating-linear-gradient(transparent 0 31px,#a9c0dc 31px 32px),var(--paper)}
+.page::before{content:"";position:absolute;left:14px;top:26px;bottom:26px;width:13px;background:radial-gradient(circle at 50% 50%,#3a1f0f 0 5.5px,transparent 6.5px) 0 0/13px 128px}
+.page h2{font-size:24px;line-height:32px;margin:32px 0 0}.page h2:first-child{margin-top:0}.page p{margin:0}
+.code{font-size:46px;line-height:64px;font-weight:700;letter-spacing:9px;color:var(--red)}
+.names{list-style:none;margin:0;padding:0}.names li{display:flex;justify-content:space-between;height:32px}.names .out{text-decoration:line-through;opacity:.55}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;margin-top:10px}
+.box{position:relative;min-height:104px;padding:20px 10px 10px;border:0;border-radius:3px 3px 5px 5px;text-align:left;color:#fff;font:700 18px/1.1 Cards,sans-serif;text-transform:uppercase;background:linear-gradient(#fff3 0 12px,#0004 12px 14px,transparent 14px),linear-gradient(120deg,#fff2,transparent 45%,#0003),var(--t);box-shadow:0 3px 7px #0007;text-shadow:0 1px 2px #0007;transition:transform .15s}
+.box small{display:block;margin-top:6px;font:600 13px/1.2 Cards,sans-serif;text-transform:none}
+.box[aria-pressed=true]{transform:rotate(-2deg) scale(1.05);box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--red),0 8px 14px #0007}
+.spread{display:flex;justify-content:center;padding:24px 0 30px}
+.levels{display:flex;gap:10px;margin:10px 0}.levels button{flex:1;min-height:44px;background:none;border:2px solid transparent;border-radius:50%;line-height:1}
+.levels [aria-pressed=true]{border-color:var(--red);font-weight:700;border-radius:52% 48% 55% 45%/60% 45% 55% 40%;transform:rotate(-2deg)}
+@media(min-width:820px){.cols{display:grid;grid-template-columns:1fr 1.5fr;gap:44px}.packs{grid-template-columns:repeat(5,1fr);gap:9px}.box{font-size:16px;padding-inline:8px}}
+
+/* The cards: printed in the nineties, handled every lunch break. */
+.card{position:relative;display:flex;flex-direction:column;background:#fffdf4;border-radius:13px;padding:8px;font-family:Cards,"Arial Narrow",sans-serif;color:#231c14;box-shadow:0 1px 0 #cbbd98,0 2px 0 #fff8e2,0 3px 0 #b8a97f,0 14px 26px #0009;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 0 0,#c9ab6d8c,transparent 22px),radial-gradient(circle at 100% 0,#c9ab6d80,transparent 18px),radial-gradient(circle at 0 100%,#c9ab6d80,transparent 18px),radial-gradient(circle at 100% 100%,#c9ab6d9c,transparent 26px),linear-gradient(115deg,transparent 40%,#fff4 48%,transparent 56%)}
+.ph{position:relative;aspect-ratio:1.2;min-height:0;flex:0 1 auto;overflow:hidden;background:var(--c);border-radius:7px 7px 0 0;display:grid;place-items:center;font:700 40px Cards;color:#fff}
+.ph i{position:absolute;left:0;top:50%;width:100%;aspect-ratio:1.2;transform:translateY(-49%);background-size:1000% 500%;filter:sepia(.2) contrast(1.04) saturate(.95)}
+.nm{flex:none;background:var(--c);color:#fff;text-align:center;font-weight:700;font-size:22px;line-height:1.1;padding:6px 4px;text-transform:uppercase;text-shadow:0 1px 2px #000a}
+.rib{position:absolute;z-index:1;left:8px;top:16px;background:#fffdf4;font-weight:700;font-size:13px;padding:2px 14px 2px 8px;clip-path:polygon(0 0,100% 0,90% 50%,100% 100%,0 100%)}
+.row{flex:1 1 38px;min-height:27px;max-height:46px;display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-top:1px solid #0002;background:none;padding:0 10px;font:600 17px/1 Cards,"Arial Narrow",sans-serif;color:inherit;border-radius:0}
+.row b{font-size:21px;font-weight:700}.row:nth-child(even){background:color-mix(in srgb,var(--c) 11%,transparent)}
+.mine .row{cursor:grab}.row.sel{background:none;box-shadow:inset 0 0 0 3px var(--red);border-radius:48% 52% 50% 50%/60% 50% 55% 45%}
+@media(hover:hover){.mine .row:hover{background:color-mix(in srgb,var(--c) 28%,transparent)}}
+.small{width:21%;max-width:132px;padding:4px;margin:0 -5px;border-radius:7px;flex:none}.small .nm{font-size:clamp(9px,2.5vw,13px);padding:4px 1px;white-space:nowrap;overflow:hidden}.small .ph{border-radius:4px 4px 0 0}
+.bk{background:repeating-linear-gradient(45deg,#0000 0 5px,#ffffff2b 5px 7px),repeating-linear-gradient(-45deg,#0000 0 5px,#ffffff2b 5px 7px),var(--t);border:3px solid #fffdf4;border-radius:7px;box-shadow:0 2px 5px #0008}
+
+/* The desk while playing. It always fills the screen exactly. */
+body.play{overflow:hidden}
+body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-start;padding-inline:0}
+.bar{align-self:stretch;display:flex;gap:10px;align-items:center;padding:0 12px;color:var(--chalk);font-size:17px;min-height:40px;padding-right:110px}
+.seats{align-self:stretch;display:flex;justify-content:space-evenly;padding:8px 6px 0}
+.seat{position:relative;display:flex;flex-direction:column;align-items:center;flex:0 1 150px;min-width:0;color:var(--chalk);text-shadow:0 1px 3px #000}
+.pile{position:relative;width:38px;height:50px;transform:rotate(var(--r,3deg))}.pile .bk{position:absolute;width:38px;height:50px}
+.slip{max-width:100%;margin-top:4px;padding:1px 6px;background:var(--paper);color:var(--ink);font-size:14px;line-height:20px;text-shadow:none;text-align:center;box-shadow:0 2px 4px #0007;transform:rotate(-1.5deg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slip b{display:block;overflow:hidden;text-overflow:ellipsis}.seat.on .slip{background:#ffe08a}.seat.out{opacity:.45}
+.say{margin:auto 14px;padding:4px 0;text-align:center;font-size:21px;font-weight:700;line-height:1.25;color:var(--chalk);text-shadow:0 2px 4px #000}
+.say small{display:block;font-size:16px;font-weight:400}
+.hand{position:relative;width:var(--w);flex:0 1 auto;min-height:0;display:flex;margin-top:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.hand .card{width:100%;min-height:0}
+.hand::before,.hand::after{content:"";position:absolute;inset:4px;border-radius:13px;background:#efe5c8;box-shadow:0 2px 6px #0007;transform:rotate(-3deg) translate(-4px,3px)}.hand::after{z-index:-1;transform:rotate(3.5deg) translate(5px,4px)}
+.hand.last1::before,.hand.last1::after{display:none}
+.hand.fresh .card{animation:draw .45s cubic-bezier(.2,.9,.3,1.1) both}.hand.wait .card{filter:brightness(.93)}
+.hand.back .card{transition:transform .25s}.hand.gone .card{transition:transform .28s ease-in,opacity .28s;transform:translateY(-60vh) scale(.5) rotate(7deg)!important;opacity:.2}
+.mecount{padding:7px 0 2px;color:var(--chalk);text-shadow:0 1px 3px #000}
+/* Cards thrown down on the desk */
+.throw{flex:1;min-height:0;width:100%;max-width:1100px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-content:center;align-items:center;padding:6px 10px;perspective:1200px}
+.t{position:relative;container-type:inline-size;width:min(var(--tw),calc((100dvh - 320px)/var(--rows)*.72),250px);transform:rotate(var(--r));animation:land .42s var(--d) cubic-bezier(.25,.8,.35,1) both,scoop .5s 3.75s ease-in forwards}
+.t .in{position:relative;transform-style:preserve-3d;animation:flip .45s var(--f) ease-out both}
+.t .card{width:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}.t .bk{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;border-width:6px;border-radius:13px}
+.t.up .in{animation:none}.t .nm{font-size:min(10.5cqw,20px)}.t .rib{display:none}
+.val{text-align:center;font-weight:700;font-size:min(20cqw,40px);line-height:1.05;padding:4px 0 2px}.val small{display:block;font-size:13px;font-weight:600}
+.by{position:absolute;z-index:3;left:50%;top:-12px;transform:translateX(-50%) rotate(-2deg);max-width:96%;background:var(--paper);color:var(--ink);font:700 14px/22px Hand,cursive;padding:0 10px;box-shadow:0 2px 4px #0007;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lose .card{animation:fade .3s 2.35s forwards}
+.stamp{position:absolute;z-index:4;left:78%;top:19%;font:700 min(17cqw,36px)/1 Cards,sans-serif;color:#c3150c;border:4px solid;border-radius:8px;padding:4px 8px;background:#fffdf4e8;animation:stamp .28s 2.35s cubic-bezier(.2,.8,.3,1) both}
+.result{animation:rise .3s 2.45s both}
+.fin{max-width:520px}.fin .big{font-size:38px;line-height:64px;color:var(--red);font-weight:700}
+@media(max-height:680px){.pile{display:none}}
+/* A phone on its side: photo on the left, stats on the right. */
+@media(max-height:540px) and (orientation:landscape){.hand{--w:min(66vw,560px);flex:1 1 auto;max-height:250px}.hand .card{display:grid;grid-template-columns:42% 1fr;grid-template-rows:1fr auto}.hand .ph{aspect-ratio:auto}.hand .st{grid-column:2;grid-row:1/3}.seats{padding-top:0}.bar{position:absolute;top:8px}.seats{padding-inline:130px}.say{margin:2px;font-size:17px}.mecount{position:absolute;left:14px;bottom:10px;width:84px;line-height:1.2}.t{width:min(calc((100dvh - 200px)*.66),var(--tw),16vw)}}
+.st{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+@keyframes turn{to{transform:rotate(1turn)}}
+@keyframes draw{from{transform:translate(-30px,70vh) rotate(-14deg)}}
+@keyframes land{from{transform:translate(var(--x),var(--y)) rotate(calc(var(--r) - 200deg)) scale(1.5)}70%{transform:rotate(var(--r)) scale(1.05)}to{transform:rotate(var(--r))}}
+@keyframes flip{from{transform:rotateY(180deg)}50%{transform:rotateY(90deg) scale(1.12)}to{transform:none}}
+@keyframes scoop{to{transform:translate(var(--gx),var(--gy)) rotate(30deg) scale(.35);opacity:0}}
+@keyframes stamp{from{transform:translate(-50%,-50%) rotate(-24deg) scale(3);opacity:0}to{transform:translate(-50%,-50%) rotate(-12deg)}}
+@keyframes fade{to{filter:brightness(.55) saturate(.6)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.fan{animation:none}.t{animation:rise .01s var(--d) both}.t .in{animation-duration:.01s}.hand.fresh .card{animation:none}}
+</style></head><body>
+<div class="room" aria-hidden="true"><div class="sun"></div>
+<span class="cut" style="left:5%;top:24%;transform:rotate(-9deg)">10 B</span><span class="cut" style="right:4%;top:33%;transform:rotate(7deg);font-size:24px">SACHIN 200*</span><span class="cut" style="left:4%;bottom:9%;transform:rotate(-86deg) translateX(40%);transform-origin:left;font-size:22px">last bench</span><span class="cut" style="right:9%;bottom:20%;transform:rotate(-12deg)">WWF</span><span class="cut" style="left:7%;top:52%;transform:rotate(4deg);font-size:26px">|||| ||||  ||</span>
+<div class="fan"></div><div class="edge"></div></div>
+<button id="snd" class="tag" onclick="toggleSound()"></button>
+<main id="app"><p style="color:var(--chalk)">Taking the cards out of the bag...</p></main>
 <script src="/socket.io/socket.io.js"></script>
 <script>
-const s=io(),app=document.getElementById('app');let S=null,DECKS={},busy=false,lastSeq=0,peek={};
+const s=io(),app=document.getElementById('app');let S=null,DECKS={},busy=false,lastSeq=0,peek={},revealT=0,shown=null,sent=false,drag=null;
 const LEVELS=[['Easy',1],['Medium',2],['Hard',3]];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const plural=n=>n+(n===1?' card':' cards');
 
-// Drawn sepia portrait. It sits under the photo and shows whenever the photo is missing or still loading.
-function art(c,k){const w=k==='wwe',cc=c.c,seed=[...c.n].reduce((a,x)=>a+x.charCodeAt(0),0),sk=['#e0b48c','#c58c5e','#a86f45','#8a5a38'][seed%4],fl=seed%2&&!w;
-const role=c.r==='k'?'keep':c.r==='w'?'bowl':'bat';
-let crowd='';const pal=[cc,'#f4f1ea','#555','#a33'];for(let r=0;r<3;r++)for(let i=0;i<26;i++)crowd+=`<circle cx="${i*4.7+(r%2)*2.3}" cy="${8+r*8}" r="2.1" fill="${pal[(seed+i*3+r)%4]}" opacity=".45"/>`;
-const W='#f4f1ea',st='stroke-linecap="round" stroke-linejoin="round" fill="none"';let fig='';
-if(w)fig=`<g ${st}><line x1="52" y1="62" x2="50" y2="86" stroke="#2b2b2b" stroke-width="9"/><line x1="68" y1="62" x2="70" y2="86" stroke="#2b2b2b" stroke-width="9"/><polyline points="45,36 32,30 34,14" stroke="${sk}" stroke-width="8"/><polyline points="75,36 88,30 86,14" stroke="${sk}" stroke-width="8"/></g><rect x="49" y="54" width="22" height="14" rx="3" fill="${cc}"/><path d="M44 34L76 34L70 56L50 56Z" fill="${sk}"/><circle cx="34" cy="12" r="5" fill="${sk}"/><circle cx="86" cy="12" r="5" fill="${sk}"/><circle cx="60" cy="24" r="7.5" fill="${sk}"/><rect x="52" y="19" width="16" height="4" fill="${cc}"/><rect x="54" y="50" width="12" height="7" rx="2" fill="#d4af37" stroke="#7a5c12"/>`;
-else if(role==='bowl')fig=`<g ${st}><polyline points="54,56 66,68 78,78" stroke="${W}" stroke-width="7"/><polyline points="52,58 44,68 46,82" stroke="${W}" stroke-width="7"/><line x1="46" y1="82" x2="41" y2="83" stroke="#222" stroke-width="4"/><line x1="78" y1="78" x2="83" y2="79" stroke="#222" stroke-width="4"/><line x1="58" y1="34" x2="64" y2="9" stroke="${W}" stroke-width="5"/><line x1="50" y1="37" x2="36" y2="46" stroke="${W}" stroke-width="5"/></g><path d="M50 32L62 34L60 58L48 56Z" fill="${W}"/><path d="M52 32L56 38L60 33Z" fill="${cc}"/><circle cx="64" cy="6" r="3.2" fill="#b22"/><circle cx="54" cy="26" r="6.5" fill="${sk}"/><path d="M47 25Q54 16 61 25Q54 21 47 25Z" fill="${cc}"/>`;
-else if(role==='keep')fig=`<g ${st}><line x1="94" y1="56" x2="94" y2="78" stroke="#e9e2c8" stroke-width="2"/><line x1="98" y1="56" x2="98" y2="78" stroke="#e9e2c8" stroke-width="2"/><line x1="102" y1="56" x2="102" y2="78" stroke="#e9e2c8" stroke-width="2"/><polyline points="56,64 50,74 58,80" stroke="${W}" stroke-width="8"/><polyline points="64,64 72,72 66,80" stroke="${W}" stroke-width="8"/><line x1="66" y1="50" x2="80" y2="62" stroke="${W}" stroke-width="5"/></g><path d="M52 44L66 44L68 66L52 66Z" fill="${W}"/><circle cx="82" cy="63" r="5.5" fill="#d9a441"/><circle cx="61" cy="38" r="6.5" fill="${sk}"/><path d="M54 37Q61 28 68 37Q61 33 54 37Z" fill="${cc}"/>`;
-else fig=`<g ${st}><line x1="54" y1="56" x2="47" y2="80" stroke="${W}" stroke-width="7"/><line x1="62" y1="56" x2="70" y2="80" stroke="${W}" stroke-width="7"/><line x1="47" y1="80" x2="42" y2="81" stroke="#222" stroke-width="4"/><line x1="70" y1="80" x2="75" y2="81" stroke="#222" stroke-width="4"/><line x1="62" y1="36" x2="72" y2="42" stroke="${W}" stroke-width="5"/><line x1="72" y1="42" x2="82" y2="26" stroke="#9a6b3c" stroke-width="4"/><line x1="80" y1="28" x2="88" y2="12" stroke="#c99a5a" stroke-width="8"/></g><path d="M51 32L63 32L66 58L50 58Z" fill="${W}"/><path d="M53 32L57 38L61 32Z" fill="${cc}"/><circle cx="57" cy="25" r="6.5" fill="${sk}"/><path d="M50 24Q57 14 64 24Q57 20 50 24Z" fill="${cc}"/>`;
-return `<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="90" fill="#d9c79a"/><rect width="120" height="34" fill="#b9a574"/>${crowd}<rect y="66" width="120" height="24" fill="#8c9462"/><polygon points="38,90 82,90 72,66 48,66" fill="#c9b27c"/><g${fl?' transform="translate(120,0) scale(-1,1)"':''}>${fig}</g></svg>`}
+// Sounds are made in the browser, so there are no sound files to load.
+let AC=null,muted=false;try{muted=localStorage.getItem('mute')==='1'}catch(e){}
+function showSound(){document.getElementById('snd').textContent=muted?'Sound off':'Sound on'}
+function toggleSound(){muted=!muted;try{localStorage.setItem('mute',muted?'1':'0')}catch(e){}showSound();thump()}
+addEventListener('pointerdown',()=>{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()});
+function hiss(at,len,freq,vol,type='lowpass'){if(!AC||muted)return;const n=AC.sampleRate*len|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=b;f.type=type;f.frequency.value=freq;g.gain.value=vol;src.connect(f).connect(g).connect(AC.destination);src.start(AC.currentTime+at)}
+function tone(at,len,freq,vol){if(!AC||muted)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.frequency.value=freq;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len)}
+const thump=(at=0)=>{hiss(at,.09,1500,.7);tone(at,.13,95,.5)},flick=at=>hiss(at,.07,2600,.35,'highpass'),scoop=at=>{for(let i=0;i<4;i++)hiss(at+i*.07,.08,1900,.25,'bandpass')};
+const bell=()=>{for(let i=0;i<14;i++)[1180,1770,2950].forEach((f,k)=>tone(i*.11,.35,f,.09/(k+1)))};
 
-// Real photos from Wikipedia, or a chosen File: photo from Wikimedia. One request per pack, cached in localStorage so each phone asks only once.
-const PH={},asked={};
-function loadPhotos(k){if(asked[k]||!DECKS[k])return;asked[k]=1;
- const need=DECKS[k].cards.map(c=>c.w).filter(t=>{let v=null;try{v=localStorage.getItem('ph2:'+t)}catch(e){}if(v!==null){PH[t]=v;return false}return true});
- if(!need.length)return hydrate();
- fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages|imageinfo&piprop=thumbnail&pithumbsize=400&pilimit=50&iiprop=url&iiurlwidth=400&titles='+encodeURIComponent(need.join('|')))
- .then(r=>r.json()).then(j=>{const q=j.query||{},alias={},pages={};(q.normalized||[]).concat(q.redirects||[]).forEach(a=>alias[a.from]=a.to);Object.values(q.pages||{}).forEach(p=>pages[p.title]=p);
-  need.forEach(t=>{let x=t;for(let n=0;alias[x]&&n<4;n++)x=alias[x];const p=pages[x];PH[t]=p&&(p.thumbnail?p.thumbnail.source:p.imageinfo&&p.imageinfo[0].thumburl)||'';try{localStorage.setItem('ph2:'+t,PH[t])}catch(e){}});hydrate()})
- .catch(()=>{asked[k]=0})}// not cached on failure, so the next screen tries again
-function hydrate(){document.querySelectorAll('img[data-w]:not([src])').forEach(im=>{const u=PH[im.dataset.w];if(u){im.onload=()=>{aim(im);im.classList.add('on')};im.src=u}})}
-// Crops the photo so the face sits in the middle of the frame, a little above centre. Without a face point the CSS default stays.
-function aim(im){if(!im.dataset.f)return;const [fx,fy,fh]=im.dataset.f.split(' ').map(v=>v/100),W=im.naturalWidth,H=im.naturalHeight,bw=im.clientWidth,bh=im.clientHeight;if(!W||!bw)return;
- const k=Math.max(bw/W,bh/H),pos=(box,size,f,at)=>size-box<1?50:Math.min(100,Math.max(0,(f*size-at*box)/(size-box)*100));
- const px=pos(bw,W*k,fx,.5),py=pos(bh,H*k,fy,.45);im.style.objectPosition=px+'% '+py+'%';
- // Small faces in action shots: zoom in around the face until it fills about 40% of the frame, at most 2.5 times.
- const z=fh?Math.min(2.5,Math.max(1,.4*bh/(fh*H*k))):1;if(z>1){const ox=(bw-W*k)*px/100,oy=(bh-H*k)*py/100;im.style.transformOrigin=(ox+fx*W*k)+'px '+(oy+fy*H*k)+'px';im.style.transform='scale('+z+')'}}
-new MutationObserver(hydrate).observe(app,{childList:true});
-
-const photo=c=>`<div class=ph>${art(c,S.deckKey)}<img data-w="${esc(c.w)}" data-f="${c.f||''}" alt=""></div>`;
-function tc(c,o={}){const D=DECKS[S.deckKey],mini=o.mini;
- return `<div class="tc ${mini?'mini '+(o.cls||''):''}" style="--c:${esc(c.c)};--d:${o.d||0}s">${mini?`<div class=back>?</div><div class=who>${esc(o.who)}</div>`:''}<div class=rib>${esc(D.rib)}</div>
- ${photo(c)}<div class=nm>${esc(c.n)}</div>
- <div class=st>${D.stats.map((st,i)=>`<button class="row ${o.pick?'pick':''} ${o.sel===i?'sel':''}" ${o.pick?`onclick="s.emit('pick',${i})"`:'disabled'}><span>${esc(st.n)}</span><b>${c.s[i]}</b></button>`).join('')}</div></div>`}
-function glimpse(k){const D=DECKS[k];if(!peek[k])peek[k]=shuffle(D.cards.slice()).slice(0,4);
- return `<div class=gl><div class=mu>${esc(D.blurb)}</div><div class=fan>${peek[k].map((c,i)=>`<div class=gc style="--c:${esc(c.c)};transform:rotate(${(i-1.5)*7}deg) translateY(${Math.abs(i-1.5)*5}px)">${photo(c)}<div class=nm>${esc(c.n)}</div></div>`).join('')}</div><p class=mu>${D.cards.length} cards. Stats: ${D.stats.map(s=>esc(s.n)).join(', ')}.</p><button class=btn onclick="peek[S.deckKey]=0;draw()">Peek at other cards</button></div>`}
+// All 50 photos of a pack sit in one picture, ten across and five down.
+function photo(c,k=S.deckKey){return `<div class=ph>${c.p<0?esc(c.n.split(' ').map(x=>x[0]).join('')):`<i style="background-image:url(photos/${k}.webp);background-position:${c.p%10/9*100}% ${Math.floor(c.p/10)/4*100}%"></i>`}</div>`}
+function cardHtml(c){const D=DECKS[S.deckKey];return `<div class=card style="--c:${esc(c.c)}"><div class=rib>${esc(D.rib)}</div>${photo(c)}<div class=nm>${esc(c.n)}</div><div class=st style="min-height:${D.stats.length*27}px">${D.stats.map((st,i)=>`<button class=row data-i=${i} ${S.myTurn?'':'disabled'}><span>${esc(st.n)}</span><b>${c.s[i]}</b></button>`).join('')}</div></div>`}
 
 const nm=()=>document.getElementById('n').value.trim();
-function home(err){app.innerHTML=`<input id=n placeholder="Your name" maxlength=14><button class="btn go" onclick="mk(0)">Create room for friends</button><button class=btn onclick="mk(1)">Play against bots</button>
-<p class=mu>Or join a friend</p><input id=c placeholder="Room code" maxlength=4 style="text-transform:uppercase"><button class=btn onclick="jn()">Join room</button><p class=err>${esc(err||'')}</p>`}
-function mk(b){if(!nm())return home('Enter your name');s.emit('create',nm(),b,()=>{})}
-function jn(){const c=document.getElementById('c').value.trim();if(!nm())return home('Enter your name');s.emit('join',c,nm(),r=>r.error&&home(r.error))}
-const pls=()=>S.players.map(p=>`<div class="pl ${p.out?'out':''}"><span>${esc(p.name)}${p.you?' (you)':''}${p.name===S.turnName&&S.phase==='play'?' *':''}</span><span>${S.phase==='play'?p.count+' cards':''}</span></div>`).join('');
-function showReveal(l){const tie=!l.rows.some(r=>r.won);
- app.innerHTML=`<p class="mu c">Stat: <b>${esc(DECKS[S.deckKey].stats[l.i].n)}</b></p><div class=grid>${l.rows.map((r,k)=>tc(r.card,{mini:1,sel:l.i,who:r.name,d:k*.45,cls:tie?'':(r.won?'w':'l')})).join('')}</div><p class=msg>${l.winner?esc(l.winner)+' takes the cards':'Tie. Cards go to the pot'}</p>`}
-s.on('state',st=>{S=st;loadPhotos(st.deckKey);if(st.phase==='lobby')lastSeq=0;
- if(st.last&&st.last.seq>lastSeq){lastSeq=st.last.seq;busy=true;showReveal(st.last);setTimeout(()=>{busy=false;S&&draw()},3600)}else if(!busy)draw()});
-function draw(){const D=DECKS[S.deckKey],hasBots=S.players.some(p=>p.bot);
- if(S.phase==='lobby'){app.innerHTML=`<div class="mu c">Room code</div><div class=code>${S.code}</div>${pls()}
- ${S.isHost?`<p class=mu>Choose a pack</p><div class=packs>${Object.entries(DECKS).map(([k,d])=>`<button class="pk ${k===S.deckKey?'on':''}" style="--t:${esc(d.theme)}" onclick="s.emit('deck','${k}')"><b>${esc(d.title)}</b><span>${esc(d.tag)}</span></button>`).join('')}</div>${glimpse(S.deckKey)}
- <p class=mu>Bot level</p><select onchange="s.emit('level',this.value)">${LEVELS.map(([t,v])=>`<option value=${v} ${v===S.level?'selected':''}>${t}</option>`).join('')}</select>
- <button class=btn onclick="s.emit('addbot')" ${S.players.length>=6?'disabled':''}>Add a bot</button><button class=btn onclick="s.emit('rmbot')" ${hasBots?'':'disabled'}>Remove a bot</button>
- <button class="btn go" onclick="s.emit('start')" ${S.players.length<2?'disabled':''}>Start game</button><p class=mu>A game ends after ${S.maxRounds} rounds and the player with the most cards wins.</p>`
- :`<p class=mu>Pack: <b>${esc(D.title)}</b>${hasBots?`. Bot level: <b>${LEVELS[S.level-1][0]}</b>`:''}</p>${glimpse(S.deckKey)}<p class=mu>Waiting for the host to start.</p>`}`}
- else if(S.phase==='play'){app.innerHTML=`<p class=mu>Round ${S.round+1} of ${S.maxRounds}</p>${pls()}${S.pot?`<p class=mu>Pot: ${S.pot} cards</p>`:''}<p><b>${S.myTurn?'Your turn. Pick a stat.':esc(S.turnName)+' is choosing a stat.'}</b></p>${S.top?tc(S.top,{pick:S.myTurn}):'<p class=mu>You are out of cards.</p>'}`}
- else{app.innerHTML=`<h2 class=c>${S.winnerName==='Nobody'?'It is a draw':esc(S.winnerName)+' wins!'}</h2>${S.timeUp?`<p class="mu c">Time up after ${S.maxRounds} rounds. The most cards wins.</p>`:''}${pls()}${S.isHost?`<button class="btn go" onclick="s.emit('again')">Back to lobby</button>`:'<p class=mu>Waiting for the host.</p>'}`}
- app.insertAdjacentHTML('beforeend','<button class=btn onclick="leave()">Leave game</button>')}
+function home(err){const old=document.getElementById('n')?nm():'';document.body.className='';shown=null;
+ app.innerHTML=`<div class=cover><h1>Card Clash</h1><p class=sub>Last bench. Lunch break. One more game.</p>
+ <div class=label><label for=n>Name</label><input id=n maxlength=14 autocomplete=off value="${esc(old)}"><p class=err role=alert>${esc(err||'')}</p>
+ <button class="btn go" onclick="mk(0)">Play with friends</button><button class=btn onclick="mk(1)">Play against bots</button></div>
+ <div class="label join"><label for=c>Room code from a friend</label><div class=two><input id=c maxlength=4 autocomplete=off autocapitalize=characters style="text-transform:uppercase;letter-spacing:4px"><button class=btn onclick="jn()">Join</button></div></div>
+ <a href="credits.html">Photo credits</a></div>`}
+function mk(b){if(!nm())return home('Write your name first');s.emit('create',nm(),b,()=>{})}
+function jn(){const c=document.getElementById('c').value.trim();if(!nm())return home('Write your name first');s.emit('join',c,nm(),r=>r.error&&home(r.error))}
+
+const names=()=>`<ul class=names>${S.players.map(p=>`<li class="${p.out&&S.phase!=='lobby'?'out':''}"><span>${esc(p.name)}${p.you?' (you)':''}</span><span>${S.phase==='lobby'?'':plural(p.count)}</span></li>`).join('')}</ul>`;
+const leaveBtn='<button class=btn onclick="leave()">Leave game</button>';
+function glimpse(k){const D=DECKS[k];if(!peek[k])peek[k]=shuffle(D.cards.slice()).slice(0,5);
+ return `<div class=spread>${peek[k].map((c,i)=>`<div class="card small" style="--c:${esc(c.c)};transform:rotate(${(i-2)*7}deg) translateY(${Math.abs(i-2)**2*4}px)">${photo(c,k)}<div class=nm>${esc(c.n.split(' ').pop())}</div></div>`).join('')}</div><p>${esc(D.blurb)} ${D.cards.length} cards: ${D.stats.map(x=>esc(x.n)).join(', ')}.</p><button class=btn onclick="peek[S.deckKey]=0;draw()">Shuffle and peek again</button>`}
+function lobby(){const D=DECKS[S.deckKey],bots=S.players.some(p=>p.bot),lv=LEVELS[S.level-1][0];
+ app.innerHTML=`<div class=page><div class=cols><section><h2>Room code</h2><div class=code>${S.code}</div><p>${S.isHost?'Tell your friends this code.':'Waiting for the host to start.'}</p>
+ <h2>At the desk</h2>${names()}
+ ${S.isHost?`<button class=btn onclick="s.emit('addbot')" ${S.players.length>=6?'disabled':''}>Add a bot</button><button class=btn onclick="s.emit('rmbot')" ${bots?'':'disabled'}>Remove a bot</button>
+ <h2>Bot level</h2><div class=levels>${LEVELS.map(([t,v])=>`<button aria-pressed=${v===S.level} onclick="s.emit('level',${v})">${t}</button>`).join('')}</div>`:bots?`<h2>Bot level: ${lv}</h2>`:''}</section>
+ <section>${S.isHost?`<h2>Pick a pack</h2><div class=packs>${Object.entries(DECKS).map(([k,d])=>`<button class=box style="--t:${esc(d.theme)}" aria-pressed=${k===S.deckKey} onclick="s.emit('deck','${k}')">${esc(d.title)}<small>${esc(d.tag)}</small></button>`).join('')}</div>`:`<h2>Pack: ${esc(D.title)}</h2>`}${glimpse(S.deckKey)}</section></div>
+ ${S.isHost?`<button class="btn go" onclick="s.emit('start')" ${S.players.length<2?'disabled':''}>${S.players.length<2?'Waiting for one more player':'Deal the cards'}</button><p>The game ends after ${S.maxRounds} rounds. Most cards wins.</p>`:''}${leaveBtn}</div>`}
+
+const pile=(n,r=3)=>`<div class=pile style="--r:${r}deg">${Array.from({length:Math.min(6,Math.ceil(n/6))},(_,i)=>`<div class=bk style="left:${i*1.2}px;top:${-i*2.4}px"></div>`).join('')}</div>`;
+const seats=pl=>`<div class=seats>${pl.map((p,i)=>p.you?'':`<div class="seat ${p.out?'out':''} ${p.name===S.turnName&&!busy?'on':''}">${pile(p.count,i%2?4:-5)}<div class=slip><b>${esc(p.name)}</b>${p.out?'out':plural(p.count)}</div></div>`).join('')}</div>`;
+const bar=r=>`<div class=bar><button class=tag onclick="leave()">Leave</button><span>Round ${r} of ${S.maxRounds}</span></div>`;
+function table(){const me=S.players.find(p=>p.you)||{count:0},key=S.top?S.top.n+S.round:'',fresh=key!==shown;shown=key;sent=false;document.body.className='play';document.body.style.setProperty('--t',DECKS[S.deckKey].theme);
+ app.innerHTML=`${bar(S.round+1)}${seats(S.players)}<div class=say role=status>${!S.top?'You are out of cards.<small>Stay and watch the others.</small>':S.myTurn?'Your turn!<small>Tap a stat, or hold it and throw the card.</small>':esc(S.turnName)+' is thinking...'}</div>
+ ${S.top?`<div class="hand ${S.myTurn?'mine':'wait'} ${fresh?'fresh':''} ${me.count<2?'last1':''}">${cardHtml(S.top)}</div>`:''}<div class=mecount>${S.top?`You have ${plural(me.count)}.`:''}${S.pot?` ${S.pot} more on the desk to win.`:''}</div>`;if(fresh)flick(0)}
+function pick(i){if(sent)return;sent=true;const h=app.querySelector('.hand');h.querySelectorAll('.row')[i].classList.add('sel');h.classList.add('gone');flick(0);if(navigator.vibrate)navigator.vibrate(15);s.emit('pick',i)}
+// One gesture for both ways to play: a tap on a stat, or holding a stat and throwing the card up the desk.
+app.addEventListener('pointerdown',e=>{const h=e.target.closest('.hand.mine');if(!h||sent||drag)return;const r=e.target.closest('.row');drag={h,id:e.pointerId,i:r?+r.dataset.i:-1,x:e.clientX,y:e.clientY};h.classList.remove('fresh','back');h.setPointerCapture(e.pointerId);if(r)r.classList.add('sel')});
+app.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.h.firstElementChild.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/14}deg)`});
+const drop=e=>{if(!drag||e.pointerId!==drag.id)return;const {h,i,x,y}=drag,dy=e.clientY-y,far=Math.hypot(e.clientX-x,dy);drag=null;if(!h.isConnected)return;if(e.type==='pointerup'&&i>=0&&(far<10||dy<-70))return pick(i);h.classList.add('back');h.firstElementChild.style.transform='';h.querySelectorAll('.sel').forEach(r=>r.classList.remove('sel'))};
+app.addEventListener('pointerup',drop);app.addEventListener('pointercancel',drop);
+app.addEventListener('click',e=>{const r=e.target.closest('.mine .row');if(r&&e.detail===0)pick(+r.dataset.i)});// keyboard and screen readers
+
+function reveal(l,before){const D=DECKS[S.deckKey],n=l.rows.length,win=l.rows.find(r=>r.won),cols=n<=4?2:3,vw=innerWidth,far=innerHeight*.75;
+ const others=S.players.filter(p=>!p.you),from=by=>{const p=S.players[by];if(p.you)return [0,far];const k=others.indexOf(p);return [((k+.5)/others.length-.5)*vw*.9,-far]};
+ const g=win?from(win.by):[0,0],wide=vw>=700;let k=0;document.body.className='play';document.body.style.setProperty('--t',D.theme);
+ const cards=l.rows.map((r,i)=>{const me=S.players[r.by].you,[x,y]=from(r.by),d=me?0:.3+.22*k++,f=1+.17*k;thump(d+.36);if(!me)flick(f);
+  return `<div class="t ${me?'up':''} ${win&&!r.won?'lose':''}" style="--x:${x}px;--y:${y}px;--gx:${g[0]}px;--gy:${g[1]}px;--r:${[-5,4,3,-4,6,-3][i]}deg;--d:${d}s;--f:${f}s"><div class=by>${esc(r.name)}</div><div class=in><div class=card style="--c:${esc(r.card.c)}">${photo(r.card)}<div class=nm>${esc(r.card.n)}</div><div class=val><small>${esc(D.stats[l.i].n)}</small>${r.card.s[l.i]}</div></div><div class=bk></div></div>${r.won?'<div class=stamp>WON</div>':''}</div>`}).join('');
+ app.innerHTML=`${bar(S.round)}${seats(before)}<div class=throw style="--tw:${wide?90/n:cols===2?43:29}vw;--rows:${wide?1:Math.ceil(n/cols)}">${cards}</div><div class="say result" role=status>${win?`${S.players[win.by].you?'You take':esc(win.name)+' takes'} the cards!`:'Same number! The cards stay on the desk.'}</div>`;
+ thump(2.4);if(win)scoop(3.75)}
+s.on('state',st=>{const before=S&&S.phase==='play'?S.players:st.players;S=st;if(st.phase==='lobby'){lastSeq=0;busy=false;clearTimeout(revealT)}
+ if(st.phase==='play'&&!st.last)lastSeq=0;
+ if(st.last&&st.last.seq>lastSeq){lastSeq=st.last.seq;busy=true;drag=null;reveal(st.last,before);clearTimeout(revealT);revealT=setTimeout(()=>{busy=false;if(S){draw();if(S.phase==='over')bell()}},4300)}else if(!busy)draw()});
+function draw(){if(S.phase==='play')return table();document.body.className='';shown=null;if(S.phase==='lobby')return lobby();
+ const me=S.players.some(p=>p.you&&p.name===S.winnerName);
+ app.innerHTML=`<div class="page fin"><h2>The bell rings</h2><div class=big>${S.winnerName==='Nobody'?'It is a draw!':me?'You win!':esc(S.winnerName)+' wins!'}</div>${S.timeUp?`<p>${S.maxRounds} rounds are over. Most cards wins.</p>`:''}<h2>Final count</h2>${names()}${S.isHost?`<button class="btn go" onclick="s.emit('again')">One more game</button>`:'<p>Waiting for the host.</p>'}${leaveBtn}</div>`}
 // A fresh connection makes the server treat us as gone: lobby seat freed, or cards to the pot mid game.
-function leave(){if(S.phase==='play'&&!confirm('Leave this game? Your cards go to the pot.'))return;S=null;busy=false;lastSeq=0;s.disconnect().connect();home()}
-fetch('/decks.json').then(r=>r.json()).then(d=>{DECKS=d;home()});
+function leave(){if(S.phase==='play'&&!confirm('Leave this game? Your cards go to the pot.'))return;S=null;busy=false;clearTimeout(revealT);lastSeq=0;s.disconnect().connect();home()}
+showSound();fetch('/decks.json').then(r=>r.json()).then(d=>{DECKS=d;home()});
 </script></body></html>
