@@ -106,6 +106,7 @@ Keep the old service on Render, or the old link stops working.
 
 Tips are by UPI, for players in India. In public/index.html, put the UPI ID in TIP and the name people see when they pay in PAYEE.
 Put a QR code of the same UPI ID in public/upi.svg. If the ID changes, change both. While TIP is empty, nothing shows.
+Players outside India get a link to the Ko-fi page in KOFI. Empty KOFI to hide only that button.
 Everybody can read the UPI ID, so use one without a phone number. Never put a PIN, a password or a bank account number there.
 
 ## Copyright
