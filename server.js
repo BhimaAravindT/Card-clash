@@ -3,7 +3,7 @@ const decks = require('./decks'), book = require('./book'), bot = require('./bot
 const app = express();
 // The game moved to a new link. Visitors to the old link go there, and room invites keep their code.
 // Put the new link in NEW_LINK, for example 'https://last-bench.onrender.com'. While it is empty, nothing is forwarded.
-const OLD_HOST = 'card-clash-i2za.onrender.com', NEW_LINK = '';
+const OLD_HOST = 'card-clash-i2za.onrender.com', NEW_LINK = 'https://playlastbench.onrender.com';
 app.use((req, res, next) => NEW_LINK && req.hostname === OLD_HOST ? res.set('Cache-Control', 'no-store').redirect(302, NEW_LINK + req.originalUrl) : next());
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/decks.json', (req, res) => res.json(decks));
