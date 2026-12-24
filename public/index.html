@@ -271,7 +271,7 @@ const done=()=>{asked=true;sessionStorage.setItem('asked',1)},won=()=>S&&S.phase
 const liked=()=>asked?'':`<div class=liked><button class=closenote aria-label="Close this note" onclick="done();this.parentNode.remove()">&times;</button><b>${won()?'What a win! Tell your friends.':'Liked it? Please share it!'}</b><button class="btn go" onclick="tellAll(this)">Share ${NAME}</button>${TIP?`<b class=more>Want more games like this?</b>${tipBtn()}`:''}</div>`;
 // Tip button for players in India. Put the UPI ID between the quotes, for example 'name@ybl', and its QR code in upi.svg. While it is empty, no button shows.
 // PAYEE is the name people see in their UPI app when they pay.
-const TIP='',PAYEE='Bhima Aravind Tammana',tipBtn=()=>TIP?`<button class="btn tipjar" onclick="openTip()">☕ Leave a tip for Bhima<small>Your choice. Pay by UPI in your own app.</small></button>`:'';
+const TIP='playlastbench@axl',PAYEE='Bhima Aravind Tammana',tipBtn=()=>TIP?`<button class="btn tipjar" onclick="openTip()">☕ Leave a tip for Bhima<small>Your choice. Pay by UPI in your own app.</small></button>`:'';
 function openTip(){document.getElementById('upi').textContent=TIP;document.getElementById('payee').textContent=PAYEE;const c=document.getElementById('copyupi');c.textContent='Copy UPI ID';document.getElementById('qr').src='upi.svg';document.getElementById('tipbox').showModal()}
 function copyTip(b){(navigator.clipboard?navigator.clipboard.writeText(TIP):Promise.reject()).then(()=>b.textContent='Copied! Paste it in your UPI app',()=>{getSelection().selectAllChildren(document.getElementById('upi'));b.textContent='Hold the UPI ID above to copy it'})}
 if(TIP)document.querySelectorAll('.tipline').forEach(e=>e.hidden=false);
