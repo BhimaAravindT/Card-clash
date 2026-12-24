@@ -81,6 +81,16 @@ A new player needs a new photo in that picture file. Until then the card shows t
 The photos come from Wikimedia Commons and Flickr under free licences. The photographers are named on the
 Photo credits page, which the licences ask for, so please keep that page.
 
+## Activity board
+
+The first page shows games played, friend rooms, visitors and page views. The numbers are real, and bots are not counted as visitors.
+No names are kept. The board appears after the first game. Render's free plan forgets the totals when it sleeps, so to keep them:
+
+1. Make a free Redis database at upstash.com.
+2. In Render, open the service, then Environment, and add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN from the Upstash page.
+
+Put the token only in Render. Never put it in the code or on GitHub.
+
 ## Changing the game's link
 
 Render can not rename a link. Make a second web service from the same repository with the new name, then put its link

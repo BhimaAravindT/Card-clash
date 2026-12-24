@@ -1,5 +1,5 @@
 const express = require('express'), http = require('http'), path = require('path'), { Server } = require('socket.io');
-const decks = require('./decks'), book = require('./book'), bot = require('./bot');
+const decks = require('./decks'), book = require('./book'), bot = require('./bot'), activity = require('./activity');
 const app = express();
 // The game moved to a new link. Visitors to the old link go there, and room invites keep their code.
 // Put the new link in NEW_LINK, for example 'https://last-bench.onrender.com'. While it is empty, nothing is forwarded.
@@ -18,6 +18,10 @@ app.get('/stats', (req, res) => {
 <h2>Since ${when}</h2>People who played: <b>${count.people.size}</b><br>Stat card games: <b>${count.cards}</b><br>Book cricket games: <b>${count.book}</b>
 <p><small>Bots are not counted. A person who closes the game and opens it again counts again. The totals start again when the server sleeps or restarts.</small></p>`);
 });
+// The activity board on the first page. Opening the page adds one view, and a browser's first visit adds one visitor.
+const board = res => res.set('Cache-Control', 'no-store').json(activity.board(Object.values(rooms).filter(r => !r.solo).length));
+app.get('/activity', (req, res) => board(res));
+app.post('/activity', (req, res) => { activity.add('views'); if (req.query.first === '1') activity.add('visitors'); board(res); });
 const server = http.createServer(app), io = new Server(server);
 const rooms = {};
 const MAX_ROUNDS = 100;
@@ -114,6 +118,7 @@ io.on('connection', socket => {
     const c = newCode();
     const r = rooms[c] = { code: c, host: id, deckKey: 'test', level: 2, size: 50, game: 'cards', solo: bots > 0, wkts: 3, chat: [], phase: 'lobby', players: [{ id, name: String(name).slice(0, 14) || 'Host', cards: [] }], turn: 0, pot: [], last: null, seq: 0, round: 0 };
     for (let i = 0; i < Math.min(+bots || 0, 5); i++) r.players.push({ id: 'bot' + i, bot: true, name: BOTS[i], cards: [] });
+    if (!r.solo) activity.add('rooms');
     typeof cb === 'function' && cb({ ok: true }); history(r, id); sync(r);
   });
   socket.on('join', (c, name, cb) => {
@@ -145,7 +150,7 @@ io.on('connection', socket => {
     r.players.forEach((p, i) => { p.cards = pile.slice(i * per, (i + 1) * per); p.out = false; });
     if (r.game === 'book') { r.players.forEach(p => { p.cards = []; p.log = []; }); pile.length = 0; }
     Object.assign(r, { phase: 'play', turn: 0, pot: pile.slice(n * per), last: null, seq: 0, round: 0, timeUp: false });
-    count[r.game]++;
+    count[r.game]++; activity.add('games');
     humans(r).forEach(p => count.people.add(p.id));
     console.log(`GAME ${r.game}, people ${humans(r).length}, bots ${r.players.filter(p => p.bot).length}`);
     sync(r); schedule(r);
@@ -160,4 +165,6 @@ io.on('connection', socket => {
     clearTimeout(p.t); p.t = setTimeout(() => drop(id), r.phase === 'lobby' ? KEEP_LOBBY : KEEP_PLAY); sync(r);
   });
 });
+// Render sends SIGTERM before it stops the server, so the last numbers are saved first.
+process.on('SIGTERM', () => activity.save().finally(() => process.exit(0)));
 server.listen(process.env.PORT || 3000, () => console.log('Running on port ' + (process.env.PORT || 3000)));
