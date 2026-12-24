@@ -56,6 +56,7 @@ input:focus{border-bottom-style:solid;background:#e9eefb}input::placeholder{colo
 .support{margin:16px 0 0;padding:12px 14px 14px;background:#fdfaf0;color:var(--ink);border:2px solid var(--ink);border-radius:14px 6px 16px 7px/7px 16px 6px 14px}.support p{margin:4px 0 0;font-size:16px;line-height:1.35}.made button{border:0;background:none;padding:0;text-decoration:underline}
 .pic.p-day{background:linear-gradient(var(--red) 0 24px,#fffdf4 24px);display:grid;place-items:end center}.pic.p-day b{font-size:38px;line-height:52px;color:var(--ink)}
 .today{text-align:center}.today h2{margin:0;font-size:32px;line-height:1.15;color:var(--red)}.today p{margin:8px 0 0;font-size:17px;line-height:1.35}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}.facts div{border:2px solid var(--ink);border-radius:10px 5px 12px 6px;padding:6px 2px;background:#fffaeb}.facts dt{font-size:15px;line-height:1.2}.facts dd{margin:0;font-size:20px;font-weight:700;line-height:1.25}
+#tipbox{text-align:center;max-width:400px}#tipbox p{margin:8px 0 0}#qr{display:block;margin:12px auto 0;background:#fff;padding:8px;border:2px solid var(--ink);border-radius:8px}.upi b{font-size:22px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .liked .more{margin-top:14px;padding:0}.liked .tipjar{background:#fffaeb}.tipjar{text-align:center;text-decoration:none;background:#ffe9a3}.cover a.tipjar{color:var(--ink)}.closenote{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:inherit;font-size:28px;line-height:1}@keyframes pop{from{transform:scale(.3) rotate(6deg);opacity:0}}
 .pickgame,.chosen{display:flex;gap:14px;align-items:center;width:100%;margin:0 0 12px;padding:10px;text-align:left;color:var(--ink);background:#fdfaf0;border:2px solid var(--ink);border-radius:14px 6px 16px 7px/7px 16px 6px 14px;box-shadow:0 3px 7px #0006}.pickgame:active{transform:translateY(2px)}@media(hover:hover){.pickgame:hover{background:#ffe9a3}}
 .pickgame b,.chosen b{display:block;font-size:23px;line-height:1.15}.pickgame small,.chosen small{display:block;font-size:16px;line-height:1.25;margin-top:3px}
@@ -187,8 +188,12 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 <h2>Any time</h2><dl>
 <dt>Sound on, Sound off</dt><dd>Turns the sounds on or off.</dd>
 <dt>Leave</dt><dd>Leaves the game and goes back to the first page.</dd>
-<dt class=tipline hidden>Leave a tip</dt><dd class=tipline hidden>Opens my page on Ko-fi, a tipping site, in a new tab. You never need to pay to play. We never ask for your PIN, OTP or password.</dd></dl>
+<dt class=tipline hidden>Leave a tip</dt><dd class=tipline hidden>Shows a UPI ID and a QR code for a small tip. You never need to pay to play. Enter your UPI PIN only in your own UPI app. We never ask for it.</dd></dl>
 <form method="dialog"><button class="btn go">Close help</button></form></dialog>
+<dialog id="tipbox" aria-label="Leave a tip"><h2>Leave a tip</h2><p>Any amount you like. It is your choice, and the game stays free.</p>
+<img id="qr" alt="QR code to pay by UPI" width="210" height="210"><p class="upi"><small>UPI ID</small><br><b id="upi"></b></p><button id="copyupi" class="btn" onclick="copyTip(this)">Copy UPI ID</button>
+<p>Scan the code, or paste the UPI ID in Google Pay, PhonePe or Paytm.</p><p><b>Check that the name is <span id="payee"></span> before you pay.</b> We never ask for your PIN or OTP.</p>
+<form method="dialog"><button class="btn go">Close</button></form></dialog>
 <main id="app"><p style="color:var(--chalk)">Taking the cards out of the bag...</p></main>
 <script src="/socket.io/socket.io.js"></script>
 <script>
@@ -264,8 +269,11 @@ function send(b,text,url){if(navigator.share)return navigator.share({title:NAME,
 let played=false,asked=!!sessionStorage.getItem('asked');
 const done=()=>{asked=true;sessionStorage.setItem('asked',1)},won=()=>S&&S.phase==='over'&&S.players.some(p=>p.you&&p.name===S.winnerName);
 const liked=()=>asked?'':`<div class=liked><button class=closenote aria-label="Close this note" onclick="done();this.parentNode.remove()">&times;</button><b>${won()?'What a win! Tell your friends.':'Liked it? Please share it!'}</b><button class="btn go" onclick="tellAll(this)">Share ${NAME}</button>${TIP?`<b class=more>Want more games like this?</b>${tipBtn()}`:''}</div>`;
-// Tip button. Paste your public payment page between the quotes, for example 'https://ko-fi.com/bhimaaravindlastbench'. While it is empty, no button shows.
-const TIP='',tipBtn=()=>TIP?`<a class="btn tipjar" href="${esc(TIP)}" target=_blank rel="noopener noreferrer">☕ Leave a tip for Bhima<small>Your choice. Opens my page on Ko-fi, a tipping site.</small></a>`:'';
+// Tip button for players in India. Put the UPI ID between the quotes, for example 'name@ybl', and its QR code in upi.svg. While it is empty, no button shows.
+// PAYEE is the name people see in their UPI app when they pay.
+const TIP='',PAYEE='Bhima Aravind Tammana',tipBtn=()=>TIP?`<button class="btn tipjar" onclick="openTip()">☕ Leave a tip for Bhima<small>Your choice. Pay by UPI in your own app.</small></button>`:'';
+function openTip(){document.getElementById('upi').textContent=TIP;document.getElementById('payee').textContent=PAYEE;const c=document.getElementById('copyupi');c.textContent='Copy UPI ID';document.getElementById('qr').src='upi.svg';document.getElementById('tipbox').showModal()}
+function copyTip(b){(navigator.clipboard?navigator.clipboard.writeText(TIP):Promise.reject()).then(()=>b.textContent='Copied! Paste it in your UPI app',()=>{getSelection().selectAllChildren(document.getElementById('upi'));b.textContent='Hold the UPI ID above to copy it'})}
 if(TIP)document.querySelectorAll('.tipline').forEach(e=>e.hidden=false);
 function tellAll(b){done();send(b,won()?`I just won at ${KINDS[kind()][0]} on ${NAME}! Can you beat me?`:`I am playing ${NAME}: cricket cards, WWE cards and book cricket, just like our school days. Come and play!`,location.origin)}
 

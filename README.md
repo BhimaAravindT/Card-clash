@@ -104,10 +104,9 @@ Keep the old service on Render, or the old link stops working.
 
 ## Tip button
 
-In public/index.html, find the line that starts with const TIP='' and paste your public payment page between the quotes.
-The button then shows on the first page and in the share note after a game, and Help explains it.
-Its words say Ko-fi, so change them if you use another service. While it is empty, nothing shows.
-Never put a password, a bank account number or a secret key there. Everybody can read that file.
+Tips are by UPI, for players in India. In public/index.html, put the UPI ID in TIP and the name people see when they pay in PAYEE.
+Put a QR code of the same UPI ID in public/upi.svg. If the ID changes, change both. While TIP is empty, nothing shows.
+Everybody can read the UPI ID, so use one without a phone number. Never put a PIN, a password or a bank account number there.
 
 ## Copyright
 
