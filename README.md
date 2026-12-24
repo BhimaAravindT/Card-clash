@@ -81,6 +81,11 @@ A new player needs a new photo in that picture file. Until then the card shows t
 The photos come from Wikimedia Commons and Flickr under free licences. The photographers are named on the
 Photo credits page, which the licences ask for, so please keep that page.
 
+## Daily challenge
+
+Eight rounds against the computer, with the same pack, the same cards and the same computer for everybody. It changes at midnight India time.
+The packs take turns, in the order at the top of daily.js. The result and the streak are kept in the player's own browser.
+
 ## Activity board
 
 The first page shows games played, friend rooms, visitors and page views. The numbers are real, and bots are not counted as visitors.

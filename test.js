@@ -26,4 +26,13 @@ for (const [k, d] of Object.entries(decks)) for (const card of d.cards) for (con
 const toy = { stats: [{}, {}, { lower: true }], cards: [{ s: [9, 5, 1] }, { s: [1, 4, 5] }, { s: [2, 6, 6] }] };
 assert.equal(bot.choose(toy, [toy.cards[0]], 3, null) !== 1, true); assert.equal(bot.choose(toy, [toy.cards[0]], 3, 0), 2);
 console.log('Bots never repeat a stat or call a zero');
+// Daily challenge: the same day gives everybody the same cards and the same computer, and the next day is different.
+const daily = require('./daily'), names = a => a.map(c => c.n).join();
+for (let i = 0; i < 400; i++) {
+  const day = new Date(Date.UTC(2026, 11, 24 + i)).toISOString().slice(0, 10), next = new Date(Date.UTC(2026, 11, 25 + i)).toISOString().slice(0, 10), d = decks[daily.deck(day)], a = daily.deal(d.cards, day);
+  assert.ok(d, 'no pack for ' + day); assert.equal(new Set(a).size, 16); assert.equal(names(a), names(daily.deal(d.cards, day)));
+  assert.notEqual(names(a), names(daily.deal(d.cards, next))); assert.notEqual(daily.deck(day), daily.deck(next));
+  assert.equal(bot.choose(d, a.slice(8), 2, 0, daily.seeded(day)), bot.choose(d, a.slice(8), 2, 0, daily.seeded(day)));
+}
+console.log('The daily challenge is the same for everybody');
 console.log('All 250 cards have stats and a photo');

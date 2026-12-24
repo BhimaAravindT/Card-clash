@@ -1,5 +1,5 @@
 const express = require('express'), http = require('http'), path = require('path'), { Server } = require('socket.io');
-const decks = require('./decks'), book = require('./book'), bot = require('./bot'), activity = require('./activity');
+const decks = require('./decks'), book = require('./book'), bot = require('./bot'), activity = require('./activity'), daily = require('./daily');
 const app = express();
 // The game moved to a new link. Visitors to the old link go there, and room invites keep their code.
 // Put the new link in NEW_LINK, for example 'https://last-bench.onrender.com'. While it is empty, nothing is forwarded.
@@ -19,7 +19,7 @@ app.get('/stats', (req, res) => {
 <p><small>Bots are not counted. A person who closes the game and opens it again counts again. The totals start again when the server sleeps or restarts.</small></p>`);
 });
 // The activity board on the first page. Opening the page adds one view, and a browser's first visit adds one visitor.
-const board = res => res.set('Cache-Control', 'no-store').json(activity.board(Object.values(rooms).filter(r => !r.solo).length));
+const board = res => res.set('Cache-Control', 'no-store').json({ ...activity.board(Object.values(rooms).filter(r => !r.solo).length), daily: daily.info() });
 app.get('/activity', (req, res) => board(res));
 app.post('/activity', (req, res) => { activity.add('views'); if (req.query.first === '1') activity.add('visitors'); board(res); });
 const server = http.createServer(app), io = new Server(server);
@@ -32,6 +32,7 @@ const KEEP_LOBBY = +process.env.KEEP_LOBBY || 10 * 60000, KEEP_PLAY = +process.e
 const LETTERS = 'ABCDEFGHJKMNPQRTWXY';
 const newCode = () => { let c; do { c = Array.from({ length: 4 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join(''); } while (rooms[c]); return c; };
 const roomOf = id => Object.values(rooms).find(r => r.players.some(p => p.id === id && !p.left));
+const roundsOf = r => r.daily ? daily.ROUNDS : MAX_ROUNDS;
 const active = r => r.players.filter(p => !p.out);
 const humans = r => r.players.filter(p => !p.bot && !p.left);
 const BOTS = ['Bot Ben', 'Bot Raj', 'Bot Sam', 'Bot Lee', 'Bot Tom'];
@@ -41,7 +42,7 @@ function view(r, p) {
   return { code: r.code, solo: r.solo, deckKey: r.deckKey, level: r.level, size: r.size, sizes: SIZES, game: r.game, wkts: r.wkts, wickets: WICKETS, phase: r.phase, isHost: r.host === p.id,
     players: r.players.map(x => ({ name: x.name, count: x.cards.length, out: x.out, you: x.id === p.id, bot: !!x.bot, away: !!x.away, log: x.log || [] })),
     myTurn: r.phase === 'play' && !!cur && cur.id === p.id, turnName: cur && cur.name, top: p.cards[0] || null,
-    last: r.last, pot: r.pot.length, round: r.round, maxRounds: MAX_ROUNDS, winnerName: r.winnerName, timeUp: r.timeUp };
+    last: r.last, pot: r.pot.length, round: r.round, maxRounds: roundsOf(r), daily: r.daily, winnerName: r.winnerName, timeUp: r.timeUp };
 }
 const sync = r => humans(r).forEach(p => io.to(p.id).emit('state', view(r, p)));
 const fixTurn = r => { if (!active(r).length) return; while (r.players[r.turn].out) r.turn = (r.turn + 1) % r.players.length; };
@@ -54,7 +55,7 @@ function checkEnd(r) {
   r.players.forEach(p => { if (!p.cards.length) p.out = true; });
   const act = active(r);
   if (act.length <= 1) { r.phase = 'over'; r.winnerName = act[0] ? act[0].name : 'Nobody'; }
-  else if (r.round >= MAX_ROUNDS) {
+  else if (r.round >= roundsOf(r)) {
     const most = Math.max(...act.map(p => p.cards.length)), top = act.filter(p => p.cards.length === most);
     r.phase = 'over'; r.timeUp = true; r.winnerName = top.length === 1 ? top[0].name : 'Nobody';
   } else fixTurn(r);
@@ -63,7 +64,7 @@ function schedule(r) {
   clearTimeout(r.bt);
   if (r.phase !== 'play') return;
   const cur = r.players[r.turn];
-  if (cur && cur.bot) r.bt = setTimeout(() => { if (r.phase !== 'play' || r.players[r.turn] !== cur) return; r.game === 'book' ? openBook(r) : doPick(r, bot.choose(decks[r.deckKey], cur.cards, r.level, r.last && r.last.i)); }, r.game === 'book' ? 3200 : r.last ? 5200 : 1800);
+  if (cur && cur.bot) r.bt = setTimeout(() => { if (r.phase !== 'play' || r.players[r.turn] !== cur) return; r.game === 'book' ? openBook(r) : doPick(r, bot.choose(decks[r.deckKey], cur.cards, r.level, r.last && r.last.i, r.daily ? daily.seeded(`${r.daily} ${r.round}`) : undefined)); }, r.game === 'book' ? 3200 : r.last ? 5200 : 1800);
 }
 function openBook(r) {
   const page = book.randomPage(), got = book.score(page);
@@ -84,6 +85,22 @@ function doPick(r, i) {
     r.last = { seq: r.seq, i, rows, winner: w.name };
   } else { r.pot.push(...all); r.last = { seq: r.seq, i, rows, winner: null }; }
   checkEnd(r); sync(r); schedule(r);
+}
+
+function newRoom(id, name, more) {
+  drop(id);
+  const c = newCode();
+  return rooms[c] = { code: c, host: id, deckKey: 'test', level: 2, size: 50, game: 'cards', solo: true, wkts: 3, chat: [], phase: 'lobby', players: [{ id, name: String(name || '').slice(0, 14) || 'Player', cards: [] }], turn: 0, pot: [], last: null, seq: 0, round: 0, ...more };
+}
+function begin(r) {
+  const all = decks[r.deckKey].cards, pile = r.daily ? daily.deal(all, r.daily) : shuffle(all.slice()).slice(0, r.size), n = r.players.length, per = Math.floor(pile.length / n);
+  r.players.forEach((p, i) => { p.cards = pile.slice(i * per, (i + 1) * per); p.out = false; });
+  if (r.game === 'book') { r.players.forEach(p => { p.cards = []; p.log = []; }); pile.length = 0; }
+  Object.assign(r, { phase: 'play', turn: 0, pot: pile.slice(n * per), last: null, seq: 0, round: 0, timeUp: false });
+  count[r.game]++; activity.add('games');
+  humans(r).forEach(p => count.people.add(p.id));
+  console.log(`GAME ${r.daily ? 'daily' : r.game}, people ${humans(r).length}, bots ${r.players.filter(p => p.bot).length}`);
+  sync(r); schedule(r);
 }
 
 // Room chat. It lives only as long as the room, and only the people in the room get it.
@@ -114,12 +131,15 @@ io.on('connection', socket => {
   if (back) { const p = back.players.find(x => x.id === id); clearTimeout(p.t); p.away = false; history(back, id); sync(back); } else socket.emit('gone');
   const hostLobby = () => { const r = room(); return r && r.host === id && r.phase === 'lobby' ? r : null; };
   socket.on('create', (name, bots, cb) => {
-    drop(id);
-    const c = newCode();
-    const r = rooms[c] = { code: c, host: id, deckKey: 'test', level: 2, size: 50, game: 'cards', solo: bots > 0, wkts: 3, chat: [], phase: 'lobby', players: [{ id, name: String(name).slice(0, 14) || 'Host', cards: [] }], turn: 0, pot: [], last: null, seq: 0, round: 0 };
+    const r = newRoom(id, name, { solo: bots > 0 });
     for (let i = 0; i < Math.min(+bots || 0, 5); i++) r.players.push({ id: 'bot' + i, bot: true, name: BOTS[i], cards: [] });
     if (!r.solo) activity.add('rooms');
     typeof cb === 'function' && cb({ ok: true }); history(r, id); sync(r);
+  });
+  socket.on('daily', name => {
+    const day = daily.today(), r = newRoom(id, name, { daily: day, deckKey: daily.deck(day) });
+    r.players.push({ id: 'bot0', bot: true, name: 'Computer', cards: [] });
+    history(r, id); begin(r);
   });
   socket.on('join', (c, name, cb) => {
     if (typeof cb !== 'function') return;
@@ -144,19 +164,9 @@ io.on('connection', socket => {
   socket.on('wkts', n => { const r = hostLobby(); if (r && WICKETS.includes(+n)) { r.wkts = +n; sync(r); } });
   socket.on('addbot', () => { const r = hostLobby(); if (r && r.players.length < 6) { const n = r.players.filter(p => p.bot).length; r.players.push({ id: 'bot' + Date.now() + n, bot: true, name: BOTS[n % BOTS.length], cards: [] }); sync(r); } });
   socket.on('rmbot', () => { const r = hostLobby(); if (r) { const i = r.players.map(p => p.bot).lastIndexOf(true); if (i >= 0) { r.players.splice(i, 1); sync(r); } } });
-  socket.on('start', () => {
-    const r = hostLobby(); if (!r || r.players.length < 2) return;
-    const pile = shuffle(decks[r.deckKey].cards.slice()).slice(0, r.size), n = r.players.length, per = Math.floor(pile.length / n);
-    r.players.forEach((p, i) => { p.cards = pile.slice(i * per, (i + 1) * per); p.out = false; });
-    if (r.game === 'book') { r.players.forEach(p => { p.cards = []; p.log = []; }); pile.length = 0; }
-    Object.assign(r, { phase: 'play', turn: 0, pot: pile.slice(n * per), last: null, seq: 0, round: 0, timeUp: false });
-    count[r.game]++; activity.add('games');
-    humans(r).forEach(p => count.people.add(p.id));
-    console.log(`GAME ${r.game}, people ${humans(r).length}, bots ${r.players.filter(p => p.bot).length}`);
-    sync(r); schedule(r);
-  });
+  socket.on('start', () => { const r = hostLobby(); if (r && r.players.length > 1) begin(r); });
   socket.on('pick', i => { const r = room(); if (r && r.phase === 'play' && r.players[r.turn].id === id) { clearTimeout(r.bt); r.game === 'book' ? openBook(r) : doPick(r, i); } });
-  socket.on('again', () => { const r = room(); if (r && r.host === id && r.phase === 'over') { r.phase = 'lobby'; r.last = null; r.pot = []; r.players = r.players.filter(p => !p.left); r.players.forEach(p => { p.cards = []; p.out = false; }); sync(r); } });
+  socket.on('again', () => { const r = room(); if (r && r.host === id && r.phase === 'over' && !r.daily) { r.phase = 'lobby'; r.last = null; r.pot = []; r.players = r.players.filter(p => !p.left); r.players.forEach(p => { p.cards = []; p.out = false; }); sync(r); } });
   socket.on('leave', cb => { drop(id); typeof cb === 'function' && cb(); });
   // Phones cut the connection when people open WhatsApp to send the code, so a seat is kept for a while.
   socket.on('disconnect', () => {
