@@ -187,7 +187,7 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 <h2>Any time</h2><dl>
 <dt>Sound on, Sound off</dt><dd>Turns the sounds on or off.</dd>
 <dt>Leave</dt><dd>Leaves the game and goes back to the first page.</dd>
-<dt class=tipline hidden>Leave a tip</dt><dd class=tipline hidden>Opens a Razorpay payment page in a new tab. You never need to pay to play. We never ask for your PIN, OTP or password. If you pay by UPI, enter your PIN only in your own UPI app.</dd></dl>
+<dt class=tipline hidden>Leave a tip</dt><dd class=tipline hidden>Opens my page on Ko-fi, a tipping site, in a new tab. You never need to pay to play. We never ask for your PIN, OTP or password.</dd></dl>
 <form method="dialog"><button class="btn go">Close help</button></form></dialog>
 <main id="app"><p style="color:var(--chalk)">Taking the cards out of the bag...</p></main>
 <script src="/socket.io/socket.io.js"></script>
@@ -264,8 +264,8 @@ function send(b,text,url){if(navigator.share)return navigator.share({title:NAME,
 let played=false,asked=!!sessionStorage.getItem('asked');
 const done=()=>{asked=true;sessionStorage.setItem('asked',1)},won=()=>S&&S.phase==='over'&&S.players.some(p=>p.you&&p.name===S.winnerName);
 const liked=()=>asked?'':`<div class=liked><button class=closenote aria-label="Close this note" onclick="done();this.parentNode.remove()">&times;</button><b>${won()?'What a win! Tell your friends.':'Liked it? Please share it!'}</b><button class="btn go" onclick="tellAll(this)">Share ${NAME}</button>${TIP?`<b class=more>Want more games like this?</b>${tipBtn()}`:''}</div>`;
-// Tip button. Paste your public payment page between the quotes, for example 'https://rzp.io/rzp/yourpage'. While it is empty, no button shows.
-const TIP='',tipBtn=()=>TIP?`<a class="btn tipjar" href="${esc(TIP)}" target=_blank rel="noopener noreferrer">☕ Leave a tip for Bhima<small>Your choice. Opens Razorpay, a secure payment page.</small></a>`:'';
+// Tip button. Paste your public payment page between the quotes, for example 'https://ko-fi.com/yourname'. While it is empty, no button shows.
+const TIP='',tipBtn=()=>TIP?`<a class="btn tipjar" href="${esc(TIP)}" target=_blank rel="noopener noreferrer">☕ Leave a tip for Bhima<small>Your choice. Opens my page on Ko-fi, a tipping site.</small></a>`:'';
 if(TIP)document.querySelectorAll('.tipline').forEach(e=>e.hidden=false);
 function tellAll(b){done();send(b,won()?`I just won at ${KINDS[kind()][0]} on ${NAME}! Can you beat me?`:`I am playing ${NAME}: cricket cards, WWE cards and book cricket, just like our school days. Come and play!`,location.origin)}
 
