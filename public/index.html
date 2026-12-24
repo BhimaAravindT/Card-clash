@@ -265,7 +265,7 @@ let played=false,asked=!!sessionStorage.getItem('asked');
 const done=()=>{asked=true;sessionStorage.setItem('asked',1)},won=()=>S&&S.phase==='over'&&S.players.some(p=>p.you&&p.name===S.winnerName);
 const liked=()=>asked?'':`<div class=liked><button class=closenote aria-label="Close this note" onclick="done();this.parentNode.remove()">&times;</button><b>${won()?'What a win! Tell your friends.':'Liked it? Please share it!'}</b><button class="btn go" onclick="tellAll(this)">Share ${NAME}</button>${TIP?`<b class=more>Want more games like this?</b>${tipBtn()}`:''}</div>`;
 // Tip button. Paste your public payment page between the quotes, for example 'https://ko-fi.com/yourname'. While it is empty, no button shows.
-const TIP='',tipBtn=()=>TIP?`<a class="btn tipjar" href="${esc(TIP)}" target=_blank rel="noopener noreferrer">☕ Leave a tip for Bhima<small>Your choice. Opens my page on Ko-fi, a tipping site.</small></a>`:'';
+const TIP='https://ko-fi.com/bhimaaravindlastbench',tipBtn=()=>TIP?`<a class="btn tipjar" href="${esc(TIP)}" target=_blank rel="noopener noreferrer">☕ Leave a tip for Bhima<small>Your choice. Opens my page on Ko-fi, a tipping site.</small></a>`:'';
 if(TIP)document.querySelectorAll('.tipline').forEach(e=>e.hidden=false);
 function tellAll(b){done();send(b,won()?`I just won at ${KINDS[kind()][0]} on ${NAME}! Can you beat me?`:`I am playing ${NAME}: cricket cards, WWE cards and book cricket, just like our school days. Come and play!`,location.origin)}
 
