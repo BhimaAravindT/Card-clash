@@ -64,13 +64,20 @@ function schedule(r) {
   clearTimeout(r.bt);
   if (r.phase !== 'play') return;
   const cur = r.players[r.turn];
-  if (cur && cur.bot) r.bt = setTimeout(() => { if (r.phase !== 'play' || r.players[r.turn] !== cur) return; r.game === 'book' ? openBook(r) : doPick(r, bot.choose(decks[r.deckKey], cur.cards, r.level, r.last && r.last.i, r.daily ? daily.seeded(`${r.daily} ${r.round}`) : undefined)); }, r.game === 'book' ? (r.last ? r.last.got ? 1700 : 2200 : 1000) : r.last ? 5200 : 1800);
+  if (cur && cur.bot) r.bt = setTimeout(() => { if (r.phase !== 'play' || r.players[r.turn] !== cur) return; r.game === 'book' ? openBook(r) : doPick(r, bot.choose(decks[r.deckKey], cur.cards, r.level, r.last && r.last.i, r.daily ? daily.seeded(`${r.daily} ${r.round}`) : undefined)); }, r.game === 'book' ? (!r.last ? 700 : !r.players[r.last.by].bot ? 1300 : r.last.got ? 750 : 1000) : r.last ? 5200 : 1800);
 }
-function openBook(r) {
+function ball(r) {
   const page = book.randomPage(), got = book.score(page);
   r.players[r.turn].log.push(got);
   r.last = { seq: ++r.seq, page, got, by: r.turn };
-  checkEnd(r); sync(r); schedule(r);
+  checkEnd(r);
+}
+function openBook(r) { ball(r); sync(r); schedule(r); }
+// Skip: the bots play the rest of their balls at once. Only when no other person is in the game.
+function skipBots(r, id) {
+  if (r.game !== 'book' || r.phase !== 'play' || !r.players[r.turn].bot || !r.players.every(p => p.bot || p.out || p.id === id)) return;
+  while (r.phase === 'play' && r.players[r.turn].bot) ball(r);
+  sync(r); schedule(r);
 }
 function doPick(r, i) {
   const st = decks[r.deckKey].stats[i]; if (!st) return;
@@ -169,6 +176,7 @@ io.on('connection', socket => {
   socket.on('addbot', () => { const r = hostLobby(); if (r && r.players.length < 6) { const n = r.players.filter(p => p.bot).length; r.players.push({ id: 'bot' + Date.now() + n, bot: true, name: BOTS[n % BOTS.length], cards: [] }); sync(r); } });
   socket.on('rmbot', () => { const r = hostLobby(); if (r) { const i = r.players.map(p => p.bot).lastIndexOf(true); if (i >= 0) { r.players.splice(i, 1); sync(r); } } });
   socket.on('start', () => { const r = hostLobby(); if (r && r.players.length > 1) begin(r); });
+  socket.on('skip', () => { const r = room(); if (r) skipBots(r, id); });
   socket.on('pick', i => { const r = room(); if (r && r.phase === 'play' && r.players[r.turn].id === id) { clearTimeout(r.bt); r.game === 'book' ? openBook(r) : doPick(r, i); } });
   socket.on('again', () => { const r = room(); if (r && r.host === id && r.phase === 'over' && !r.daily) { r.phase = 'lobby'; r.last = null; r.pot = []; r.players = r.players.filter(p => !p.left); r.players.forEach(p => { p.cards = []; p.out = false; }); sync(r); } });
   socket.on('leave', cb => { drop(id); typeof cb === 'function' && cb(); });
