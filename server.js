@@ -35,7 +35,7 @@ const roomOf = id => Object.values(rooms).find(r => r.players.some(p => p.id ===
 const roundsOf = r => r.daily ? daily.ROUNDS : MAX_ROUNDS;
 const active = r => r.players.filter(p => !p.out);
 const humans = r => r.players.filter(p => !p.bot && !p.left);
-const BOTS = ['Bot Ben', 'Bot Raj', 'Bot Sam', 'Bot Lee', 'Bot Tom'];
+const names = require('./names');
 
 function view(r, p) {
   const cur = r.players[r.turn], play = r.phase === 'play', i = r.players.indexOf(p), to = r.game === 'hand' && play ? hand.bowler(r.players, r.turn) : undefined, call = r.game === 'hand' && r.calls[p.id] || 0;
@@ -161,7 +161,7 @@ io.on('connection', socket => {
   const hostLobby = () => { const r = room(); return r && r.host === id && r.phase === 'lobby' ? r : null; };
   socket.on('create', (name, bots, cb) => {
     const r = newRoom(id, name, { solo: bots > 0 });
-    for (let i = 0; i < Math.min(+bots || 0, 5); i++) r.players.push({ id: 'bot' + i, bot: true, name: BOTS[i], cards: [] });
+    for (let i = 0; i < Math.min(+bots || 0, 5); i++) r.players.push({ id: 'bot' + i, bot: true, name: names.pick(r.players), cards: [] });
     if (!r.solo) activity.add('rooms');
     typeof cb === 'function' && cb({ ok: true }); history(r, id); sync(r);
   });
@@ -203,7 +203,7 @@ io.on('connection', socket => {
     if (other) other.look = me.look; // a bot swaps
     me.look = n; sync(r);
   });
-  socket.on('addbot', () => { const r = hostLobby(); if (r && r.players.length < 6) { const n = r.players.filter(p => p.bot).length; r.players.push({ id: 'bot' + Date.now() + n, bot: true, name: BOTS[n % BOTS.length], cards: [] }); sync(r); } });
+  socket.on('addbot', () => { const r = hostLobby(); if (r && r.players.length < 6) { const n = r.players.filter(p => p.bot).length; r.players.push({ id: 'bot' + Date.now() + n, bot: true, name: names.pick(r.players), cards: [] }); sync(r); } });
   socket.on('rmbot', () => { const r = hostLobby(); if (r) { const i = r.players.map(p => p.bot).lastIndexOf(true); if (i >= 0) { r.players.splice(i, 1); sync(r); } } });
   socket.on('start', () => { const r = hostLobby(); if (r && r.players.length > 1) begin(r); });
   socket.on('skip', () => { const r = room(); if (r) skipBots(r, id); });
@@ -217,7 +217,7 @@ io.on('connection', socket => {
     clearTimeout(r.bt); doFlick(r, f);
   });
   socket.on('pick', i => { const r = room(); if (r && ['cards', 'book'].includes(r.game) && r.phase === 'play' && r.players[r.turn].id === id) { clearTimeout(r.bt); r.game === 'book' ? openBook(r) : doPick(r, i); } });
-  socket.on('again', () => { const r = room(); if (r && r.host === id && r.phase === 'over' && !r.daily) { r.phase = 'lobby'; r.last = null; r.pot = []; r.players = r.players.filter(p => !p.left); r.players.forEach(p => { p.cards = []; p.out = false; }); sync(r); } });
+  socket.on('again', () => { const r = room(); if (r && r.host === id && r.phase === 'over' && !r.daily) { r.phase = 'lobby'; r.last = null; r.pot = []; r.players = r.players.filter(p => !p.left); r.players.forEach(p => { p.cards = []; p.out = false; }); names.fresh(r.players); sync(r); } });
   socket.on('leave', cb => { drop(id); typeof cb === 'function' && cb(); });
   // Phones cut the connection when people open WhatsApp to send the code, so a seat is kept for a while.
   socket.on('disconnect', () => {

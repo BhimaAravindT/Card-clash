@@ -60,4 +60,12 @@ for (let i = 0; i < 400; i++) {
   assert.equal(bot.choose(d, a.slice(8), 2, 0, daily.seeded(day)), bot.choose(d, a.slice(8), 2, 0, daily.seeded(day)));
 }
 console.log('The daily challenge is the same for everybody');
+// Bot names: short, all different, and new for every game.
+const nick = require('./names');
+assert.equal(new Set(nick.NAMES).size, nick.NAMES.length); nick.NAMES.forEach(n => assert.ok(n.length <= 13, n));
+for (let i = 0; i < 300; i++) {
+  const room = [{ name: 'samosa sir' }]; for (let j = 0; j < 5; j++) room.push({ bot: true, name: nick.pick(room) });
+  const one = room.map(p => p.name); nick.fresh(room); const two = room.map(p => p.name);
+  assert.equal(new Set(one.map(n => n.toLowerCase())).size, 6); assert.equal(new Set(two).size, 6); assert.equal(two[0], 'samosa sir'); assert.ok(two.slice(1).every(n => !one.includes(n)));
+}
 console.log('All 300 cards have stats and a photo');
