@@ -64,7 +64,7 @@ function schedule(r) {
   clearTimeout(r.bt);
   if (r.phase !== 'play') return;
   const cur = r.players[r.turn];
-  if (cur && cur.bot) r.bt = setTimeout(() => { if (r.phase !== 'play' || r.players[r.turn] !== cur) return; r.game === 'book' ? openBook(r) : doPick(r, bot.choose(decks[r.deckKey], cur.cards, r.level, r.last && r.last.i, r.daily ? daily.seeded(`${r.daily} ${r.round}`) : undefined)); }, r.game === 'book' ? 3200 : r.last ? 5200 : 1800);
+  if (cur && cur.bot) r.bt = setTimeout(() => { if (r.phase !== 'play' || r.players[r.turn] !== cur) return; r.game === 'book' ? openBook(r) : doPick(r, bot.choose(decks[r.deckKey], cur.cards, r.level, r.last && r.last.i, r.daily ? daily.seeded(`${r.daily} ${r.round}`) : undefined)); }, r.game === 'book' ? (r.last ? r.last.got ? 1700 : 2200 : 1000) : r.last ? 5200 : 1800);
 }
 function openBook(r) {
   const page = book.randomPage(), got = book.score(page);
