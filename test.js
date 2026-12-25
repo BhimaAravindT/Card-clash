@@ -35,4 +35,4 @@ for (let i = 0; i < 400; i++) {
   assert.equal(bot.choose(d, a.slice(8), 2, 0, daily.seeded(day)), bot.choose(d, a.slice(8), 2, 0, daily.seeded(day)));
 }
 console.log('The daily challenge is the same for everybody');
-console.log('All 250 cards have stats and a photo');
+console.log('All 300 cards have stats and a photo');

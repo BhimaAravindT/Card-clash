@@ -1,7 +1,9 @@
 // The daily challenge: one pack and one deal for everybody, eight rounds against the computer. It changes at midnight India time.
 const PACKS = ['odi', 'wwe', 'test', 't20', 'cur'], ROUNDS = 8;
+// A new pack joins from a later day, so today's challenge never changes while people are playing it.
+const WITH_IPL = [...PACKS, 'ipl'], FROM = '2026-12-28';
 const today = () => new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
-const deck = day => PACKS[Math.round(Date.parse(day) / 86400000) % PACKS.length];
+const deck = day => { const packs = day < FROM ? PACKS : WITH_IPL; return packs[Math.round(Date.parse(day) / 86400000) % packs.length]; };
 // Random numbers that always come out the same for the same words, so the deal and the computer's choices are fair to all.
 function seeded(words) {
   let a = 2166136261; for (const c of words) a = Math.imul(a ^ c.charCodeAt(0), 16777619);

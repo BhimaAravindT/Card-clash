@@ -1,5 +1,5 @@
 // Loads every pack listed here. To add a pack, copy a pack file and add its name to this list.
-const PACKS = ['test', 'odi', 't20', 'cur', 'wwe'];
+const PACKS = ['test', 'odi', 't20', 'cur', 'ipl', 'wwe'];
 // Which photo sits where in public/photos/<pack>.webp, ten across and five down.
 const PHOTOS = require('./photos.json');
 

@@ -2,7 +2,7 @@
 
 A stat card game for cricket and WWE. Play with friends online or against bots, right from your phone.
 
-Five packs of 50 cards: Test Legends, ODI Greats, T20 Global, Current Heroes and WWE Millennial Era.
+Six packs of 50 cards: Test Legends, ODI Greats, T20 Global, Current Heroes, IPL Stars and WWE Millennial Era.
 Choose cricket cards, WWE cards or book cricket on the first page.
 A game with friends has a room code. A game against bots has none.
 The host picks the cricket pack, the number of cards (10, 20, 30, 40 or 50) and the bot level (Easy, Medium or Hard) in the lobby.
