@@ -1,5 +1,5 @@
 const express = require('express'), http = require('http'), path = require('path'), { Server } = require('socket.io');
-const decks = require('./decks'), book = require('./book'), bot = require('./bot'), activity = require('./activity'), daily = require('./daily');
+const decks = require('./decks'), book = require('./book'), hand = require('./hand'), pen = require('./pen'), bot = require('./bot'), activity = require('./activity'), daily = require('./daily');
 const app = express();
 // The game moved to a new link. Visitors to the old link go there, and room invites keep their code.
 // Put the new link in NEW_LINK, for example 'https://last-bench.onrender.com'. While it is empty, nothing is forwarded.
@@ -9,13 +9,13 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.get('/decks.json', (req, res) => res.json(decks));
 // Player counts for the owner: numbers only, no names. Bots are never counted.
 // shortcut: kept in memory, so it starts again when Render sleeps or restarts. Move to a database if the history matters.
-const count = { since: new Date(), people: new Set(), cards: 0, book: 0 };
+const count = { since: new Date(), people: new Set(), cards: 0, book: 0, hand: 0, pen: 0 };
 app.get('/stats', (req, res) => {
   const live = Object.values(rooms).filter(r => r.phase === 'play'), when = count.since.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
   res.set('Cache-Control', 'no-store').send(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="30"><title>Last Bench players</title>
 <body style="font:20px/1.7 system-ui;max-width:460px;margin:30px auto;padding:0 20px"><h1>Last Bench players</h1>
 <h2>Right now</h2>People with the game open: <b>${io.engine.clientsCount}</b><br>People in a game: <b>${live.reduce((n, r) => n + humans(r).filter(p => !p.away).length, 0)}</b><br>Games being played: <b>${live.length}</b>
-<h2>Since ${when}</h2>People who played: <b>${count.people.size}</b><br>Stat card games: <b>${count.cards}</b><br>Book cricket games: <b>${count.book}</b>
+<h2>Since ${when}</h2>People who played: <b>${count.people.size}</b><br>Stat card games: <b>${count.cards}</b><br>Book cricket games: <b>${count.book}</b><br>Hand cricket games: <b>${count.hand}</b><br>Pen fights: <b>${count.pen}</b>
 <p><small>Bots are not counted. A person who closes the game and opens it again counts again. The totals start again when the server sleeps or restarts.</small></p>`);
 });
 // The activity board on the first page. Opening the page adds one view, and a browser's first visit adds one visitor.
@@ -25,7 +25,7 @@ app.post('/activity', (req, res) => { activity.add('views'); if (req.query.first
 const server = http.createServer(app), io = new Server(server);
 const rooms = {};
 const MAX_ROUNDS = 100;
-const SIZES = [10, 20, 30, 40, 50], WICKETS = [1, 3, 5, 10];
+const SIZES = [10, 20, 30, 40, 50], WICKETS = [1, 3, 5, 10], PENS = [1, 2, 3], LOOKS = 8; // LOOKS: how many pens there are to choose from in a pen fight
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const KEEP_LOBBY = +process.env.KEEP_LOBBY || 10 * 60000, KEEP_PLAY = +process.env.KEEP_PLAY || 2 * 60000;
 // No 0, O, 1, I, L, 2, Z, 5, S, U or V, so a code can not be misread.
@@ -38,18 +38,21 @@ const humans = r => r.players.filter(p => !p.bot && !p.left);
 const BOTS = ['Bot Ben', 'Bot Raj', 'Bot Sam', 'Bot Lee', 'Bot Tom'];
 
 function view(r, p) {
-  const cur = r.players[r.turn];
-  return { code: r.code, solo: r.solo, deckKey: r.deckKey, level: r.level, size: r.size, sizes: SIZES, game: r.game, wkts: r.wkts, wickets: WICKETS, phase: r.phase, isHost: r.host === p.id,
-    players: r.players.map(x => ({ name: x.name, count: x.cards.length, out: x.out, you: x.id === p.id, bot: !!x.bot, away: !!x.away, log: x.log || [] })),
-    myTurn: r.phase === 'play' && !!cur && cur.id === p.id, turnName: cur && cur.name, top: p.cards[0] || null,
+  const cur = r.players[r.turn], play = r.phase === 'play', i = r.players.indexOf(p), to = r.game === 'hand' && play ? hand.bowler(r.players, r.turn) : undefined, call = r.game === 'hand' && r.calls[p.id] || 0;
+  return { code: r.code, solo: r.solo, deckKey: r.deckKey, level: r.level, size: r.size, sizes: SIZES, game: r.game, wkts: r.wkts, wickets: WICKETS, lives: r.lives, livesList: PENS, phase: r.phase, isHost: r.host === p.id,
+    players: r.players.map(x => ({ name: x.name, count: x.cards.length, out: x.out, you: x.id === p.id, bot: !!x.bot, away: !!x.away, log: x.log || [], lives: x.lives, pen: x.pen, look: x.look })),
+    turn: r.turn, to, call, // hand cricket: who bowls, and the number this player has thrown. The other number stays secret until both are in.
+    myTurn: play && !!cur && (cur === p || to === i) && !call, turnName: cur && cur.name, top: p.cards[0] || null,
     last: r.last, pot: r.pot.length, round: r.round, maxRounds: roundsOf(r), daily: r.daily, winnerName: r.winnerName, timeUp: r.timeUp };
 }
-const sync = r => humans(r).forEach(p => io.to(p.id).emit('state', view(r, p)));
+// Everyone has a different pen. A new player gets the first free one, and can change it in the lobby.
+const givePens = r => r.players.forEach(p => { if (p.look === undefined) p.look = [...Array(LOOKS).keys()].find(n => r.players.every(x => x.look !== n)); });
+const sync = r => (givePens(r), humans(r)).forEach(p => io.to(p.id).emit('state', view(r, p)));
 const fixTurn = r => { if (!active(r).length) return; while (r.players[r.turn].out) r.turn = (r.turn + 1) % r.players.length; };
 function checkEnd(r) {
-  if (r.game === 'book') {
-    const n = book.next(r.players, r.turn, r.wkts);
-    if (n.turn === undefined) { r.phase = 'over'; r.winnerName = n.winner ? n.winner.name : 'Nobody'; } else r.turn = n.turn;
+  if (r.game !== 'cards') {
+    const n = r.game === 'pen' ? pen.next(r.players, r.turn, r.flicks) : book.next(r.players, r.turn, r.wkts);
+    if (n.turn === undefined) { r.phase = 'over'; r.timeUp = !!n.timeUp; r.winnerName = n.winner ? n.winner.name : 'Nobody'; } else r.turn = n.turn;
     return;
   }
   r.players.forEach(p => { if (!p.cards.length) p.out = true; });
@@ -63,8 +66,27 @@ function checkEnd(r) {
 function schedule(r) {
   clearTimeout(r.bt);
   if (r.phase !== 'play') return;
+  if (r.game === 'hand') return tryThrow(r);
   const cur = r.players[r.turn];
+  if (r.game === 'pen') { if (cur.bot) r.bt = setTimeout(() => { if (r.phase === 'play' && r.players[r.turn] === cur) doFlick(r, pen.choose(r.players.map(p => p.pen), r.turn, r.level)); }, r.last ? r.last.ms + 1300 : 1200); return; }
   if (cur && cur.bot) r.bt = setTimeout(() => { if (r.phase !== 'play' || r.players[r.turn] !== cur) return; r.game === 'book' ? openBook(r) : doPick(r, bot.choose(decks[r.deckKey], cur.cards, r.level, r.last && r.last.i, r.daily ? daily.seeded(`${r.daily} ${r.round}`) : undefined)); }, r.game === 'book' ? (!r.last ? 700 : !r.players[r.last.by].bot ? 1300 : r.last.got ? 750 : 1000) : r.last ? 5200 : 1800);
+}
+// Hand cricket: the ball is played when both numbers are in. A bot throws only after the person has, so nobody waits for it.
+function tryThrow(r) {
+  const two = [r.turn, hand.bowler(r.players, r.turn)], who = two.map(i => r.players[i]);
+  if (who.some(p => !p.bot && !r.calls[p.id])) return;
+  const [bat, bowl] = who.map(p => p.bot ? hand.throwOf() : r.calls[p.id]), got = hand.score(bat, bowl);
+  r.calls = {}; who[0].log.push(got);
+  r.last = { seq: ++r.seq, bat, bowl, got, by: two[0], to: two[1] };
+  checkEnd(r);
+}
+// Pen fight: works out one flick. ms is how long the move takes on the screen.
+function doFlick(r, f) {
+  const n = r.players.length, by = r.turn, { pens, frames, fell, hits } = pen.flick(r.players.map(p => p.pen), by, f);
+  r.players.forEach((p, i) => { p.pen = pens[i]; });
+  fell.forEach(({ i }) => { const p = r.players[i]; if (--p.lives > 0) p.pen = pen.back(r.players.map(x => x.pen), i, n); });
+  r.flicks++; r.last = { seq: ++r.seq, by, frames, fell, hits, ms: Math.round(frames.length * 1000 / 30) };
+  r.turn = (by + 1) % n; checkEnd(r); sync(r); schedule(r);
 }
 function ball(r) {
   const page = book.randomPage(), got = book.score(page);
@@ -97,13 +119,13 @@ function doPick(r, i) {
 function newRoom(id, name, more) {
   drop(id);
   const c = newCode();
-  return rooms[c] = { code: c, host: id, deckKey: 'test', level: 2, size: 50, game: 'cards', solo: true, wkts: 3, chat: [], phase: 'lobby', players: [{ id, name: String(name || '').slice(0, 14) || 'Player', cards: [] }], turn: 0, pot: [], last: null, seq: 0, round: 0, ...more };
+  return rooms[c] = { code: c, host: id, deckKey: 'test', level: 2, size: 50, game: 'cards', solo: true, wkts: 3, lives: 2, calls: {}, chat: [], phase: 'lobby', players: [{ id, name: String(name || '').slice(0, 14) || 'Player', cards: [] }], turn: 0, pot: [], last: null, seq: 0, round: 0, ...more };
 }
 function begin(r) {
   const all = decks[r.deckKey].cards, pile = r.daily ? daily.deal(all, r.daily) : shuffle(all.slice()).slice(0, r.size), n = r.players.length, per = Math.floor(pile.length / n);
   r.players.forEach((p, i) => { p.cards = pile.slice(i * per, (i + 1) * per); p.out = false; });
-  if (r.game === 'book') { r.players.forEach(p => { p.cards = []; p.log = []; }); pile.length = 0; }
-  Object.assign(r, { phase: 'play', turn: 0, pot: pile.slice(n * per), last: null, seq: 0, round: 0, timeUp: false });
+  if (r.game !== 'cards') { r.players.forEach((p, i) => { p.cards = []; p.log = []; p.lives = r.game === 'pen' ? r.lives : undefined; p.pen = r.game === 'pen' ? pen.start(i, n) : undefined; }); pile.length = 0; }
+  Object.assign(r, { phase: 'play', turn: 0, pot: pile.slice(n * per), last: null, seq: 0, round: 0, flicks: 0, calls: {}, timeUp: false });
   count[r.game]++; activity.add('games');
   humans(r).forEach(p => count.people.add(p.id));
   console.log(`GAME ${r.daily ? 'daily' : r.game}, people ${humans(r).length}, bots ${r.players.filter(p => p.bot).length}`);
@@ -123,7 +145,7 @@ function drop(id) {
   const r = roomOf(id); if (!r) return;
   const p = r.players.find(x => x.id === id); clearTimeout(p.t); p.left = true;
   if (r.phase === 'lobby') r.players = r.players.filter(x => x !== p);
-  else { r.pot.push(...p.cards); p.cards = []; p.out = true; if (r.phase === 'play') { checkEnd(r); schedule(r); } }
+  else { r.pot.push(...p.cards); p.cards = []; p.out = true; p.pen = null; r.calls = {}; if (r.phase === 'play') { checkEnd(r); schedule(r); } }
   if (!humans(r).length) { clearTimeout(r.bt); delete rooms[r.code]; return; }
   if (r.host === id) r.host = humans(r)[0].id;
   post(r, { sys: true, text: `${p.name} left the room.` });
@@ -171,13 +193,30 @@ io.on('connection', socket => {
   socket.on('deck', k => { const r = hostLobby(); if (r && Object.hasOwn(decks, k)) { r.deckKey = k; sync(r); } });
   socket.on('level', l => { const r = hostLobby(); if (r && [1, 2, 3].includes(+l)) { r.level = +l; sync(r); } });
   socket.on('size', n => { const r = hostLobby(); if (r && SIZES.includes(+n)) { r.size = +n; sync(r); } });
-  socket.on('game', g => { const r = hostLobby(); if (r && ['cards', 'book'].includes(g)) { r.game = g; sync(r); } });
+  socket.on('game', g => { const r = hostLobby(); if (r && ['cards', 'book', 'hand', 'pen'].includes(g)) { r.game = g; sync(r); } });
   socket.on('wkts', n => { const r = hostLobby(); if (r && WICKETS.includes(+n)) { r.wkts = +n; sync(r); } });
+  socket.on('lives', n => { const r = hostLobby(); if (r && PENS.includes(+n)) { r.lives = +n; sync(r); } });
+  socket.on('look', n => {
+    const r = room(); if (!r || r.phase !== 'lobby' || !Number.isInteger(n) || n < 0 || n >= LOOKS) return;
+    givePens(r); const me = r.players.find(p => p.id === id), other = r.players.find(p => p !== me && p.look === n);
+    if (other && !other.bot) return; // a friend has this pen
+    if (other) other.look = me.look; // a bot swaps
+    me.look = n; sync(r);
+  });
   socket.on('addbot', () => { const r = hostLobby(); if (r && r.players.length < 6) { const n = r.players.filter(p => p.bot).length; r.players.push({ id: 'bot' + Date.now() + n, bot: true, name: BOTS[n % BOTS.length], cards: [] }); sync(r); } });
   socket.on('rmbot', () => { const r = hostLobby(); if (r) { const i = r.players.map(p => p.bot).lastIndexOf(true); if (i >= 0) { r.players.splice(i, 1); sync(r); } } });
   socket.on('start', () => { const r = hostLobby(); if (r && r.players.length > 1) begin(r); });
   socket.on('skip', () => { const r = room(); if (r) skipBots(r, id); });
-  socket.on('pick', i => { const r = room(); if (r && r.phase === 'play' && r.players[r.turn].id === id) { clearTimeout(r.bt); r.game === 'book' ? openBook(r) : doPick(r, i); } });
+  socket.on('throw', n => {
+    const r = room(); if (!r || r.game !== 'hand' || r.phase !== 'play' || ![1, 2, 3, 4, 5, 6].includes(n) || r.calls[id]) return;
+    if (![r.turn, hand.bowler(r.players, r.turn)].some(i => r.players[i].id === id)) return;
+    r.calls[id] = n; tryThrow(r); sync(r);
+  });
+  socket.on('flick', f => {
+    const r = room(); if (!r || r.game !== 'pen' || r.phase !== 'play' || r.players[r.turn].id !== id || !f || ![f.at, f.dx, f.dy].every(Number.isFinite) || Math.hypot(f.dx, f.dy) < 0.05) return;
+    clearTimeout(r.bt); doFlick(r, f);
+  });
+  socket.on('pick', i => { const r = room(); if (r && ['cards', 'book'].includes(r.game) && r.phase === 'play' && r.players[r.turn].id === id) { clearTimeout(r.bt); r.game === 'book' ? openBook(r) : doPick(r, i); } });
   socket.on('again', () => { const r = room(); if (r && r.host === id && r.phase === 'over' && !r.daily) { r.phase = 'lobby'; r.last = null; r.pot = []; r.players = r.players.filter(p => !p.left); r.players.forEach(p => { p.cards = []; p.out = false; }); sync(r); } });
   socket.on('leave', cb => { drop(id); typeof cb === 'function' && cb(); });
   // Phones cut the connection when people open WhatsApp to send the code, so a seat is kept for a while.

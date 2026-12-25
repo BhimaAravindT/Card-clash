@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#4a2a16">
 <title>Last Bench</title>
-<meta name="description" content="Cricket cards, WWE cards, book cricket and a daily challenge. Free to play with friends or bots, with no app to install.">
+<meta name="description" content="Cricket cards, WWE cards, book cricket, hand cricket, pen fight and a daily challenge. Free to play with friends or bots, with no app to install.">
 <!-- The picture and words that X, WhatsApp and others show with the link. The addresses must be full ones. -->
-<meta property="og:type" content="website"><meta property="og:site_name" content="Last Bench"><meta property="og:title" content="Last Bench: the games we played at school"><meta property="og:description" content="Created by Bhima Aravind Tammana. Cricket cards, WWE cards, book cricket and a daily challenge. Free to play with friends or bots, with no app to install."><meta property="og:url" content="https://playlastbench.onrender.com/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Last Bench"><meta property="og:title" content="Last Bench: the games we played at school"><meta property="og:description" content="Created by Bhima Aravind Tammana. Cricket cards, WWE cards, book cricket, hand cricket, pen fight and a daily challenge. Free to play with friends or bots, with no app to install."><meta property="og:url" content="https://playlastbench.onrender.com/">
 <meta property="og:image" content="https://playlastbench.onrender.com/share.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A school notebook called Last Bench on a wooden desk, with playing cards and an open book cricket page"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="start.webp">
 <style>
@@ -67,6 +67,7 @@ input:focus{border-bottom-style:solid;background:#e9eefb}input::placeholder{colo
 .pickgame,.chosen{display:flex;gap:14px;align-items:center;width:100%;margin:0 0 12px;padding:10px;text-align:left;color:var(--ink);background:#fdfaf0;border:2px solid var(--ink);border-radius:14px 6px 16px 7px/7px 16px 6px 14px;box-shadow:0 3px 7px #0006}.pickgame:active{transform:translateY(2px)}@media(hover:hover){.pickgame:hover{background:#ffe9a3}}
 .pickgame b,.chosen b{display:block;font-size:23px;line-height:1.15}.pickgame small,.chosen small{display:block;font-size:16px;line-height:1.25;margin-top:3px}
 .pic{flex:none;width:84px;height:84px;border:4px solid #fffdf4;border-radius:8px;box-shadow:0 2px 5px #0008;transform:rotate(-4deg);background:url(start.webp) 7% 50%/auto 100%}.p-wwe{background-position:93% 50%;transform:rotate(3deg)}
+.p-hand,.p-pen{background:#8fb7a0;display:grid;place-items:center}.p-hand svg{height:72px}.p-pen{background:#c98f52;transform:rotate(3deg)}.p-pen svg{width:100%}
 .p-book{background:linear-gradient(90deg,transparent 46%,#5b3a1c66 50%,transparent 54%),repeating-linear-gradient(transparent 0 9px,#3a332a44 9px 11px),#f6eed8;position:relative}.p-book b{position:absolute;left:3px;bottom:2px;font:700 24px/28px Georgia,serif;color:var(--red);border:2px solid var(--red);border-radius:50%;width:30px;text-align:center;background:#f6eed8}
 .err{color:var(--red);font-weight:700;margin:10px 0 0}.err:empty{display:none}
 .made{margin:18px 0 0;font-size:15px;line-height:1.4}.cover a{color:inherit}
@@ -144,13 +145,24 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 .desk>*{grid-area:1/1}.shut{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.held{visibility:hidden}
 .open .stamp{left:50%;top:44%;font-size:clamp(30px,11vw,58px);white-space:nowrap;animation-delay:.42s}.open .stamp.runs{color:var(--ink)}
 .over{min-height:34px;padding:4px 12px;color:var(--chalk);text-align:center;text-shadow:0 1px 3px #000;font-size:19px}.over b{color:#ffb3a8}
+/* Hand cricket: two hands and six buttons. */
+.duel{display:flex;gap:min(9vw,60px);color:var(--chalk);text-align:center;text-shadow:0 1px 3px #000}.duel>div{width:min(38vw,170px)}.duel small{font-size:16px}.duel span{display:block;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hw{position:relative;filter:drop-shadow(0 5px 6px #0008)}.hnd{overflow:visible}.hw svg{display:block;margin:auto;height:clamp(64px,calc(100dvh - 455px),200px)}.hw b{position:absolute;right:8%;bottom:0;font-size:30px;line-height:38px;width:40px;background:var(--paper);color:var(--ink);border-radius:50%;text-shadow:none}.show .hw{animation:shake .22s}.show>div+div .hw{transform:scaleX(1)}@keyframes shake{0%{transform:translateY(-26px)}50%{transform:translateY(8px)}}
+.desk>.stamp{animation-delay:.2s;font-size:clamp(34px,11vw,58px);z-index:1}.desk>.stamp.runs{color:var(--ink)}
+.throws{align-self:stretch;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(100% - 16px,620px);margin:2px auto 10px}.throws button{padding:6px 0 2px;background:var(--paper);border:2px solid var(--ink);border-radius:12px 6px 14px 7px;color:var(--ink);line-height:1.1}.throws svg{display:block;height:40px;margin:auto}.throws b{font-size:20px}.throws :disabled{opacity:.6}.throws .mine{opacity:1;background:#ffe08a;border-color:var(--red)}.throws button:active{transform:translateY(2px)}
+/* Choosing a pen */
+.penbox{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0 20px}.penbox button{min-height:64px;padding:8px 8px 6px;background:#fffaeb;border:2px solid #1f3b8244;border-radius:12px 6px 14px 7px;color:var(--ink);line-height:1.15}.penbox svg{display:block;width:100%;max-height:44px}.penbox small{font-size:15px}.penbox [aria-pressed=true]{border:3px solid var(--red);background:#ffe9a3;font-weight:700}.penbox :disabled{opacity:.45}
+/* Pen fight: the top of a school desk. */
+.arena{position:relative;flex:1;min-height:0;width:100%}#top{position:absolute;left:8px;top:6px;width:calc(100% - 16px);height:calc(100% - 12px);touch-action:none;overflow:visible;filter:drop-shadow(0 14px 16px #000a);user-select:none;-webkit-user-select:none}.penplay .say{position:relative;z-index:1;min-height:56px;margin:0 14px 6px}.penplay .seat{flex-basis:130px}.slip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.glow{fill:#ffe08a;animation:glow 1.1s infinite alternate}@keyframes glow{from{opacity:.25}to{opacity:.85}}
+.desk{position:relative}.desk>.stamp{left:50%;top:46%}
 .canskip .desk{--h:calc(100dvh - 390px)}.skip{width:auto;margin:4px auto 10px;padding-inline:26px;min-height:44px}
 .bookplay .result{animation-delay:.42s}.bookplay .seat{flex-basis:130px}
 @keyframes leaf{0%{transform:rotateY(0)}99%{opacity:1}100%{transform:rotateY(-179deg);opacity:0}}
 @keyframes ring{to{border-color:var(--red);color:var(--red)}}
 /* A phone on its side: photo on the left, stats on the right. */
 @media(max-height:540px) and (orientation:landscape){.hand{--w:min(66vw,560px);flex:1 1 auto;max-height:250px}.hand .card{display:grid;grid-template-columns:42% 1fr;grid-template-rows:1fr auto}.hand .ph{aspect-ratio:auto}.hand .st{grid-column:2;grid-row:1/3}.seats{padding-top:0}.bar{position:absolute;top:8px}.seats{padding-inline:170px}.say{margin:2px;font-size:17px}.mecount{position:absolute;left:14px;bottom:10px;width:84px;line-height:1.2}.t{width:min(calc((100dvh - 200px)*.66),var(--tw),16vw)}}
-@media(max-height:540px) and (orientation:landscape){.desk,.canskip .desk{--h:calc(100dvh - 190px)}.skip{position:fixed;right:14px;bottom:10px;margin:0;padding-inline:14px}.shut span{font-size:12px;padding:4px 8px}.leaf{font-size:12px}.open .stamp{font-size:32px}}
+@media(max-height:540px) and (orientation:landscape){.desk,.canskip .desk{--h:calc(100dvh - 190px)}.skip{position:fixed;right:14px;bottom:10px;margin:0;padding-inline:14px}.shut span{font-size:12px;padding:4px 8px}.leaf{font-size:12px}.open .stamp{font-size:32px}.hw svg{height:78px}.duel{gap:40px}.duel small,.duel span{font-size:14px;line-height:1.2}.throws{margin-bottom:6px}.throws svg{height:24px}.throws b{font-size:16px}.throws button{padding:3px 0 0}.over{min-height:20px;padding:0;font-size:15px}.penplay .seats{position:absolute;left:8px;top:60px;padding:0;flex-direction:column;gap:8px;width:120px}.penplay .say{position:absolute;right:8px;top:70px;margin:0;width:calc(50vw - 40dvh - 14px)}.arena{height:100dvh}}
 .st{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 @keyframes turn{to{transform:rotate(1turn)}}
 @keyframes draw{from{transform:translate(-30px,70vh) rotate(-14deg)}}
@@ -171,7 +183,7 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 <div id="strip"><button id="banter" onclick="openChat(true)"></button></div>
 <dialog id="help" aria-label="Help">
 <h2 tabindex="-1" autofocus style="outline:0">Start here</h2><dl>
-<dt>Cricket cards, WWE cards, Book cricket</dt><dd>Choose the game here first. To play a different one, leave the room and choose again.</dd>
+<dt>Cricket cards, WWE cards, Book cricket, Hand cricket, Pen fight</dt><dd>Choose the game here first. To play a different one, leave the room and choose again.</dd>
 <dt>Play with friends</dt><dd>Creates a room and gives you a 4 letter code. Press Share the code to send it to your friends. They come into your room when they type it.</dd>
 <dt>Daily challenge</dt><dd>Eight rounds against the computer. Everyone gets the same cards that day, so you can compare scores with friends. A new one comes at midnight India time.</dd>
 <dt>I have a room code</dt><dd>If a friend sent you a code, tap this, type the code and press Join room. You go straight into their room.</dd>
@@ -179,17 +191,23 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 <h2>In the room</h2><dl>
 <dt>Play against a bot now</dt><dd>No friend yet? This starts a game with the computer at once.</dd>
 <dt>Add a bot, Remove a bot</dt><dd>Adds or removes a computer player. Up to six can play.</dd>
-<dt>Easy, Medium, Hard</dt><dd>How well the bots judge their cards. No bot picks a zero, or the stat that was just used.</dd>
+<dt>Easy, Medium, Hard</dt><dd>How well the bots judge their cards, or aim their pens. No bot picks a zero, or the stat that was just used.</dd>
 <dt>Pick a cricket pack</dt><dd>Chooses which cricketers are on the cards.</dd>
-<dt>Cards in the game, Wickets each</dt><dd>A small number is a short game.</dd>
+<dt>Cards in the game, Wickets each, Pens each</dt><dd>A small number is a short game.</dd>
 <dt>Shuffle and peek again</dt><dd>Shows five other cards from the pack. It does not change the game.</dd>
-<dt>Deal the cards, Start the match</dt><dd>Starts the game for everyone in the room. Only the person who opened the room can press it.</dd></dl>
+<dt>Deal the cards, Start the match, Start the fight</dt><dd>Starts the game for everyone in the room. Only the person who opened the room can press it.</dd></dl>
 <h2>Playing cricket or WWE cards</h2><dl>
 <dt>Tap a stat on your card</dt><dd>Your number is compared with the same stat on every other card. The best number wins all the cards. That is the highest one, but for Rank on the WWE cards it is the lowest. You can also hold the stat and throw the card up.</dd>
 <dt>Who goes next</dt><dd>The winner of the round picks the next stat. If it is a tie, the cards stay on the desk for the next winner.</dd></dl>
 <h2>Playing book cricket</h2><dl>
 <dt>Hold the book, or tap it</dt><dd>Hold to flick the pages and let go to stop, or just tap. Tap the open page for the next ball. The last digit of the left page is your score: 2, 4 and 6 are runs, 8 is one run and 0 is out.</dd>
 <dt>Skip</dt><dd>Plays the rest of a bot's turn at once. It shows when you play only with bots.</dd></dl>
+<h2>Playing hand cricket</h2><dl>
+<dt>The six hands</dt><dd>The batter and the bowler both throw a number from 1 to 6. If the numbers are the same, the batter is out. If not, the batter scores the number they threw. When you bowl, guess what the batter will throw.</dd></dl>
+<h2>Playing pen fight</h2><dl>
+<dt>Choose your pen</dt><dd>Everyone picks their own pen before the fight. They only look different, so the fight is fair.</dd>
+<dt>Flick your pen</dt><dd>Touch your pen, pull back and let go. It flies the other way, like a catapult. A longer pull is a harder flick. Touch the end of the pen to make it spin. To cancel, slide back to your pen before you let go.</dd>
+<dt>Falling off</dt><dd>A pen falls when its middle leaves the desk, and that costs one pen, even if you pushed yourself off. The last one with a pen wins. After 100 flicks, the most pens wins.</dd></dl>
 <h2>Banter with friends</h2><dl>
 <dt>The chat</dt><dd>Always on screen when a friend is in the room. On a phone, tap the bar under your card to open all of it.</dd>
 <dt>The small pictures</dt><dd>Throws one at your friends. Tap fast for a fight.</dd>
@@ -241,10 +259,10 @@ function cardHtml(c){const D=DECKS[S.deckKey];return `<div class=card style="--c
 const nm=()=>document.getElementById('n').value.trim();
 let invite=(new URLSearchParams(location.search).get('room')||'').replace(/[^a-z]/gi,'').slice(0,4).toUpperCase();
 // The first page asks one thing: which game. The next page asks for a name.
-const NAME='Last Bench',KINDS={cricket:['Cricket cards','Tendulkar, Dhoni, Warne and more. The best number wins the cards.'],wwe:['WWE cards','The Rock, Stone Cold, Undertaker and more. The best number wins the cards.'],book:['Book cricket','Open a page. The last digit is your runs, and 0 is out.']};
+const NAME='Last Bench',KINDS={cricket:['Cricket cards','Tendulkar, Dhoni, Warne and more. The best number wins the cards.'],wwe:['WWE cards','The Rock, Stone Cold, Undertaker and more. The best number wins the cards.'],book:['Book cricket','Open a page. The last digit is your runs, and 0 is out.'],hand:['Hand cricket','Throw 1 to 6 with your hand. The same number is out.'],pen:['Pen fight','Flick your pen and knock the others off the desk.']};
 let step='',myName='';
 const go=x=>{const n=document.getElementById('n');if(n)myName=nm();step=x;home();scrollTo(0,0)};
-const pic=k=>`<span class="pic p-${k}" aria-hidden=true>${k==='book'?'<b>6</b>':''}</span>`;
+const pic=k=>`<span class="pic p-${k}" aria-hidden=true>${k==='book'?'<b>6</b>':k==='hand'?handSvg(4):k==='pen'?`<svg viewBox="0 0 84 84"><g transform="translate(34 50) rotate(-52) scale(2)">${penSvg(0)}</g><g transform="translate(56 40) rotate(24) scale(2)">${penSvg(1)}</g></svg>`:''}</span>`;
 function home(err,joinErr){const n=document.getElementById('n'),code=document.getElementById('c')?.value||invite;if(n)myName=nm();chat.remove();document.body.className='';shown=null;if(invite)step='join';
  const nameBox=`<label for=n>Your name</label><input id=n maxlength=14 autocomplete=off value="${esc(myName)}"><p class=err role=alert>${esc(err||'')}</p>`,back=`<button class=btn onclick="forget();go('')">Back to all games</button>`;
  app.innerHTML=`<div class=cover><h1>${NAME}</h1>${step===''?`${played?liked():''}<p class=sub>What do you want to play?</p>${err?`<p class="tip" role=alert>${esc(err)}</p>`:''}
@@ -275,8 +293,8 @@ function dayHtml(){const t=act&&act.daily;if(!t||!DECKS[t.deck])return step==='d
 function saveDay(){const d=lastDay();if(d.day===S.daily)return;const n=y=>(S.players.find(p=>!!p.you===y)||{count:0}).count;try{localStorage.setItem('daily',JSON.stringify({day:S.daily,me:n(true),bot:n(false),streak:streak(S.daily)+1}))}catch(e){}}
 function shareDay(b){const d=lastDay();send(b,`${NAME} daily challenge, ${dayName(d.day)}: ${d.me>d.bot?'I beat the computer':d.me<d.bot?'the computer beat me':'I drew with the computer'}, ${d.me} to ${d.bot}. ${d.streak>1?`${days(d.streak)} in a row! `:''}You get the same cards. Can you do better?`,location.origin)}
 const forget=()=>{invite='';history.replaceState(null,'',location.pathname)};
-function mk(b){myName=nm();if(!nm())return home('Write your name first');s.emit('create',nm(),b,()=>{});if(step==='book')s.emit('game','book');if(step==='wwe')s.emit('deck','wwe')}
-const kind=()=>BOOK()?'book':S.deckKey==='wwe'?'wwe':'cricket';
+function mk(b){myName=nm();if(!nm())return home('Write your name first');s.emit('create',nm(),b,()=>{});if(['book','hand','pen'].includes(step))s.emit('game',step);if(step==='pen')try{const n=localStorage.getItem('pen');if(n!==null)s.emit('look',+n)}catch(e){}if(step==='wwe')s.emit('deck','wwe')}
+const kind=()=>S.game!=='cards'?S.game:S.deckKey==='wwe'?'wwe':'cricket';
 function jn(){myName=nm();const c=document.getElementById('c').value.trim();if(!nm())return home('Write your name here first');if(!c)return home('','Type the 4 letter code from your friend.');s.emit('join',c,nm(),r=>{if(!r.error)return forget();const typed=c;forget();home('',r.error);document.getElementById('c').value=typed})}
 // Phones open their own share list, with WhatsApp in it. A computer copies the message.
 function share(b){const url=`${location.origin}/?room=${S.code}`,text=`Come and play ${KINDS[kind()][0]} with me on ${NAME}! Room code: ${S.code}`;send(b,text,url)}
@@ -300,10 +318,11 @@ function sendFb(){const t=fbEl('fbtext'),say=m=>fbEl('fbsay').textContent=m,b=fb
 function openTip(){document.getElementById('upi').textContent=TIP;document.getElementById('payee').textContent=PAYEE;const c=document.getElementById('copyupi');c.textContent='Copy UPI ID';document.getElementById('qr').src='upi.svg';const k=document.getElementById('kofi');k.hidden=!KOFI;if(KOFI)k.querySelector('a').href=KOFI;document.getElementById('tipbox').showModal()}
 function copyTip(b){(navigator.clipboard?navigator.clipboard.writeText(TIP):Promise.reject()).then(()=>b.textContent='Copied! Paste it in your UPI app',()=>{getSelection().selectAllChildren(document.getElementById('upi'));b.textContent='Hold the UPI ID above to copy it'})}
 if(TIP)document.querySelectorAll('.tipline').forEach(e=>e.hidden=false);
-function tellAll(b){done();send(b,won()?`I just won at ${KINDS[kind()][0]} on ${NAME}! Can you beat me?`:`I am playing ${NAME}: cricket cards, WWE cards and book cricket, just like our school days. Come and play!`,location.origin)}
+function tellAll(b){done();send(b,won()?`I just won at ${KINDS[kind()][0]} on ${NAME}! Can you beat me?`:`I am playing ${NAME}: cricket cards, WWE cards, hand cricket and pen fight, just like our school days. Come and play!`,location.origin)}
 
-const names=()=>`<ul class=names>${S.players.map(p=>`<li class="${p.out&&S.phase!=='lobby'?'out':''}"><span>${esc(p.name)}${p.you?' (you)':p.away?' (away)':''}</span><span>${S.phase==='lobby'?'':S.game==='book'?tally(p):plural(p.count)}</span></li>`).join('')}</ul>`;
-const BOOK=()=>S.game==='book',tally=p=>`${total(p)} for ${wkts(p)} (${p.log.length} ${p.log.length===1?'ball':'balls'})`;
+const names=()=>`<ul class=names>${S.players.map(p=>`<li class="${p.out&&S.phase!=='lobby'?'out':''}"><span>${esc(p.name)}${p.you?' (you)':p.away?' (away)':''}</span><span>${S.phase==='lobby'?'':S.game==='pen'?p.out?'left':pens(p.lives):BOOK()?tally(p):plural(p.count)}</span></li>`).join('')}</ul>`;
+// Book cricket and hand cricket share the scoreboard. A pen fight counts pens.
+const BOOK=()=>S.game==='book'||S.game==='hand',CARDS=()=>S.game==='cards',pens=n=>n===1?'1 pen':n+' pens',startWord=()=>S.game==='pen'?'Start the fight':BOOK()?'Start the match':'Deal the cards',tally=p=>`${total(p)} for ${wkts(p)} (${p.log.length} ${p.log.length===1?'ball':'balls'})`;
 const total=p=>p.log.reduce((a,b)=>a+b,0),wkts=p=>p.log.filter(b=>!b).length;
 const waitFor=()=>S.players.some(p=>p.away&&p.name===S.turnName)?`${esc(S.turnName)} lost the connection.<small>We wait up to 2 minutes, then the game goes on.</small>`:'';
 const solo=`<button class=btn onclick="s.emit('addbot');s.emit('start')">Play against a bot now<small>No friend needed. Starts at once.</small></button>`;
@@ -313,12 +332,12 @@ function glimpse(k){const D=DECKS[k];if(!peek[k])peek[k]=shuffle(D.cards.slice()
 function waiting(){app.innerHTML=`<div class="page fin wait1"><h2>Your ${KINDS[kind()][0]} room is ready</h2><div class=code>${S.code}</div><button class="btn go" onclick="share(this)">Share the code</button>
  <p class=tip>Your friend types this code and comes straight into this room. The room stays open while you send it.</p><p class=dots>Waiting for your friend</p>${solo}${leaveBtn}</div>`}
 function lobby(){if(S.players.length<2&&S.isHost)return waiting();const D=DECKS[S.deckKey],bots=S.players.some(p=>p.bot),lv=LEVELS[S.level-1][0];
- app.innerHTML=`<div class=page><div class=cols><section><h2>Game: ${KINDS[kind()][0]}</h2>${S.solo?'':`<h2>Room code</h2><div class=code>${S.code}</div><button class=btn onclick="share(this)">Share the code</button>`}<p class=tip>${!S.isHost?'You are in the room! The game begins when the host starts it.':`Press ${BOOK()?'Start the match':'Deal the cards'} at the bottom ${S.solo?'to play against the bots':'when everyone is here'}.`}</p>
+ app.innerHTML=`<div class=page><div class=cols><section><h2>Game: ${KINDS[kind()][0]}</h2>${S.solo?'':`<h2>Room code</h2><div class=code>${S.code}</div><button class=btn onclick="share(this)">Share the code</button>`}<p class=tip>${!S.isHost?'You are in the room! The game begins when the host starts it.':`Press ${startWord()} at the bottom ${S.solo?'to play against the bots':'when everyone is here'}.`}</p>
  <h2>${S.solo?'Players':'In the room'}</h2>${names()}<div id=slot></div>
  ${S.isHost?`<button class=btn onclick="s.emit('addbot')" ${S.players.length>=6?'disabled':''}>Add a bot</button><button class=btn onclick="s.emit('rmbot')" ${bots&&!(S.solo&&S.players.length<3)?'':'disabled'}>Remove a bot</button>
  ${BOOK()?'':`<h2>Bot level</h2><div class=levels>${LEVELS.map(([t,v])=>`<button aria-pressed=${v===S.level} onclick="s.emit('level',${v})">${t}</button>`).join('')}</div>`}`:bots&&!BOOK()?`<h2>Bot level: ${lv}</h2>`:''}</section>
- <section>${BOOK()?bookRules():`${kind()==='wwe'?'':S.isHost?`<h2>Pick a cricket pack</h2><div class=packs>${Object.entries(DECKS).filter(([k])=>k!=='wwe').map(([k,d])=>`<button class=box style="--t:${esc(d.theme)}" aria-pressed=${k===S.deckKey} onclick="s.emit('deck','${k}')">${esc(d.title)}<small>${esc(d.tag)}</small></button>`).join('')}</div>`:`<h2>Pack: ${esc(D.title)}</h2>`}${S.isHost?`<h2>Cards in the game</h2><div class=levels>${S.sizes.map(n=>`<button aria-pressed=${n===S.size} aria-label="${n} cards" onclick="s.emit('size',${n})">${n}</button>`).join('')}</div>`:`<h2>Cards in the game: ${S.size}</h2>`}${glimpse(S.deckKey)}`}</section></div>
- ${S.isHost?`<button class="btn go" onclick="s.emit('start')">${BOOK()?'Start the match':'Deal the cards'}</button>${BOOK()?'':`<p>The game ends after ${S.maxRounds} rounds. Most cards wins.</p>`}`:''}${leaveBtn}</div>`}
+ <section>${!CARDS()?RULES[S.game]():`${kind()==='wwe'?'':S.isHost?`<h2>Pick a cricket pack</h2><div class=packs>${Object.entries(DECKS).filter(([k])=>k!=='wwe').map(([k,d])=>`<button class=box style="--t:${esc(d.theme)}" aria-pressed=${k===S.deckKey} onclick="s.emit('deck','${k}')">${esc(d.title)}<small>${esc(d.tag)}</small></button>`).join('')}</div>`:`<h2>Pack: ${esc(D.title)}</h2>`}${S.isHost?`<h2>Cards in the game</h2><div class=levels>${S.sizes.map(n=>`<button aria-pressed=${n===S.size} aria-label="${n} cards" onclick="s.emit('size',${n})">${n}</button>`).join('')}</div>`:`<h2>Cards in the game: ${S.size}</h2>`}${glimpse(S.deckKey)}`}</section></div>
+ ${S.isHost?`<button class="btn go" onclick="s.emit('start')">${startWord()}</button>${!CARDS()?'':`<p>The game ends after ${S.maxRounds} rounds. Most cards wins.</p>`}`:''}${leaveBtn}</div>`}
 
 const pile=(n,r=3)=>`<div class=pile style="--r:${r}deg">${Array.from({length:Math.min(6,Math.ceil(n/6))},(_,i)=>`<div class=bk style="left:${i*1.2}px;top:${-i*2.4}px"></div>`).join('')}</div>`;
 const seats=pl=>`<div class=seats>${pl.map((p,i)=>p.you?'':`<div class="seat ${p.out?'out':''} ${p.name===S.turnName&&!busy?'on':''}">${pile(p.count,i%2?4:-5)}<div class=slip><b>${esc(p.name)}</b>${p.out?'out':plural(p.count)}</div></div>`).join('')}</div>`;
@@ -366,10 +385,12 @@ s.on('fling',f=>{if(document.querySelectorAll('.fling').length>40)return;const d
 window.visualViewport?.addEventListener('resize',()=>chat.style.setProperty('--kb',Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop)+'px'));
 // Book cricket. The server picks the page, so everyone sees the same one.
 const SUBJECTS=['Photosynthesis','The Mughal Empire','Algebra','The Solar System','Light and Shadow','Trigonometry','Rivers of India'];
-function bookRules(){return `${S.isHost?`<h2>Wickets each</h2><div class=levels>${S.wickets.map(n=>`<button aria-pressed=${n===S.wkts} aria-label="${n} wickets" onclick="s.emit('wkts',${n})">${n}</button>`).join('')}</div>`:`<h2>Wickets each: ${S.wkts}</h2>`}
- <h2>How to play</h2><p>Open the book anywhere. Look at the last digit of the left page.</p><ul class=names><li><span>2, 4 or 6</span><span>that many runs</span></li><li><span>8</span><span>one run</span></li><li><span>0</span><span>out!</span></li></ul><p>Everyone bats once. Most runs wins.</p>`}
+const wktPick=()=>S.isHost?`<h2>Wickets each</h2><div class=levels>${S.wickets.map(n=>`<button aria-pressed=${n===S.wkts} aria-label="${n} wickets" onclick="s.emit('wkts',${n})">${n}</button>`).join('')}</div>`:`<h2>Wickets each: ${S.wkts}</h2>`,RULES={book:()=>`${wktPick()}
+ <h2>How to play</h2><p>Open the book anywhere. Look at the last digit of the left page.</p><ul class=names><li><span>2, 4 or 6</span><span>that many runs</span></li><li><span>8</span><span>one run</span></li><li><span>0</span><span>out!</span></li></ul><p>Everyone bats once. Most runs wins.</p>`,
+hand:()=>`${wktPick()}<h2>How to play</h2><p>The batter and the bowler throw a number at the same time.</p><ul class=names><li><span>Different numbers</span><span>runs!</span></li><li><span>Same number</span><span>out!</span></li></ul><p>The batter scores the number they threw. Everyone bats once. Most runs wins.</p>`,
+pen:()=>`${penPick()}${S.isHost?`<h2>Pens each</h2><div class=levels>${S.livesList.map(n=>`<button aria-pressed=${n===S.lives} aria-label="${pens(n)}" onclick="s.emit('lives',${n})">${n}</button>`).join('')}</div>`:`<h2>Pens each: ${S.lives}</h2>`}<h2>How to play</h2><p>Touch your pen, pull back and let go. Knock the other pens off the desk, and stay on it yourself.</p><p>Touch the end of your pen to make it spin. The last one with a pen wins.</p>`};
 // While a bot bats and no friend is in the game, its innings can be skipped. Pressing down is enough, because the screen redraws on every ball.
-const canSkip=()=>{const t=S.players.find(p=>!p.out&&p.name===S.turnName&&wkts(p)<S.wkts);return S.phase==='play'&&!!t&&t.bot&&S.players.every(p=>p.bot||p.you||p.out)};
+const canSkip=()=>{const t=S.players.find(p=>!p.out&&p.name===S.turnName&&wkts(p)<S.wkts);return S.game==='book'&&S.phase==='play'&&!!t&&t.bot&&S.players.every(p=>p.bot||p.you||p.out)};
 function bookScreen(pl,by,middle,say){const skip=canSkip();document.body.className='play bookplay'+(skip?' canskip':'');
  app.innerHTML=`<div class=bar><button class=tag onclick="leave()">Leave</button><span>${S.wkts} ${S.wkts===1?'wicket':'wickets'} each</span></div>
  <div class=seats>${pl.map((p,i)=>`<div class="seat ${p.out?'out':''} ${i===by?'on':''}"><div class=slip><b>${p.you?'You':esc(p.bot?p.name.slice(4):p.name)}</b>${p.out?'left':total(p)+'/'+wkts(p)}</div></div>`).join('')}</div>
@@ -379,6 +400,56 @@ function bookTable(){sent=false;const by=S.players.findIndex(p=>!p.out&&p.name==
  bookScreen(S.players,by,`<button class=shut ${S.myTurn?'':'disabled'} onpointerdown="holdBook(event)" onclick="if(!holding)openBook()" oncontextmenu="return false" aria-label="Open the book"><span>Name: ${esc(p.name)}<br>Class: 10 B<br>Subject: Cricket</span></button>`,
  `<div class=say role=status>${waitFor()||(S.myTurn?'You are batting!':esc(p.name)+' is batting')+`<small>${last?`${need} to win. `:''}${S.myTurn?'Hold the book to flick the pages, let go to stop. The last digit of the left page is your score.':'Wait for your turn to bat.'}</small>`}</div>`)}
 const riffle=()=>{for(let i=0;i<6;i++)hiss(i*.09,.07,2300,.3,'bandpass')};
+// Hand cricket. Hands are drawn: 1 to 4 are fingers, 5 is the open hand and 6 is the thumb.
+function handSvg(n){const up=n<6?Math.min(n,4):0,thumb=n>4;return `<svg viewBox="0 0 100 120" class=hnd><g fill="#e0a878" stroke="#5b341c" stroke-width="3" stroke-linejoin="round">${n===5?'<rect x="16" y="38" width="18" height="60" rx="9" transform="rotate(-30 27 92)"/>':''}${[0,1,2,3].map(i=>{const h=i<up?[54,60,55,42][i]:14;return `<rect x="${23+i*17}" y="${62-h}" width="16" height="${h+20}" rx="8"/>`}).join('')}<path d="M23 62h67v30q0 24-24 24H45q-22 0-22-24z"/>${n===6?'<rect x="18" y="14" width="19" height="78" rx="9.5" transform="rotate(-6 27 92)"/>':thumb?'':'<rect x="19" y="78" width="42" height="16" rx="8"/>'}</g></svg>`}
+const throwRow=on=>`<div class=throws>${[1,2,3,4,5,6].map(n=>`<button ${on?'':'disabled'} class="${S.call===n?'mine':''}" aria-label="Throw ${n}" onclick="throwHand(${n})">${handSvg(n)}<b>${n}</b></button>`).join('')}</div>`;
+const role=()=>{const me=S.players.findIndex(p=>p.you);return S.phase!=='play'?'':me===S.turn?'bat':me===S.to?'bowl':''};
+let thrownAt=0;
+function throwHand(n){if(sent||!S||!S.myTurn||performance.now()-thrownAt<450)return;sent=true;if(navigator.vibrate)navigator.vibrate(15);app.querySelectorAll('.throws button').forEach((b,i)=>{b.disabled=true;b.classList.toggle('mine',i+1===n)});flick(0);s.emit('throw',n)}
+const duel=(a,b,x,y,cls)=>`<div class="duel ${cls}">${[[a,x,'Batting'],[b,y,'Bowling']].map(([p,n,t])=>`<div><small>${t}</small><div class=hw>${n?handSvg(n)+`<b>${n}</b>`:handSvg(0)}</div><span>${p.you?'You':esc(p.name)}</span></div>`).join('')}</div>`;
+function handTable(){sent=false;const p=S.players[S.turn],q=S.players[S.to],r=role(),rest=S.players.filter(x=>x!==p&&!x.out),last=rest.every(x=>wkts(x)>=S.wkts),need=Math.max(...rest.map(total))+1-total(p),slow=[p,q].find(x=>x.away),other=r==='bat'?q:p;
+ bookScreen(S.players,S.turn,duel(p,q,r==='bat'?S.call:0,r==='bowl'?S.call:0,''),`<div class=say role=status>${slow?`${esc(slow.name)} lost the connection.<small>We wait up to 2 minutes, then the game goes on.</small>`:`${r==='bat'?'You are batting!':r==='bowl'?'You are bowling!':esc(p.name)+' is batting'}<small>${last?`${r==='bat'?'You need':esc(p.name)+' needs'} ${need} to win. `:''}${!r?'Watch, your turn comes soon.':S.call?`Waiting for ${esc(other.name)} to throw.`:r==='bat'?'Throw a number. The same as the bowler is out.':`Guess what ${esc(p.name)} will throw.`}</small>`}</div>`);
+ app.insertAdjacentHTML('beforeend',r?throwRow(S.myTurn):'')}
+function handReveal(l,before){const p=S.players[l.by],q=S.players[l.to],all=wkts(p)>=S.wkts,same=S.phase==='play'&&S.turn===l.by&&S.to===l.to;sent=false;thrownAt=performance.now();
+ bookScreen(before,l.by,duel(p,q,l.bat,l.bowl,'show')+`<div class="stamp ${l.got?'runs':''}">${l.got?'+'+l.got:'OUT!'}</div>`,`<div class="say result" role=status>${l.got?`${l.got} ${l.got===1?'run':'runs'} for ${p.you?'you':esc(p.name)}.`:all?`${p.you?'You are':esc(p.name)+' is'} all out for ${total(p)}.`:`Same number! ${p.you?'You lose':esc(p.name)+' loses'} a wicket.`}</div>`);
+ if(before.some(x=>x.you&&!x.out))app.insertAdjacentHTML('beforeend',throwRow(same&&S.myTurn));thump(.1);if(l.got>3)[660,880,1320].slice(0,l.got-3).forEach((f,i)=>tone(.2+i*.1,.25,f,.15));if(!l.got)tone(.2,.4,140,.4)}
+// Pen fight. The server works out the move and sends pictures of it, and the browser plays them.
+// The pens to choose from. They only look different: all are the same size and weight, so the fight is fair.
+const PENS=[['Blue ball pen','#1f4fd1'],['Red ball pen','#c0392b'],['Green gel pen','#23914a'],['Fountain pen','#23232b'],['Yellow pencil','#e2a800'],['Four colour pen','#1390c4'],['Glitter pen','#a03bb5'],['Orange marker','#e8641b']];
+const R_=(x,y,w,h,f,more='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${more}/>`;
+const penSvg=n=>{const c=PENS[n][1],body=f=>R_(-16.2,-2.2,28.8,4.4,f,'rx="1.7" stroke="#0006" stroke-width=".3"'),tip=f=>`<path d="M12.2 -1.6 16.4 0 12.2 1.6z" fill="${f}"/>`,cap=R_(-16.2,-2.2,13,4.4,c,'rx="1.7"')+R_(-15,-3,10,1.2,c,'rx=".6" stroke="#fff7" stroke-width=".2"');
+ return R_(-16.2,-2.2,32.4,4.4,'#0003','rx="2.2" transform="translate(.7 1)"')+[
+ ()=>tip('#c9a24a')+body('#f4f1e6')+R_(-2,-.7,12,1.4,c)+cap,()=>tip('#c9a24a')+body('#f4f1e6')+R_(-2,-.7,12,1.4,c)+cap,
+ ()=>tip('#9aa')+body('#d8f3df')+R_(-9,-.8,15,1.6,c)+[6,7.6,9.2,10.8].map(x=>R_(x,-2.2,.9,4.4,c)).join('')+R_(-16.2,-2.2,5,4.4,c,'rx="1.7"')+R_(-15,-3,9,1,'#dfe','rx=".5" stroke="#0004" stroke-width=".2"'),
+ ()=>`<path d="M10 -1.7Q14 -1.5 16.4 0 14 1.5 10 1.7z" fill="#e0b64a" stroke="#7a5a12" stroke-width=".2"/><path d="M12 0h4" stroke="#7a5a12" stroke-width=".25"/>`+R_(-16.2,-2.2,27,4.4,c,'rx="2"')+R_(-3,-2.3,1.3,4.6,'#e0b64a')+R_(9,-2.1,.9,4.2,'#e0b64a')+R_(-15,-3,11,1,'#e0b64a','rx=".5"'),
+ ()=>`<path d="M10 -2.2 16.4 0 10 2.2z" fill="#eccb98"/><path d="M14.4 -.7 16.4 0 14.4 .7z" fill="#333"/>`+R_(-13,-2.2,23.5,4.4,c)+R_(-13,-.75,23.5,1.5,'#f7c926')+R_(-14.2,-2.3,2.2,4.6,'#b8bcc2')+R_(-16.4,-2,2.4,4,'#ef8d9c','rx=".9"'),
+ ()=>tip('#bbb')+body('#f7f7f2')+R_(1,-2.2,11.4,4.4,c,'rx="1.2"')+['#1f4fd1','#c0392b','#23914a','#222'].map((f,i)=>R_(-14+i*.5,-2+i*1.05,6,.8,f,'rx=".4"')).join('')+R_(-1.2,-2.3,1.4,4.6,'#b8bcc2'),
+ ()=>tip('#e9c7f0')+body(c)+[[-13,-1],[-10,.9],[-7,-.7],[-4,1],[-1,-1],[2,.6],[5,-.8],[8,.9],[10.5,-.6],[-14.6,1]].map(([x,y],i)=>`<path d="M${x} ${y-.8}l.25 .55 .55 .25-.55 .25-.25 .55-.25-.55-.55-.25 .55-.25z" fill="${i%2?'#ffe98a':'#fff'}"/>`).join('')+R_(-3,-2.3,1,4.6,'#ffe98a'),
+ ()=>`<path d="M11 -1.3H15L16.4 .9H11z" fill="${c}"/>`+body('#fff')+R_(-16.2,-2.2,12,4.4,c,'rx="1.7"')+R_(9.4,-2.2,3.2,4.4,'#444','rx=".8"')+R_(-2.5,-1.1,10,2.2,c,'rx=".5"')][n]()+R_(-15.5,-1.75,26,.7,'#fff8','rx=".35"')+R_(-15.5,1.2,26,.8,'#0002','rx=".4"')};
+const penPick=()=>`<h2>Choose your pen</h2><div class=penbox>${PENS.map(([t],n)=>{const o=S.players.find(p=>p.look===n),mine=o&&o.you,gone=o&&!o.you&&!o.bot;return `<button aria-pressed=${!!mine} ${gone?'disabled':''} onclick="pickPen(${n})"><svg viewBox="-18 -4.5 36 9" aria-hidden=true>${penSvg(n)}</svg><small>${gone?esc(o.name)+' has it':t}</small></button>`}).join('')}</div>`;
+function pickPen(n){try{localStorage.setItem('pen',n)}catch(e){}flick(0);s.emit('look',n)}
+const putPen=(g,[x,y,a],k=1)=>g.setAttribute('transform',`translate(${x} ${y}) rotate(${a*180/Math.PI}) scale(${k})`);
+function penScreen(pl,by,say){document.body.className='play penplay';
+ app.innerHTML=`<div class=bar><button class=tag onclick="leave()">Leave</button><span>Pen fight</span></div>
+ <div class=seats>${pl.map((p,i)=>`<div class="seat ${p.out||!p.lives?'out':''} ${i===by?'on':''}"><div class=slip><b><i style="background:${PENS[p.look][1]}"></i>${p.you?'You':esc(p.bot?p.name.slice(4):p.name)}</b>${p.out?'left':p.lives?pens(p.lives):'out'}</div></div>`).join('')}</div>
+ <div class=arena><svg id=top viewBox="-3 -3 106 136"><rect x=0 y=1.6 width=100 height=131 rx=2 fill="#3a1f0c"/><rect x=0 y=0 width=100 height=130 rx=2 fill="#c98f52"/><g stroke="#a86f38" stroke-width=.4 opacity=.7>${[14,31,47,66,82,97,113].map((y,i)=>`<path d="M0 ${y}q30 ${i%2?3:-3} 55 0t45 0" fill=none />`).join('')}</g><rect x=.8 y=.8 width=98.4 height=128.4 rx=1.6 fill=none stroke="#fff3" stroke-width=.8 /><line id=aim stroke="#b3261e" stroke-width=1.6 stroke-linecap=round stroke-dasharray="3 2.4" visibility=hidden /><path id=tip fill="#b3261e" visibility=hidden />${pl.map((p,i)=>p.pen?`<g class=pen data-i=${i}>${i===by&&S.myTurn&&!busy?'<rect class=glow x=-19 y=-5 width=38 height=10 rx=5 />':''}${penSvg(p.look)}</g>`:'').join('')}</svg></div>${say}`;
+ app.querySelectorAll('.pen').forEach(g=>{const p=pl[g.dataset.i].pen;putPen(g,[p.x,p.y,p.a])})}
+function penTable(){sent=false;const p=S.players[S.turn];penScreen(S.players,S.turn,`<div class=say role=status>${waitFor()||(S.myTurn?'Your turn!<small>Touch your pen, pull back and let go.</small>':`${esc(p.name)} is aiming.<small>${S.players.some(x=>x.you&&x.lives&&!x.out)?'Hold on to the desk!':'You are out. Stay and watch.'}</small>`)}</div>`);
+ if(S.myTurn)app.querySelector('#top').onpointerdown=aimPen}
+// Pull back to aim. The first touch chooses the place on the pen, and a longer pull is a harder flick.
+function aimPen(e){if(sent||busy||e.button)return;const v=e.currentTarget,me=S.players[S.turn].pen,at=ev=>{const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(v.getScreenCTM().inverse());return [p.x,p.y]};
+ const [x0,y0]=at(e),ux=Math.cos(me.a),uy=Math.sin(me.a),t=Math.max(-14,Math.min(14,(x0-me.x)*ux+(y0-me.y)*uy)),px=me.x+ux*t,py=me.y+uy*t;if(Math.hypot(x0-px,y0-py)>16)return;e.preventDefault();
+ const aim=v.querySelector('#aim'),tip=v.querySelector('#tip');let f=null;try{v.setPointerCapture(e.pointerId)}catch(x){}
+ v.onpointermove=ev=>{if(ev.pointerId!==e.pointerId)return;const [x,y]=at(ev),dx=x0-x,dy=y0-y,d=Math.hypot(dx,dy),k=Math.min(1,d/38);f=d<4?null:{at:t/14,dx:dx/d*k,dy:dy/d*k};[aim,tip].forEach(z=>z.setAttribute('visibility',f?'visible':'hidden'));if(!f)return;
+  const L=8+k*34,ax=px+dx/d*L,ay=py+dy/d*L,nx=-dy/d,ny=dx/d;aim.setAttribute('x1',px);aim.setAttribute('y1',py);aim.setAttribute('x2',ax);aim.setAttribute('y2',ay);aim.setAttribute('stroke-width',1.2+k*1.6);tip.setAttribute('d',`M${ax+nx*3} ${ay+ny*3}L${ax+dx/d*6} ${ay+dy/d*6}L${ax-nx*3} ${ay-ny*3}z`)};
+ const end=(ev,go)=>{if(ev.pointerId!==e.pointerId)return;v.onpointermove=v.onpointerup=v.onpointercancel=null;[aim,tip].forEach(z=>z.setAttribute('visibility','hidden'));if(!go||!f||sent||!S||!S.myTurn)return;sent=true;if(navigator.vibrate)navigator.vibrate(20);s.emit('flick',f)};
+ v.onpointerup=ev=>end(ev,true);v.onpointercancel=ev=>end(ev,false)}
+let penAnim=0;
+function penReveal(l,before){const p=S.players[l.by],down=l.fell.map(x=>S.players[x.i]),names=down.map(x=>x.you?'You':esc(x.name)).join(' and ');
+ penScreen(before,l.by,'<div class=say role=status>&nbsp;<small>&nbsp;</small></div>');const gs=[...app.querySelectorAll('.pen')],svg=app.querySelector('#top'),t0=performance.now(),id=++penAnim;hiss(0,.06,2600,.5,'highpass');l.hits.forEach(([f,v])=>{hiss(f/30,.05,3200,.3+v*.6,'bandpass');tone(f/30,.05,900,.1+v*.2)});l.fell.forEach(x=>thump(x.f/30+.35));
+ (function step(){if(id!==penAnim||!svg.isConnected)return;const now=(performance.now()-t0)/1000*30,n=Math.min(l.frames.length-1,Math.floor(now)),k=Math.min(1,now-n),A=l.frames[n],B=l.frames[Math.min(n+1,l.frames.length-1)];
+  gs.forEach(g=>{const i=+g.dataset.i,x=l.fell.find(z=>z.i===i);if(x&&now>=x.f){const q=Math.min(1,(now-x.f)/12);putPen(g,[x.at[0]+x.dx*q*30,x.at[1]+x.dy*q*30,x.at[2]+q],1-q*.6);g.setAttribute('opacity',1-q)}else if(A[i])putPen(g,B[i]?A[i].map((v,j)=>v+(B[i][j]-v)*k):A[i])});
+  if(now<l.frames.length+14)requestAnimationFrame(step);else{const y=app.querySelector('.say');if(y&&id===penAnim)y.innerHTML=down.length?`${names} fell off!<small>${down.map(x=>`${x.you?'You have':esc(x.name)+' has'} ${x.lives?pens(x.lives)+' left':'no pens left'}.`).join(' ')}</small>`:`${l.hits.length?'Good hit!':'Missed!'}<small>Everyone is still on the desk.</small>`}})()}
 // Hold to flick the pages, let go to open one. A quick tap or the keyboard works too.
 let holding=false;
 function flickPages(){app.querySelector('.shut').classList.add('held');app.querySelector('.desk').insertAdjacentHTML('beforeend',spread('riff')+'</div>');riffle()}
@@ -401,10 +472,10 @@ s.on('gone',()=>{if(!S||leaving)return;S=null;busy=false;clearTimeout(revealT);s
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!s.connected&&Object.keys(DECKS).length)s.connect()});
 s.on('state',st=>{if(leaving)return;placeChat.typing=document.activeElement===typed;const before=S&&S.phase==='play'?S.players:st.players;S=st;if(st.phase==='lobby'){lastSeq=0;busy=false;clearTimeout(revealT)}
  if(st.phase==='play'&&!st.last)lastSeq=0;
- if(st.last&&st.last.seq>lastSeq){lastSeq=st.last.seq;busy=true;drag=null;(BOOK()?bookReveal:reveal)(st.last,before);clearTimeout(revealT);revealT=setTimeout(()=>{busy=false;if(S){placeChat.typing=document.activeElement===typed;draw();placeChat();if(S.myTurn&&S.phase==='play'&&!typed.value)openChat(false);if(S.phase==='over')bell()}},BOOK()?st.phase==='over'?1900:st.last.got?1200:1700:4300)}else if(!busy)draw();placeChat()});
-function draw(){if(S.phase==='play')return BOOK()?bookTable():table();document.body.className='';shown=null;if(S.phase==='lobby')return lobby();
+ if(st.last&&st.last.seq>lastSeq){lastSeq=st.last.seq;busy=true;drag=null;({cards:reveal,book:bookReveal,hand:handReveal,pen:penReveal})[S.game](st.last,before);clearTimeout(revealT);revealT=setTimeout(()=>{busy=false;if(S){placeChat.typing=document.activeElement===typed;draw();placeChat();if(S.myTurn&&S.phase==='play'&&!typed.value)openChat(false);if(S.phase==='over')bell()}},S.game==='pen'?st.last.ms+(st.last.fell.length||st.phase==='over'?1700:900):S.game==='hand'?st.phase==='over'?2000:st.last.got?1300:1700:BOOK()?st.phase==='over'?1900:st.last.got?1200:1700:4300)}else if(!busy)draw();placeChat()});
+function draw(){if(S.phase==='play')return ({cards:table,book:bookTable,hand:handTable,pen:penTable})[S.game]();document.body.className='';shown=null;if(S.phase==='lobby')return lobby();
  const me=S.players.some(p=>p.you&&p.name===S.winnerName);if(S.daily)saveDay();
- app.innerHTML=`<div class="page fin"><h2>The bell rings</h2><div class=big>${S.winnerName==='Nobody'?'It is a draw!':me?'You win!':esc(S.winnerName)+' wins!'}</div>${S.timeUp?`<p>${S.maxRounds} rounds are over. Most cards wins.</p>`:''}${S.daily?`<p>Daily challenge streak: ${days(streak(S.daily))}. A new one comes at midnight India time.</p>`:liked()}<h2>${BOOK()?'Scorecard':'Final count'}</h2>${names()}<div id=slot></div>${S.daily?'<button class="btn go" onclick="shareDay(this)">Share my score</button>':S.isHost?`<button class="btn go" onclick="s.emit('again')">One more game</button>`:'<p>Waiting for the host.</p>'}${leaveBtn}${fbBtn}${asked?tipBtn():''}</div>`}
-function leave(){if(S.phase==='play'&&!confirm(BOOK()?'Leave this game? Your runs will not count.':'Leave this game? Your cards go to the pot.'))return;played=S.phase!=='lobby';S=null;busy=false;clearTimeout(revealT);lastSeq=0;step='';leaving=true;s.emit('leave',()=>leaving=false);home()}
+ app.innerHTML=`<div class="page fin"><h2>The bell rings</h2><div class=big>${S.winnerName==='Nobody'?'It is a draw!':me?'You win!':esc(S.winnerName)+' wins!'}</div>${S.timeUp&&S.game==='pen'?'<p>100 flicks are over. Most pens wins.</p>':S.timeUp?`<p>${S.maxRounds} rounds are over. Most cards wins.</p>`:''}${S.daily?`<p>Daily challenge streak: ${days(streak(S.daily))}. A new one comes at midnight India time.</p>`:liked()}<h2>${BOOK()?'Scorecard':'Final count'}</h2>${names()}<div id=slot></div>${S.daily?'<button class="btn go" onclick="shareDay(this)">Share my score</button>':S.isHost?`<button class="btn go" onclick="s.emit('again')">One more game</button>`:'<p>Waiting for the host.</p>'}${leaveBtn}${fbBtn}${asked?tipBtn():''}</div>`}
+function leave(){if(S.phase==='play'&&!confirm(S.game==='pen'?'Leave this game? Your pen leaves the desk.':BOOK()?'Leave this game? Your runs will not count.':'Leave this game? Your cards go to the pot.'))return;played=S.phase!=='lobby';S=null;busy=false;clearTimeout(revealT);lastSeq=0;step='';leaving=true;s.emit('leave',()=>leaving=false);home()}
 showSound();fetch('/decks.json').then(r=>r.json()).then(d=>{DECKS=d;home();s.connect()});
 </script></body></html>

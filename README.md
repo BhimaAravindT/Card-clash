@@ -3,7 +3,7 @@
 A stat card game for cricket and WWE. Play with friends online or against bots, right from your phone.
 
 Six packs of 50 cards: Test Legends, ODI Greats, T20 Global, Current Heroes, IPL Stars and WWE Millennial Era.
-Choose cricket cards, WWE cards or book cricket on the first page.
+Choose cricket cards, WWE cards, book cricket, hand cricket or pen fight on the first page.
 A game with friends has a room code. A game against bots has none.
 The host picks the cricket pack, the number of cards (10, 20, 30, 40 or 50) and the bot level (Easy, Medium or Hard) in the lobby.
 Bots never pick a zero, or the stat that was used in the round before. Their rules are in bot.js.
@@ -13,6 +13,9 @@ A stat card game ends when one player holds every card, or after 100 rounds. The
 There is also book cricket, with 1, 3, 5 or 10 wickets each.
 Open the book and look at the last digit of the left page: 2, 4 and 6 are runs, 8 is one run and 0 is out.
 Everyone bats once and the most runs wins. The rules are in book.js.
+
+In hand cricket the batter and the bowler throw a number from 1 to 6 at the same time. The same number is out, any other number is runs for the batter. The rules are in hand.js.
+In a pen fight everyone flicks a pen in turn, with 1, 2 or 3 pens each. The last pen on the desk wins. The moves are worked out in pen.js.
 
 Create a room, share the code, and friends who type it come straight in. The room has a chat, ready banter lines and pictures to throw.
 Chats are never saved. They are gone when the room closes.

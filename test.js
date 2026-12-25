@@ -18,6 +18,31 @@ assert.deepEqual(book.next([P([4, 0]), P([4, 0])], 1, 1), { winner: undefined })
 assert.deepEqual(book.next([P([0]), P([6], true), P([])], 1, 1), { turn: 2 });
 pl = [P([], true), P([])]; assert.equal(book.next(pl, 0, 1).winner, pl[1]);
 console.log('Book cricket rules are right');
+// Hand cricket: the same number is out, and a person is part of every ball.
+const hand = require('./hand');
+assert.deepEqual([[4, 4], [6, 1], [1, 6]].map(x => hand.score(...x)), [0, 6, 1]);
+for (let i = 0; i < 500; i++) assert.ok([1, 2, 3, 4, 5, 6].includes(hand.throwOf()));
+const Q = (bot, away, out) => ({ bot, away, out });
+assert.equal(hand.bowler([Q(true), Q(true), Q(false)], 0), 2); assert.equal(hand.bowler([Q(true), Q(true), Q(false, true)], 1), 2);
+assert.equal(hand.bowler([Q(false), Q(false, true), Q(true)], 0), 2); assert.equal(hand.bowler([Q(false), Q(false, false, true), Q(false)], 0), 2);
+console.log('Hand cricket rules are right');
+// Pen fight: pens never pass through each other or stop on top of each other, every move ends, and the last pen wins.
+const pen = require('./pen');
+let two = [pen.start(0, 2), pen.start(1, 2)], hit = pen.flick(two, 0, { at: 0, dx: 0, dy: -1 });
+assert.ok(hit.hits.length && hit.pens[1] === null || hit.pens[1].y < two[1].y - 5, 'a straight flick must move the other pen');
+assert.equal(pen.flick(two, 0, { at: 0, dx: 1, dy: 0 }).pens[0], null); assert.ok(pen.flick(two, 0, { at: 0, dx: 0.2, dy: 0 }).pens[0]);
+for (let g = 0; g < 15; g++) {
+  const n = 2 + g % 5, players = Array.from({ length: n }, () => ({ lives: 2 })); let pens = players.map((_, i) => pen.start(i, n)), turn = 0, flicks = 0, r;
+  do {
+    const f = pen.flick(pens, turn, pen.choose(pens, turn, 1 + g % 3)); flicks++;
+    f.pens.forEach((p, i) => f.pens.forEach((q, j) => { if (p && q && i < j) assert.ok(pen.near(p, q).far > 2 * pen.R - 1, 'two pens lie on top of each other'); }));
+    assert.ok(JSON.stringify(f).length < 30000 && !JSON.stringify(f.frames).includes('NaN')); pens = f.pens;
+    f.fell.forEach(x => { if (--players[x.i].lives) pens[x.i] = pen.back(pens, x.i, n); });
+    r = pen.next(players, (turn + 1) % n, flicks); turn = r.turn;
+  } while (turn !== undefined);
+  assert.ok(flicks <= 100);
+}
+console.log('Pen fight rules are right');
 // Bots: they never repeat the stat of the round before, never call a zero, and Hard picks the strongest stat that is left.
 const bot = require('./bot');
 for (const [k, d] of Object.entries(decks)) for (const card of d.cards) for (const level of [1, 2, 3]) for (let last = 0; last < d.stats.length; last++) {
