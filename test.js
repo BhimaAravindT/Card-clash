@@ -57,7 +57,14 @@ for (let i = 0; i < 400; i++) {
   const day = new Date(Date.UTC(2026, 11, 24 + i)).toISOString().slice(0, 10), next = new Date(Date.UTC(2026, 11, 25 + i)).toISOString().slice(0, 10), d = decks[daily.deck(day)], a = daily.deal(d.cards, day);
   assert.ok(d, 'no pack for ' + day); assert.equal(new Set(a).size, 16); assert.equal(names(a), names(daily.deal(d.cards, day)));
   assert.notEqual(names(a), names(daily.deal(d.cards, next))); assert.notEqual(daily.deck(day), daily.deck(next));
+  const wwe = daily.deal(decks.wwe.cards, day); assert.equal(new Set(wwe).size, 16); assert.notEqual(names(wwe), names(daily.deal(decks.wwe.cards, next)));
   assert.equal(bot.choose(d, a.slice(8), 2, 0, daily.seeded(day)), bot.choose(d, a.slice(8), 2, 0, daily.seeded(day)));
+}
+assert.deepEqual(['2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30'].map(daily.deck), ['test', 't20', 'cur', 'ipl', 'odi', 'test']);
+daily.GAMES.forEach(k => { const g = daily.setup('2026-12-25', k); assert.ok(decks[g.deckKey]); assert.equal(g.dailyGame, k); });
+{
+  const b = require('./book'), h = require('./hand'), pf = require('./pen'), two = f => { const x = f(daily.seeded('a')), y = f(daily.seeded('a')); assert.deepEqual(x, y); };
+  two(r => [1, 2, 3, 4].map(() => b.randomPage(r))); two(r => [1, 2, 3, 4].map(() => h.throwOf(r))); two(r => pf.choose([pf.start(0, 2), pf.start(1, 2)], 1, 2, r));
 }
 console.log('The daily challenge is the same for everybody');
 // Bot names: short, all different, and new for every game.

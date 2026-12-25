@@ -87,8 +87,9 @@ Photo credits page, which the licences ask for, so please keep that page.
 
 ## Daily challenge
 
-Eight rounds against the computer, with the same pack, the same cards and the same computer for everybody. It changes at midnight India time.
-The packs take turns, in the order at the top of daily.js. The result and the streak are kept in the player's own browser.
+Five quick games against the computer every day: cricket cards, WWE cards, book cricket, hand cricket and pen fight. They change at midnight India time.
+The cards and the way the computer plays are the same for everybody. The player's own pages in book cricket are still luck. Each game can be finished once a day.
+The cricket packs take turns, in the order at the top of daily.js. The results and the streak are kept in the player's own browser.
 
 ## Activity board
 

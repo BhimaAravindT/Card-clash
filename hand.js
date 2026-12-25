@@ -3,7 +3,7 @@
 const score = (bat, bowl) => bat === bowl ? 0 : bat;
 // Bots like the big numbers a little more, the way people do.
 const LIKES = [1, 2, 3, 4, 4, 5, 6, 6];
-const throwOf = () => LIKES[Math.floor(Math.random() * LIKES.length)];
+const throwOf = (rnd = Math.random) => LIKES[Math.floor(rnd() * LIKES.length)];
 // Who bowls: the next person after the batter. A bot never bowls to a bot, so a person is part of every ball.
 function bowler(players, turn) {
   const rest = players.map((_, k) => (turn + k) % players.length).slice(1).filter(i => !players[i].out);

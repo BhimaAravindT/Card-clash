@@ -66,16 +66,16 @@ function next(players, turn, flicks) {
 }
 // A bot tries some flicks in its head and takes the best one. Its hand shakes more on the easy level.
 const TRIES = { 1: 6, 2: 16, 3: 36 }, SHAKE = { 1: 0.3, 2: 0.13, 3: 0.04 };
-function choose(pens, who, level) {
+function choose(pens, who, level, rnd = Math.random) {
   const me = pens[who], others = pens.map((p, i) => i).filter(i => pens[i] && i !== who), edge = p => Math.min(p.x, W - p.x, p.y, H - p.y);
   let best = null, top = -Infinity;
   for (let n = 0; n < TRIES[level]; n++) {
-    const o = pens[others[Math.floor(Math.random() * others.length)]], t = Math.atan2(o.y - me.y, o.x - me.x) + (Math.random() - 0.5) * 0.7, power = 0.4 + Math.random() * 0.6;
-    const f = { at: (Math.random() - 0.5) * 1.4, dx: Math.cos(t) * power, dy: Math.sin(t) * power }, r = flick(pens, who, f);
+    const o = pens[others[Math.floor(rnd() * others.length)]], t = Math.atan2(o.y - me.y, o.x - me.x) + (rnd() - 0.5) * 0.7, power = 0.4 + rnd() * 0.6;
+    const f = { at: (rnd() - 0.5) * 1.4, dx: Math.cos(t) * power, dy: Math.sin(t) * power }, r = flick(pens, who, f);
     const points = others.reduce((s, i) => s + (r.pens[i] ? -edge(r.pens[i]) / 25 : 10), 0) + (r.pens[who] ? edge(r.pens[who]) / 40 : -12);
     if (points > top) { top = points; best = f; }
   }
-  const t = Math.atan2(best.dy, best.dx) + (Math.random() - 0.5) * 2 * SHAKE[level], power = clamp(Math.hypot(best.dx, best.dy) * (1 + (Math.random() - 0.5) * 2 * SHAKE[level]), 0.2, 1);
+  const t = Math.atan2(best.dy, best.dx) + (rnd() - 0.5) * 2 * SHAKE[level], power = clamp(Math.hypot(best.dx, best.dy) * (1 + (rnd() - 0.5) * 2 * SHAKE[level]), 0.2, 1);
   return { at: best.at, dx: Math.cos(t) * power, dy: Math.sin(t) * power };
 }
 module.exports = { start, near, flick, back, next, choose, R };
