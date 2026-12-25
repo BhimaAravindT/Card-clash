@@ -28,5 +28,18 @@ const later = ms => { timer = timer || setTimeout(save, ms); timer.unref(); };
 const add = n => { total[n]++; unsaved[n]++; if (URL_) later(WAIT); };
 // "since" is sent only when the numbers are not the full history.
 const board = live => ({ ...total, live, since: loaded ? null : since });
+// Feedback from players goes to its own list in the same database, newest first, and only the last 500 are kept.
+// No page of the game shows it. The owner reads it in Upstash: Data Browser, then lastbench:feedback.
+const sent = {};
+async function feedback(id, kind, text) {
+  const t = Date.now(), recent = who => (sent[who] || []).filter(x => t - x < 3600000);
+  for (const k in sent) if (!recent(k).length) delete sent[k];
+  if (recent(id).length >= 3 || recent('all').length >= 100) return 'many';
+  if (!URL_ || !TOKEN) return 'failed';
+  const when = new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+  sent[id] = [...recent(id), t]; sent.all = [...recent('all'), t];
+  try { await redis([['LPUSH', KEY + ':feedback', `${when} | ${kind} | ${text}`], ['LTRIM', KEY + ':feedback', 0, 499]]); return 'ok'; }
+  catch (e) { console.log('Feedback not saved: ' + e.message); return 'failed'; }
+}
 save();
-module.exports = { add, board, save };
+module.exports = { add, board, save, feedback };

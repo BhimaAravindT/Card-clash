@@ -157,6 +157,10 @@ io.on('connection', socket => {
   const talker = () => { const r = room(), p = r && r.players.find(x => x.id === id), t = Date.now(); if (!p || t - (p.said || 0) < 150) return null; p.said = t; return { r, p }; };
   socket.on('say', t => { const text = typeof t === 'string' ? t.trim().slice(0, 120) : '', x = text && talker(); if (x) post(x.r, { from: id, name: x.p.name, text }); });
   socket.on('fling', e => { const x = Number.isInteger(e) && e >= 0 && e < 8 && talker(); if (x) humans(x.r).forEach(p => io.to(p.id).emit('fling', { e, name: x.p.name, you: p.id === id })); });
+  socket.on('feedback', (kind, text, cb) => {
+    if (typeof cb !== 'function' || typeof text !== 'string' || !text.trim()) return;
+    activity.feedback(id, ['Idea', 'Problem', 'I like it'].includes(kind) ? kind : 'Idea', text.replace(/\s+/g, ' ').trim().slice(0, 500)).then(cb);
+  });
   socket.on('deck', k => { const r = hostLobby(); if (r && Object.hasOwn(decks, k)) { r.deckKey = k; sync(r); } });
   socket.on('level', l => { const r = hostLobby(); if (r && [1, 2, 3].includes(+l)) { r.level = +l; sync(r); } });
   socket.on('size', n => { const r = hostLobby(); if (r && SIZES.includes(+n)) { r.size = +n; sync(r); } });

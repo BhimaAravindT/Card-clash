@@ -102,6 +102,11 @@ Render can not rename a link. Make a second web service from the same repository
 in NEW_LINK near the top of server.js. The old link then sends everybody to the new one, with their room code.
 Keep the old service on Render, or the old link stops working.
 
+## Feedback
+
+Players can send a message from the first page and after a game. To read them, sign in to Upstash, open the database, then Data Browser, then `lastbench:feedback`. The newest is first, and the last 500 are kept.
+Without the database, the player is told that the message could not be sent.
+
 ## Tip button
 
 Tips are by UPI, for players in India. In public/index.html, put the UPI ID in TIP and the name people see when they pay in PAYEE.
