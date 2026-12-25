@@ -60,7 +60,7 @@ input:focus{border-bottom-style:solid;background:#e9eefb}input::placeholder{colo
 .support{margin:16px 0 0;padding:12px 14px 14px;background:#fdfaf0;color:var(--ink);border:2px solid var(--ink);border-radius:14px 6px 16px 7px/7px 16px 6px 14px}.support p{margin:4px 0 0;font-size:16px;line-height:1.35}.made button{border:0;background:none;padding:0;text-decoration:underline}
 .pic.p-day{background:linear-gradient(var(--red) 0 24px,#fffdf4 24px);display:grid;place-items:end center}.pic.p-day b{font-size:38px;line-height:52px;color:var(--ink)}
 .today{text-align:center}.today h2{margin:0;font-size:32px;line-height:1.15;color:var(--red)}.today p{margin:8px 0 0;font-size:17px;line-height:1.35}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}.facts div{border:2px solid var(--ink);border-radius:10px 5px 12px 6px;padding:6px 2px;background:#fffaeb}.facts dt{font-size:15px;line-height:1.2}.facts dd{margin:0;font-size:20px;font-weight:700;line-height:1.25}
-#fb p{margin:8px 0 0}#fbtext{width:100%;margin-top:12px;padding:10px 12px;border:2px solid var(--ink);border-radius:8px;background:#fffaeb;font-size:18px;resize:vertical}#fb .fbsmall{font-size:15px}#fbsay{font-weight:700}#fbsay:empty{display:none}.fbtn{text-align:center}
+#fb p{margin:8px 0 0}#fbtext{width:100%;margin-top:12px;padding:10px 12px;border:2px solid var(--ink);border-radius:8px;background:#fffaeb;color:inherit;font:inherit;resize:vertical}#fb .fbsmall{font-size:15px}#fbsay{font-weight:700}#fbsay:empty{display:none}.fbtn{text-align:center}
 #kofi{margin-top:14px;padding-top:4px;border-top:2px dashed #1f3b8255}#kofi a{display:block;text-decoration:none;text-align:center}#kofi small{display:block}
 #tipbox{text-align:center;max-width:400px}#tipbox p{margin:8px 0 0}#qr{display:block;margin:12px auto 0;background:#fff;padding:8px;border:2px solid var(--ink);border-radius:8px}.upi b{font-size:22px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .liked .more{margin-top:14px;padding:0}.liked .tipjar{background:#fffaeb}.tipjar{text-align:center;text-decoration:none;background:#ffe9a3}.cover a.tipjar{color:var(--ink)}.closenote{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:inherit;font-size:28px;line-height:1}@keyframes pop{from{transform:scale(.3) rotate(6deg);opacity:0}}
@@ -199,7 +199,7 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 <form method="dialog"><button class="btn go">Close help</button></form></dialog>
 <dialog id="fb" aria-label="Leave feedback"><h2>Leave feedback</h2><p>What should I make better? I read every message.</p>
 <div class=levels id=fbkind><button aria-pressed=true>Idea</button><button aria-pressed=false>Problem</button><button aria-pressed=false>I like it</button></div>
-<textarea id="fbtext" maxlength="500" rows="5" aria-label="Your feedback" placeholder="Write here. Add your name if you like."></textarea>
+<textarea id="fbtext" maxlength="500" rows="5" aria-label="Your feedback" oninput="fbEl('fbsay').textContent=''" placeholder="Write here. Add your name if you like."></textarea>
 <p class=fbsmall>Only the maker of the game gets this. Please do not write phone numbers or passwords.</p><p id="fbsay" role="status"></p>
 <button id="fbsend" class="btn go" onclick="sendFb()">Send</button><form method="dialog"><button class=btn>Close</button></form></dialog>
 <dialog id="tipbox" aria-label="Leave a tip"><h2>Leave a tip</h2><p>Any amount you like. It is your choice, and the game stays free.</p>
