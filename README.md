@@ -61,6 +61,7 @@ Each pack is one file in the decks folder, with one card per line:
 
 The order is name, card colour, role, then the stats in the order shown at the top of the file.
 The role is only a note for you: b batter, w bowler, k keeper, a all rounder. WWE cards use w.
+On the WWE cards, height is in inches (75 is 6'3") and a stat marked lower: true is won by the lowest number.
 Some lines end with one more name. That connects the card to its photo, so leave it as it is.
 
 If a line has a mistake, the server will not start and it tells you which card to fix.

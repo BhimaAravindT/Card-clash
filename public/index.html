@@ -94,7 +94,7 @@ input:focus{border-bottom-style:solid;background:#e9eefb}input::placeholder{colo
 .nm{flex:none;background:var(--c);color:#fff;text-align:center;font-weight:700;font-size:22px;line-height:1.1;padding:6px 4px;text-transform:uppercase;text-shadow:0 1px 2px #000a}
 .rib{position:absolute;z-index:1;left:8px;top:16px;background:#fffdf4;font-weight:700;font-size:13px;padding:2px 14px 2px 8px;clip-path:polygon(0 0,100% 0,90% 50%,100% 100%,0 100%)}
 .row{flex:1 1 38px;min-height:27px;max-height:46px;display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-top:1px solid #0002;background:none;padding:0 10px;font:600 17px/1 Cards,"Arial Narrow",sans-serif;color:inherit;border-radius:0}
-.row b{font-size:21px;font-weight:700}.row:nth-child(even){background:color-mix(in srgb,var(--c) 11%,transparent)}
+.row b{font-size:21px;font-weight:700}.row small{font-size:12px;opacity:.75}.row:nth-child(even){background:color-mix(in srgb,var(--c) 11%,transparent)}
 .mine .row{cursor:grab}.row.sel{background:none;box-shadow:inset 0 0 0 3px var(--red);border-radius:48% 52% 50% 50%/60% 50% 55% 45%}
 .small{width:21%;max-width:132px;padding:4px;margin:0 -5px;border-radius:7px;flex:none}.small .nm{font-size:clamp(9px,2.5vw,13px);padding:4px 1px;white-space:nowrap;overflow:hidden}.small .ph{border-radius:4px 4px 0 0}
 .bk{background:repeating-linear-gradient(45deg,#0000 0 5px,#ffffff2b 5px 7px),repeating-linear-gradient(-45deg,#0000 0 5px,#ffffff2b 5px 7px),var(--t);border:3px solid #fffdf4;border-radius:7px;box-shadow:0 2px 5px #0008}
@@ -184,10 +184,10 @@ body.play #app{overflow:hidden;height:100dvh;min-height:0;justify-content:flex-s
 <dt>Shuffle and peek again</dt><dd>Shows five other cards from the pack. It does not change the game.</dd>
 <dt>Deal the cards, Start the match</dt><dd>Starts the game for everyone in the room. Only the person who opened the room can press it.</dd></dl>
 <h2>Playing cricket or WWE cards</h2><dl>
-<dt>Tap a stat on your card</dt><dd>Your number is compared with the same stat on every other card. The best number wins all the cards. You can also hold the stat and throw the card up.</dd>
+<dt>Tap a stat on your card</dt><dd>Your number is compared with the same stat on every other card. The best number wins all the cards. That is the highest one, but for Rank on the WWE cards it is the lowest. You can also hold the stat and throw the card up.</dd>
 <dt>Who goes next</dt><dd>The winner of the round picks the next stat. If it is a tie, the cards stay on the desk for the next winner.</dd></dl>
 <h2>Playing book cricket</h2><dl>
-<dt>Tap the book</dt><dd>Opens a page. The last digit of the left page is your score: 2, 4 and 6 are runs, 8 is one run and 0 is out.</dd></dl>
+<dt>Hold the book, or tap it</dt><dd>Hold to flick the pages and let go to stop, or just tap. Tap the open page for the next ball. The last digit of the left page is your score: 2, 4 and 6 are runs, 8 is one run and 0 is out.</dd></dl>
 <h2>Banter with friends</h2><dl>
 <dt>The chat</dt><dd>Always on screen when a friend is in the room. On a phone, tap the bar under your card to open all of it.</dd>
 <dt>The small pictures</dt><dd>Throws one at your friends. Tap fast for a fight.</dd>
@@ -232,7 +232,9 @@ const bell=()=>{for(let i=0;i<14;i++)[1180,1770,2950].forEach((f,k)=>tone(i*.11,
 
 // All 50 photos of a pack sit in one picture, ten across and five down.
 function photo(c,k=S.deckKey){return `<div class=ph>${c.p<0?esc(c.n.split(' ').map(x=>x[0]).join('')):`<i style="background-image:url(photos/${k}.webp);background-position:${c.p%10/9*100}% ${Math.floor(c.p/10)/4*100}%"></i>`}</div>`}
-function cardHtml(c){const D=DECKS[S.deckKey];return `<div class=card style="--c:${esc(c.c)}"><div class=rib>${esc(D.rib)}</div>${photo(c)}<div class=nm>${esc(c.n)}</div><div class=st style="min-height:${D.stats.length*27}px">${D.stats.map((st,i)=>`<button class=row data-i=${i} ${S.myTurn?'':'disabled'}><span>${esc(st.n)}</span><b>${c.s[i]}</b></button>`).join('')}</div></div>`}
+// Heights are kept in inches and shown like 6'3". Some stats have a unit after the number.
+const val=(st,v)=>st.show==='feet'?`${Math.floor(v/12)}'${v%12}&quot;`:v+esc(st.unit||'');
+function cardHtml(c){const D=DECKS[S.deckKey];return `<div class=card style="--c:${esc(c.c)}"><div class=rib>${esc(D.rib)}</div>${photo(c)}<div class=nm>${esc(c.n)}</div><div class=st style="min-height:${D.stats.length*27}px">${D.stats.map((st,i)=>`<button class=row data-i=${i} ${S.myTurn?'':'disabled'}><span>${esc(st.n)}${st.lower?' <small>lowest wins</small>':''}</span><b>${val(st,c.s[i])}</b></button>`).join('')}</div></div>`}
 
 const nm=()=>document.getElementById('n').value.trim();
 let invite=(new URLSearchParams(location.search).get('room')||'').replace(/[^a-z]/gi,'').slice(0,4).toUpperCase();
@@ -336,7 +338,7 @@ function reveal(l,before){const D=DECKS[S.deckKey],n=l.rows.length,win=l.rows.fi
  const others=S.players.filter(p=>!p.you),from=by=>{const p=S.players[by];if(p.you)return [0,far];const k=others.indexOf(p);return [((k+.5)/others.length-.5)*vw*.9,-far]};
  const g=win?from(win.by):[0,0],wide=vw>=700;let k=0;document.body.className='play';document.body.style.setProperty('--t',D.theme);
  const cards=l.rows.map((r,i)=>{const me=S.players[r.by].you,[x,y]=from(r.by),d=me?0:.3+.22*k++,f=1+.17*k;thump(d+.36);if(!me)flick(f);
-  return `<div class="t ${me?'up':''} ${win&&!r.won?'lose':''}" style="--x:${x}px;--y:${y}px;--gx:${g[0]}px;--gy:${g[1]}px;--r:${[-5,4,3,-4,6,-3][i]}deg;--d:${d}s;--f:${f}s"><div class=by>${esc(r.name)}</div><div class=in><div class=card style="--c:${esc(r.card.c)}">${photo(r.card)}<div class=nm>${esc(r.card.n)}</div><div class=val><small>${esc(D.stats[l.i].n)}</small>${r.card.s[l.i]}</div></div><div class=bk></div></div>${r.won?'<div class=stamp>WON</div>':''}</div>`}).join('');
+  return `<div class="t ${me?'up':''} ${win&&!r.won?'lose':''}" style="--x:${x}px;--y:${y}px;--gx:${g[0]}px;--gy:${g[1]}px;--r:${[-5,4,3,-4,6,-3][i]}deg;--d:${d}s;--f:${f}s"><div class=by>${esc(r.name)}</div><div class=in><div class=card style="--c:${esc(r.card.c)}">${photo(r.card)}<div class=nm>${esc(r.card.n)}</div><div class=val><small>${esc(D.stats[l.i].n)}${D.stats[l.i].lower?', lowest wins':''}</small>${val(D.stats[l.i],r.card.s[l.i])}</div></div><div class=bk></div></div>${r.won?'<div class=stamp>WON</div>':''}</div>`}).join('');
  app.innerHTML=`${bar(S.round)}${seats(before)}<div class=throw style="--tw:${(wide?90/n:cols===2?43:29)*vw/100}px;--rows:${wide?1:Math.ceil(n/cols)}">${cards}</div><div class="say result" role=status>${win?`${S.players[win.by].you?'You take':esc(win.name)+' takes'} the cards!`:'Same number! The cards stay on the desk.'}</div>`;
  thump(2.4);if(win)scoop(3.75)}
 // Room chat. One box, moved between the room page and a pull up sheet while playing, so typing is never lost.
@@ -388,6 +390,8 @@ function bookReveal(l,before){const p=S.players[l.by],who=p.you?'You are':esc(p.
  `<div class="say result" role=status>${l.got?l.got===6?'Six! Over the school wall!':l.got===4?'Four! Past the blackboard!':l.page%10===8?'An 8 is one run.':'Two runs.':all?`${who} all out for ${total(p)}.`:`${who} out! Next one in.`}</div>`);
  if(S.myTurn&&S.phase==='play'){const d=app.querySelector('.desk');setTimeout(()=>d.onclick=nextBall,600)}
  for(let i=0;i<2;i++)hiss(i*.09,.07,2300,.3,'bandpass');thump(.42);if(l.got>3)[660,880,1320].slice(0,l.got/2).forEach((f,i)=>tone(.46+i*.1,.25,f,.15))}
+// After an update of the game, a page that was already open gets the new cards too.
+let seen=false;s.on('connect',()=>{if(seen)fetch('/decks.json').then(r=>r.json()).then(d=>DECKS=d).catch(()=>{});seen=true});
 s.on('gone',()=>{if(!S||leaving)return;S=null;busy=false;clearTimeout(revealT);step='';home('That room has closed. Please open a new one.')});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!s.connected&&Object.keys(DECKS).length)s.connect()});
 s.on('state',st=>{if(leaving)return;placeChat.typing=document.activeElement===typed;const before=S&&S.phase==='play'?S.players:st.players;S=st;if(st.phase==='lobby'){lastSeq=0;busy=false;clearTimeout(revealT)}
