@@ -77,7 +77,7 @@ for (let i = 0; i < 300; i++) {
 }
 // The leaderboard: only people who join are on it, points and high scores add up, and leaving removes everything.
 async function boardTest(lb) {
-  const id = n => 'test-person-number-' + n, win = { kind: 'bots', won: true, runs: 0, game: 'cards' }, one = async n => (await lb.board(id(n))).lists;
+  const id = n => 'test-person-number-' + n, win = { name: 'Player', kind: 'bots', won: true, runs: 0, game: 'cards' }, one = async n => (await lb.board(id(n))).lists;
   for (const ok of ['Harshit', 'Nazia', 'Akshita', 'Aparna', 'Randhir', 'Claudia', 'Draper', 'रवि', 'O\'Neil 7']) assert.equal(lb.tidy(ok).error, undefined, ok);
   for (const no of ['', 'x', 'Player', '123', 'f u c k', 'FuCk1', 'sh1t', '9876543210 a']) assert.ok(lb.tidy(no).error, no);
   assert.equal(lb.tidy('<b>Asha</b>').name, 'bAshab');
@@ -95,8 +95,14 @@ async function boardTest(lb) {
   assert.equal((await one(1)).week[0].score, 20); // the most in one day from normal games
   for (let i = 10; i < 40; i++) { await lb.join(id(i), 'P' + i); await lb.result(id(i), { ...d, won: true, key: 'book' }); await lb.result(id(i), { ...d, won: true, key: 'hand' }); }
   const b = await lb.board(id(2)); assert.equal(b.lists.week.length, 20); assert.deepEqual(b.me.week, { place: 32, score: 5 }); assert.equal(b.lists.week[5].place, 2);
-  await lb.quit(id(1)); l = await lb.board(id(1)); assert.equal(l.name, null); assert.ok(!JSON.stringify(l).includes('Asha'));
+  await lb.quit(id(1)); l = await lb.board(id(1)); assert.equal(l.name, null); assert.equal(l.off, true); assert.equal(await lb.result(id(1), { ...win, name: 'Asha' }), null); l = await lb.board(id(1)); assert.ok(!JSON.stringify(l).includes('Asha'));
   assert.ok(!JSON.stringify(l).includes('test-person'));
+  // A person with a name goes on the board without doing anything. The board follows the name they play with, until they choose one there.
+  assert.equal(await lb.result(id(50), { ...win, name: 'Nila', won: false }), null); assert.equal((await lb.board(id(50))).name, null);
+  assert.equal((await lb.result(id(50), { ...win, name: 'Nila', game: 'hand', runs: 99 })).name, 'Nila'); assert.equal((await one(50)).hand[0].name, 'Nila');
+  assert.equal((await lb.result(id(50), { ...win, name: 'Mala' })).name, 'Mala'); assert.equal((await lb.result(id(50), win)).name, 'Mala'); assert.equal((await one(50)).hand[0].name, 'Mala');
+  await lb.join(id(50), 'Star'); assert.equal((await lb.result(id(50), { ...win, name: 'Mala' })).name, 'Star'); assert.equal((await one(50)).hand[0].name, 'Star');
+  assert.equal((await lb.result(id(51), { ...win, name: 'sh1t' })).joined, false);
 }
 process.env.BOARD_FRESH = '0';
 boardTest(require('./leaderboard')).then(() => console.log('The leaderboard is right')).catch(e => { console.error(e); process.exit(1); });

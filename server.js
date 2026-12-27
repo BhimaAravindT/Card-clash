@@ -59,7 +59,7 @@ function finish(r, winner) {
   people.forEach(p => {
     const mine = boards.get(p.id); if (!mine || people.some(x => x !== p && boards.get(x.id) === mine)) return; // no points for playing against yourself
     const runs = kind === 'bots' && ['book', 'hand'].includes(r.game) && r.wkts === leaderboard.WICKETS ? p.log.reduce((a, b) => a + b, 0) : 0;
-    leaderboard.result(mine, { kind, won: p === winner, runs, game: r.game, key: r.dailyGame, day: r.daily }).then(x => x && io.to(p.id).emit('points', x));
+    leaderboard.result(mine, { name: p.name, kind, won: p === winner, runs, game: r.game, key: r.dailyGame, day: r.daily }).then(x => x && io.to(p.id).emit('points', x));
   });
 }
 // byLeaving: the game ended because somebody left. That gives no points.
@@ -207,7 +207,7 @@ io.on('connection', socket => {
   const talker = () => { const r = room(), p = r && r.players.find(x => x.id === id), t = Date.now(); if (!p || t - (p.said || 0) < 150) return null; p.said = t; return { r, p }; };
   socket.on('say', t => { const text = typeof t === 'string' ? t.trim().slice(0, 120) : '', x = text && talker(); if (x) post(x.r, { from: id, name: x.p.name, text }); });
   socket.on('fling', e => { const x = Number.isInteger(e) && e >= 0 && e < 8 && talker(); if (x) humans(x.r).forEach(p => io.to(p.id).emit('fling', { e, name: x.p.name, you: p.id === id })); });
-  // The leaderboard. Joining is a choice, and a person can change their name or take it off again.
+  // The leaderboard. People go on it with the name they play with. They can change that name or take it off.
   const mine = socket.handshake.auth.board, mark = typeof mine === 'string' && /^[\w-]{20,60}$/.test(mine) ? mine : '';
   if (mark) { boards.delete(id); boards.set(id, mark); if (boards.size > 5000) boards.delete(boards.keys().next().value); }
   let asks = [];
