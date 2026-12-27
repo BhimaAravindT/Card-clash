@@ -107,6 +107,16 @@ Everybody who plays with a name goes on it by themselves. A line under the name 
 A win against bots gives 1 point, against friends 2 and in the daily challenge 3 (first try only). Normal games give at most 20 points a day. The high scores are for one innings in book cricket or hand cricket, with 3 wickets, against bots.
 It uses the same Upstash database as the totals. To remove a bad name: Upstash, Data Browser, `lastbench:lb:names`, and change that name to `-`. Do not delete the row, or the next game puts the name back.
 
+## Bots, badges and challenges
+
+The bots have three levels, in bot.js, hand.js and pen.js. Hard bots remember every card that was on the desk, learn from a person's earlier throws, and plan one move ahead in a pen fight. They never see a hidden card, or the throw of this ball. Book cricket is only luck, so it has no levels.
+
+The funny lines of the bots are in talk.js. Keep them kind and short. CHANCE in that file is how often they talk.
+
+Badges are in `BADGES` in public/index.html. They are kept in the player's browser only.
+
+After a book cricket or hand cricket game a player can send a challenge link. The name, the score and the balls are kept in the database under `lastbench:dare:` for 30 days, and then they are deleted by themselves. See dare.js.
+
 ## Changing the game's link
 
 Render can not rename a link. Make a second web service from the same repository with the new name, then put its link

@@ -1,6 +1,6 @@
 // The leaderboard. Anybody who plays with a name goes on it by themselves, and can change that name or take it off. The server counts every result itself.
 // Points: a win against bots is 1, against friends 2, in the daily challenge 3. Normal games give at most 20 points a day, so nobody can win by repeating tiny games.
-// High scores: the best innings in book cricket and hand cricket, in a 3 wicket game against bots.
+// High scores: the best innings in book cricket and hand cricket, in a 3 wicket game against Medium or Hard bots.
 // It is kept in the same Upstash database as the totals. Without the database it still works, but starts again after each sleep.
 const { createHash } = require('crypto');
 const URL_ = process.env.UPSTASH_REDIS_REST_URL, TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN, P = 'lastbench:lb:', NAMES = P + 'names';
@@ -21,6 +21,7 @@ const LOCAL = {
   ZREVRANGE: (k, a, b) => order(k).slice(a, b + 1).flat(), ZCOUNT: (k, a) => order(k).filter(x => x[1] > +a.slice(1)).length,
   HGET: (k, f) => at(k, new Map()).get(f) ?? null, HSET: (k, f, v) => { at(k, new Map()).set(f, v); return 1; }, HDEL: (k, f) => +at(k, new Map()).delete(f),
   HMGET: (k, ...f) => f.map(x => at(k, new Map()).get(x) ?? null), HINCRBY: (k, f, n) => { const h = at(k, new Map()); h.set(f, (h.get(f) || 0) + n); return h.get(f); },
+  SET: (k, v) => { mem.set(k, v); return 'OK'; }, GET: k => mem.get(k) ?? null,
   SADD: (k, m) => { const s = at(k, new Set()), n = s.has(m) ? 0 : 1; s.add(m); return n; }, EXPIRE: () => 1,
 };
 async function run(commands) {
@@ -109,4 +110,4 @@ async function board(id) {
     return out;
   } catch (e) { console.log('Leaderboard not read: ' + e.message); return { error: 'The leaderboard is resting. Please try again in a minute.' }; }
 }
-module.exports = { result, join, quit, board, tidy, WICKETS };
+module.exports = { run, result, join, quit, board, tidy, WICKETS };

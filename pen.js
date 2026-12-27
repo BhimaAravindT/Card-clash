@@ -65,16 +65,23 @@ function next(players, turn, flicks) {
   return { turn };
 }
 // A bot tries some flicks in its head and takes the best one. Its hand shakes more on the easy level.
-const TRIES = { 1: 6, 2: 16, 3: 36 }, SHAKE = { 1: 0.3, 2: 0.13, 3: 0.04 };
+const TRIES = { 1: 6, 2: 16, 3: 110 }, SHAKE = { 1: 0.3, 2: 0.13, 3: 0.015 };
 function choose(pens, who, level, rnd = Math.random) {
   const me = pens[who], others = pens.map((p, i) => i).filter(i => pens[i] && i !== who), edge = p => Math.min(p.x, W - p.x, p.y, H - p.y);
-  let best = null, top = -Infinity;
+  const shot = (from, to, wide) => { const t = Math.atan2(to.y - from.y, to.x - from.x) + (rnd() - 0.5) * wide, power = 0.4 + rnd() * 0.6; return { at: (rnd() - 0.5) * 1.4, dx: Math.cos(t) * power, dy: Math.sin(t) * power }; };
+  let found = [];
   for (let n = 0; n < TRIES[level]; n++) {
-    const o = pens[others[Math.floor(rnd() * others.length)]], t = Math.atan2(o.y - me.y, o.x - me.x) + (rnd() - 0.5) * 0.7, power = 0.4 + rnd() * 0.6;
-    const f = { at: (rnd() - 0.5) * 1.4, dx: Math.cos(t) * power, dy: Math.sin(t) * power }, r = flick(pens, who, f);
-    const points = others.reduce((s, i) => s + (r.pens[i] ? -edge(r.pens[i]) / 25 : 10), 0) + (r.pens[who] ? edge(r.pens[who]) / 40 : -12);
-    if (points > top) { top = points; best = f; }
+    const f = shot(me, pens[others[Math.floor(rnd() * others.length)]], 0.7), r = flick(pens, who, f);
+    found.push({ f, r, points: others.reduce((s, i) => s + (r.pens[i] ? -edge(r.pens[i]) / 25 : 10), 0) + (r.pens[who] ? edge(r.pens[who]) / 40 : -12) });
   }
+  found.sort((a, b) => b.points - a.points);
+  // Hard also thinks one move ahead: of its best flicks it takes the one that leaves its own pen safest from the next player.
+  if (level === 3) found = found.slice(0, 5).map(x => {
+    const foe = others.find(i => i > who && x.r.pens[i]) ?? others.find(i => x.r.pens[i]); let hurt = 0;
+    if (x.r.pens[who] && foe !== undefined) for (let n = 0; n < 10; n++) { const y = flick(x.r.pens, foe, shot(x.r.pens[foe], x.r.pens[who], 0.4)); if (!y.pens[who]) hurt += y.pens[foe] ? 1 : 0.4; }
+    return { ...x, points: x.points - hurt * 0.6 };
+  }).sort((a, b) => b.points - a.points);
+  const best = found[0].f;
   const t = Math.atan2(best.dy, best.dx) + (rnd() - 0.5) * 2 * SHAKE[level], power = clamp(Math.hypot(best.dx, best.dy) * (1 + (rnd() - 0.5) * 2 * SHAKE[level]), 0.2, 1);
   return { at: best.at, dx: Math.cos(t) * power, dy: Math.sin(t) * power };
 }

@@ -104,6 +104,25 @@ async function boardTest(lb) {
   await lb.join(id(50), 'Star'); assert.equal((await lb.result(id(50), { ...win, name: 'Mala' })).name, 'Star'); assert.equal((await one(50)).hand[0].name, 'Star');
   assert.equal((await lb.result(id(51), { ...win, name: 'sh1t' })).joined, false);
 }
+// Hard bots: the memory always has the real top card in its list, and it never needs to look at the pile.
+{ const d = decks.test;
+  for (let g = 0; g < 30; g++) { const m = bot.memory(), all = d.cards.slice().sort(() => Math.random() - 0.5), h = [all.slice(0, 16), all.slice(16, 32), all.slice(32, 48)]; let pot = all.slice(48);
+    for (let r = 0; r < 60; r++) { const on = [0, 1, 2].filter(x => h[x].length); if (on.length < 2) break;
+      for (const x of on) for (const y of on) if (x !== y) assert.ok(bot.maybe(m, d, h[x], y, h[y].length).includes(h[y][0]), 'the memory lost a card');
+      const c = on.map(x => [x, h[x].shift()]), took = c.map(x => x[1]).concat(pot).sort(() => Math.random() - 0.5);
+      if (Math.random() < 0.2) { pot.push(...c.map(x => x[1])); bot.note(m, c); } else { const w = on[Math.floor(Math.random() * on.length)]; h[w].push(...took); pot = []; bot.note(m, c, w, took); } } } }
+// Hard hand cricket gets somebody who always throws 6 out much more often than Medium does.
+{ const h = require('./hand'), outs = l => { let n = 0; for (let i = 0; i < 2000; i++) n += h.botThrow(l, [6, 6, 6, 6, 6, 6], false) === 6; return n / 2000; };
+  assert.ok(outs(3) > 0.7 && outs(2) < 0.35 && outs(1) === 0); for (const l of [1, 2, 3]) for (const b of [true, false]) for (let i = 0; i < 300; i++) assert.ok([1, 2, 3, 4, 5, 6].includes(h.botThrow(l, [], b))); }
+console.log('Hard bots are right');
+async function dareTest(dare) {
+  const x = await dare.make({ name: 'Asha', game: 'hand', wkts: 3, level: 2, log: [6, 0, 4, 0, 0] }); assert.equal(x.runs, 10); assert.match(x.code, /^[A-Z]{6}$/);
+  assert.deepEqual(await dare.get(x.code.toLowerCase()), { name: 'Asha', game: 'hand', wkts: 3, level: 2, code: x.code, log: [6, 0, 4, 0, 0], runs: 10 });
+  assert.equal((await dare.get((await dare.make({ name: 'sh1t', game: 'book', wkts: 1, level: 2, log: [2, 0] })).code)).name, 'Your friend');
+  for (const c of ['', 'AB', 'ABCDEFG', '../../', null]) assert.ok((await dare.get(c)).error); assert.ok((await dare.get('QQQQQQ')).error);
+  assert.ok((await dare.make({ name: 'A', game: 'hand', wkts: 1, level: 2, log: [0] })).error); assert.ok((await dare.make({ name: 'A', game: 'cards', wkts: 1, level: 2, log: [4] })).error);
+}
 process.env.BOARD_FRESH = '0';
+dareTest(require('./dare')).then(() => console.log('Challenges are right')).catch(e => { console.error(e); process.exit(1); });
 boardTest(require('./leaderboard')).then(() => console.log('The leaderboard is right')).catch(e => { console.error(e); process.exit(1); });
 console.log('All 300 cards have stats and a photo');
