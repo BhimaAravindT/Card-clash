@@ -75,4 +75,29 @@ for (let i = 0; i < 300; i++) {
   const one = room.map(p => p.name); nick.fresh(room); const two = room.map(p => p.name);
   assert.equal(new Set(one.map(n => n.toLowerCase())).size, 6); assert.equal(new Set(two).size, 6); assert.equal(two[0], 'samosa sir'); assert.ok(two.slice(1).every(n => !one.includes(n)));
 }
+// The leaderboard: only people who join are on it, points and high scores add up, and leaving removes everything.
+async function boardTest(lb) {
+  const id = n => 'test-person-number-' + n, win = { kind: 'bots', won: true, runs: 0, game: 'cards' }, one = async n => (await lb.board(id(n))).lists;
+  for (const ok of ['Harshit', 'Nazia', 'Akshita', 'Aparna', 'Randhir', 'Claudia', 'Draper', 'रवि', 'O\'Neil 7']) assert.equal(lb.tidy(ok).error, undefined, ok);
+  for (const no of ['', 'x', 'Player', '123', 'f u c k', 'FuCk1', 'sh1t', '9876543210 a']) assert.ok(lb.tidy(no).error, no);
+  assert.equal(lb.tidy('<b>Asha</b>').name, 'bAshab');
+  assert.equal(await lb.result(id(1), { ...win, won: false }), null);
+  assert.deepEqual(await lb.result(id(1), { ...win, game: 'book', runs: 30 }), { joined: false, game: 'book', add: 1, runs: 30 });
+  assert.equal((await one(1)).week.length, 0); // nothing is public yet
+  const j = await lb.join(id(1), 'Asha'); assert.equal(j.got.add, 1); assert.equal(j.got.best, 30); assert.equal(j.got.rank, 1);
+  await lb.join(id(2), 'Ravi'); assert.equal((await lb.result(id(2), { ...win, kind: 'friends' })).add, 2);
+  const d = { kind: 'daily', won: false, key: 'pen', day: '2026-12-27', runs: 0, game: 'pen' };
+  assert.equal((await lb.result(id(2), d)).add, 0); assert.equal((await lb.result(id(2), { ...d, won: true })).add, 0); // only the first try counts
+  assert.equal((await lb.result(id(2), { ...d, key: 'wwe', won: true })).add, 3);
+  assert.equal((await lb.result(id(1), { ...win, won: false, game: 'book', runs: 12 })).best, undefined);
+  let l = await one(1); assert.deepEqual(l.week, [{ name: 'Ravi', score: 5, place: 1, you: false }, { name: 'Asha', score: 1, place: 2, you: true }]); assert.deepEqual(l.all, l.week); assert.deepEqual(l.book, [{ name: 'Asha', score: 30, place: 1, you: true }]);
+  for (let i = 0; i < 30; i++) await lb.result(id(1), win);
+  assert.equal((await one(1)).week[0].score, 20); // the most in one day from normal games
+  for (let i = 10; i < 40; i++) { await lb.join(id(i), 'P' + i); await lb.result(id(i), { ...d, won: true, key: 'book' }); await lb.result(id(i), { ...d, won: true, key: 'hand' }); }
+  const b = await lb.board(id(2)); assert.equal(b.lists.week.length, 20); assert.deepEqual(b.me.week, { place: 32, score: 5 }); assert.equal(b.lists.week[5].place, 2);
+  await lb.quit(id(1)); l = await lb.board(id(1)); assert.equal(l.name, null); assert.ok(!JSON.stringify(l).includes('Asha'));
+  assert.ok(!JSON.stringify(l).includes('test-person'));
+}
+process.env.BOARD_FRESH = '0';
+boardTest(require('./leaderboard')).then(() => console.log('The leaderboard is right')).catch(e => { console.error(e); process.exit(1); });
 console.log('All 300 cards have stats and a photo');

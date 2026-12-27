@@ -94,12 +94,18 @@ The cricket packs take turns, in the order at the top of daily.js. The results a
 ## Activity board
 
 The first page shows games played, friend rooms, visitors and page views. The numbers are real, and bots are not counted as visitors.
-No names are kept. The board appears after the first game. Render's free plan forgets the totals when it sleeps, so to keep them:
+No names are kept with these numbers. The board appears after the first game. Render's free plan forgets the totals when it sleeps, so to keep them:
 
 1. Make a free Redis database at upstash.com.
 2. In Render, open the service, then Environment, and add UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN from the Upstash page.
 
 Put the token only in Render. Never put it in the code or on GitHub.
+
+## Leaderboard
+
+Players choose to join, with any nickname, because everyone can read the names. Nothing is shown for people who do not join. The server counts every result, and joining after a game counts that game.
+A win against bots gives 1 point, against friends 2 and in the daily challenge 3 (first try only). Normal games give at most 20 points a day. The high scores are for one innings in book cricket or hand cricket, with 3 wickets, against bots.
+It uses the same Upstash database as the totals. To remove a bad name: Upstash, Data Browser, `lastbench:lb:names`, and delete that row. Players can take off their own name and scores in the game.
 
 ## Changing the game's link
 

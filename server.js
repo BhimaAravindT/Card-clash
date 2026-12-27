@@ -1,5 +1,5 @@
 const express = require('express'), http = require('http'), path = require('path'), { Server } = require('socket.io');
-const decks = require('./decks'), book = require('./book'), hand = require('./hand'), pen = require('./pen'), bot = require('./bot'), activity = require('./activity'), daily = require('./daily');
+const decks = require('./decks'), book = require('./book'), hand = require('./hand'), pen = require('./pen'), bot = require('./bot'), activity = require('./activity'), daily = require('./daily'), leaderboard = require('./leaderboard');
 const app = express();
 // The game moved to a new link. Visitors to the old link go there, and room invites keep their code.
 // Put the new link in NEW_LINK, for example 'https://last-bench.onrender.com'. While it is empty, nothing is forwarded.
@@ -51,18 +51,33 @@ function view(r, p) {
 const givePens = r => r.players.forEach(p => { if (p.look === undefined) p.look = [...Array(LOOKS).keys()].find(n => r.players.every(x => x.look !== n)); });
 const sync = r => (givePens(r), humans(r)).forEach(p => io.to(p.id).emit('state', view(r, p)));
 const fixTurn = r => { if (!active(r).length) return; while (r.players[r.turn].out) r.turn = (r.turn + 1) % r.players.length; };
-function checkEnd(r) {
+// Each browser's own secret id for the leaderboard. It lasts longer than the id of a tab.
+const boards = new Map();
+// The leaderboard hears about a finished game once, and tells each person what they earned.
+function finish(r, winner) {
+  const people = humans(r), kind = r.daily ? 'daily' : people.length > 1 ? 'friends' : 'bots';
+  people.forEach(p => {
+    const mine = boards.get(p.id); if (!mine || people.some(x => x !== p && boards.get(x.id) === mine)) return; // no points for playing against yourself
+    const runs = kind === 'bots' && ['book', 'hand'].includes(r.game) && r.wkts === leaderboard.WICKETS ? p.log.reduce((a, b) => a + b, 0) : 0;
+    leaderboard.result(mine, { kind, won: p === winner, runs, game: r.game, key: r.dailyGame, day: r.daily }).then(x => x && io.to(p.id).emit('points', x));
+  });
+}
+// byLeaving: the game ended because somebody left. That gives no points.
+function checkEnd(r, byLeaving) {
+  const winner = whoWon(r); if (r.phase === 'over' && !byLeaving) finish(r, winner);
+}
+function whoWon(r) {
   if (r.game !== 'cards') {
     const n = r.game === 'pen' ? pen.next(r.players, r.turn, r.flicks) : book.next(r.players, r.turn, r.wkts);
     if (n.turn === undefined) { r.phase = 'over'; r.timeUp = !!n.timeUp; r.winnerName = n.winner ? n.winner.name : 'Nobody'; } else r.turn = n.turn;
-    return;
+    return n.winner;
   }
   r.players.forEach(p => { if (!p.cards.length) p.out = true; });
   const act = active(r);
-  if (act.length <= 1) { r.phase = 'over'; r.winnerName = act[0] ? act[0].name : 'Nobody'; }
+  if (act.length <= 1) { r.phase = 'over'; r.winnerName = act[0] ? act[0].name : 'Nobody'; return act[0]; }
   else if (r.round >= roundsOf(r)) {
     const most = Math.max(...act.map(p => p.cards.length)), top = act.filter(p => p.cards.length === most);
-    r.phase = 'over'; r.timeUp = true; r.winnerName = top.length === 1 ? top[0].name : 'Nobody';
+    r.phase = 'over'; r.timeUp = true; r.winnerName = top.length === 1 ? top[0].name : 'Nobody'; return top.length === 1 ? top[0] : undefined;
   } else fixTurn(r);
 }
 function schedule(r) {
@@ -150,7 +165,7 @@ function drop(id) {
   const r = roomOf(id); if (!r) return;
   const p = r.players.find(x => x.id === id); clearTimeout(p.t); p.left = true;
   if (r.phase === 'lobby') r.players = r.players.filter(x => x !== p);
-  else { r.pot.push(...p.cards); p.cards = []; p.out = true; p.pen = null; r.calls = {}; if (r.phase === 'play') { checkEnd(r); schedule(r); } }
+  else { r.pot.push(...p.cards); p.cards = []; p.out = true; p.pen = null; r.calls = {}; if (r.phase === 'play') { checkEnd(r, true); schedule(r); } }
   if (!humans(r).length) { clearTimeout(r.bt); delete rooms[r.code]; return; }
   if (r.host === id) r.host = humans(r)[0].id;
   post(r, { sys: true, text: `${p.name} left the room.` });
@@ -192,6 +207,14 @@ io.on('connection', socket => {
   const talker = () => { const r = room(), p = r && r.players.find(x => x.id === id), t = Date.now(); if (!p || t - (p.said || 0) < 150) return null; p.said = t; return { r, p }; };
   socket.on('say', t => { const text = typeof t === 'string' ? t.trim().slice(0, 120) : '', x = text && talker(); if (x) post(x.r, { from: id, name: x.p.name, text }); });
   socket.on('fling', e => { const x = Number.isInteger(e) && e >= 0 && e < 8 && talker(); if (x) humans(x.r).forEach(p => io.to(p.id).emit('fling', { e, name: x.p.name, you: p.id === id })); });
+  // The leaderboard. Joining is a choice, and a person can change their name or take it off again.
+  const mine = socket.handshake.auth.board, mark = typeof mine === 'string' && /^[\w-]{20,60}$/.test(mine) ? mine : '';
+  if (mark) { boards.delete(id); boards.set(id, mark); if (boards.size > 5000) boards.delete(boards.keys().next().value); }
+  let asks = [];
+  const calm = most => { const t = Date.now(); asks = asks.filter(x => t - x < 60000); return asks.push(t) <= most; };
+  socket.on('board', cb => { if (typeof cb === 'function') calm(40) ? leaderboard.board(mark).then(cb) : cb({ error: 'Please wait a minute.' }); });
+  socket.on('joinboard', (name, cb) => { if (typeof cb === 'function') !mark || !calm(8) ? cb({ error: 'Please wait a minute.' }) : leaderboard.join(mark, name).then(cb); });
+  socket.on('quitboard', cb => { if (typeof cb === 'function') mark && calm(8) ? leaderboard.quit(mark).then(cb) : cb({ error: 'Please wait a minute.' }); });
   socket.on('feedback', (kind, text, cb) => {
     if (typeof cb !== 'function' || typeof text !== 'string' || !text.trim()) return;
     activity.feedback(id, ['Idea', 'Problem', 'I like it'].includes(kind) ? kind : 'Idea', text.replace(/\s+/g, ' ').trim().slice(0, 500)).then(cb);
