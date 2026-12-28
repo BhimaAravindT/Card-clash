@@ -115,6 +115,16 @@ async function boardTest(lb) {
 { const h = require('./hand'), outs = l => { let n = 0; for (let i = 0; i < 2000; i++) n += h.botThrow(l, [6, 6, 6, 6, 6, 6], false) === 6; return n / 2000; };
   assert.ok(outs(3) > 0.7 && outs(2) < 0.35 && outs(1) === 0); for (const l of [1, 2, 3]) for (const b of [true, false]) for (let i = 0; i < 300; i++) assert.ok([1, 2, 3, 4, 5, 6].includes(h.botThrow(l, [], b))); }
 console.log('Hard bots are right');
+// Name Place Animal Thing: the bots' own words are right, wrong words are caught, and shared words give 5.
+{ const w = require('./words'), good = a => a.map(text => ({ text, good: !!text }));
+  for (const l of w.LETTERS) w.BOT[l].forEach((t, c) => { assert.ok(t.split(' ').length > 2); t.split(' ').forEach(x => assert.equal(w.look(l, w.CATS[c], x), 'ok', x)); });
+  for (const [l, c, x, y] of [['B', 'animal', 'Dog', 'letter'], ['B', 'animal', '', 'empty'], ['B', 'thing', 'Bxq', 'odd'], ['B', 'thing', 'Baaag', 'odd'], ['B', 'animal', 'Bablu', 'new'], ['N', 'place', 'New Delhi', 'ok'], ['M', 'animal', 'monkeys', 'ok'], ['S', 'name', 'Shaurya', 'ok']]) assert.equal(w.look(l, c, x), y, x);
+  assert.deepEqual(w.points([good(['Ravi', 'Rajkot', 'Rat', '']), good(['ravi', 'Ranchi', 'Rat', 'Rope']), good(['Rekha', '', 'Raven', 'Ring'])]), [[5, 10, 5, 0], [5, 10, 5, 10], [10, 0, 10, 10]]);
+  assert.deepEqual(w.points([[{ text: 'Rat', good: false }], [{ text: 'rat', good: true }]]), [[0], [10]]);
+  assert.deepEqual(w.clean(['  <b>Ravi</b>  ', 5, null]), ['bRavib', '', '', '']); assert.deepEqual(w.clean('x'), ['', '', '', '']);
+  const s = () => daily.seeded('2026-12-28 words 0'); assert.equal(w.letter([], s()), w.letter([], s())); assert.deepEqual(w.plan('B', 2, s()), w.plan('B', 2, s()));
+  const used = []; for (let i = 0; i < 5; i++) used.push(w.letter(used)); assert.equal(new Set(used).size, 5); }
+console.log('Name Place Animal Thing rules are right');
 async function dareTest(dare) {
   const x = await dare.make({ name: 'Asha', game: 'hand', wkts: 3, level: 2, log: [6, 0, 4, 0, 0] }); assert.equal(x.runs, 10); assert.match(x.code, /^[A-Z]{6}$/);
   assert.deepEqual(await dare.get(x.code.toLowerCase()), { name: 'Asha', game: 'hand', wkts: 3, level: 2, code: x.code, log: [6, 0, 4, 0, 0], runs: 10 });

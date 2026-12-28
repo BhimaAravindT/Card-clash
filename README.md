@@ -87,7 +87,7 @@ Photo credits page, which the licences ask for, so please keep that page.
 
 ## Daily challenge
 
-Five quick games against the computer every day: cricket cards, WWE cards, book cricket, hand cricket and pen fight. They change at midnight India time.
+Six quick games against the computer every day: cricket cards, WWE cards, book cricket, hand cricket, pen fight and Name Place. They change at midnight India time.
 The cards and the way the computer plays are the same for everybody. The player's own pages in book cricket are still luck. Each game can be finished once a day.
 The cricket packs take turns, in the order at the top of daily.js. The results and the streak are kept in the player's own browser.
 
@@ -106,6 +106,10 @@ Put the token only in Render. Never put it in the code or on GitHub.
 Everybody who plays with a name goes on it by themselves. A line under the name box says so. They can change the name or take it off on the board, and then later games do not put them back. The server counts every result.
 A win against bots gives 1 point, against friends 2 and in the daily challenge 3 (first try only). Normal games give at most 20 points a day. The high scores are for one innings in book cricket or hand cricket, with 3 wickets, against bots.
 It uses the same Upstash database as the totals. To remove a bad name: Upstash, Data Browser, `lastbench:lb:names`, and change that name to `-`. Do not delete the row, or the next game puts the name back.
+
+## Name Place Animal Thing
+
+The rules are in words.js, with the time for a round, the letters, and the words the bots write (`BOT`). words.json is the word book: it checks places, animals and things when a person plays alone. Any name counts as a name. If a good word is missing, add it to words.json in small letters without spaces, for example `newdelhi`. With friends, the players judge each other.
 
 ## Bots, badges and challenges
 

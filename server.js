@@ -1,5 +1,5 @@
 const express = require('express'), http = require('http'), path = require('path'), { Server } = require('socket.io');
-const decks = require('./decks'), book = require('./book'), hand = require('./hand'), pen = require('./pen'), bot = require('./bot'), activity = require('./activity'), daily = require('./daily'), leaderboard = require('./leaderboard'), talk = require('./talk'), dare = require('./dare');
+const decks = require('./decks'), book = require('./book'), hand = require('./hand'), pen = require('./pen'), bot = require('./bot'), activity = require('./activity'), daily = require('./daily'), leaderboard = require('./leaderboard'), talk = require('./talk'), dare = require('./dare'), words = require('./words');
 const app = express();
 // The game moved to a new link. Visitors to the old link go there, and room invites keep their code.
 // Put the new link in NEW_LINK, for example 'https://last-bench.onrender.com'. While it is empty, nothing is forwarded.
@@ -11,13 +11,13 @@ app.get('/beat/:code', (req, res) => dare.get(req.params.code).then(({ log, ...x
 app.get('/decks.json', (req, res) => res.json(decks));
 // Player counts for the owner: numbers only, no names. Bots are never counted.
 // shortcut: kept in memory, so it starts again when Render sleeps or restarts. Move to a database if the history matters.
-const count = { since: new Date(), people: new Set(), cards: 0, book: 0, hand: 0, pen: 0 };
+const count = { since: new Date(), people: new Set(), cards: 0, book: 0, hand: 0, pen: 0, words: 0 };
 app.get('/stats', (req, res) => {
   const live = Object.values(rooms).filter(r => r.phase === 'play'), when = count.since.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
   res.set('Cache-Control', 'no-store').send(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="30"><title>Last Bench players</title>
 <body style="font:20px/1.7 system-ui;max-width:460px;margin:30px auto;padding:0 20px"><h1>Last Bench players</h1>
 <h2>Right now</h2>People with the game open: <b>${io.engine.clientsCount}</b><br>People in a game: <b>${live.reduce((n, r) => n + humans(r).filter(p => !p.away).length, 0)}</b><br>Games being played: <b>${live.length}</b>
-<h2>Since ${when}</h2>People who played: <b>${count.people.size}</b><br>Stat card games: <b>${count.cards}</b><br>Book cricket games: <b>${count.book}</b><br>Hand cricket games: <b>${count.hand}</b><br>Pen fights: <b>${count.pen}</b>
+<h2>Since ${when}</h2>People who played: <b>${count.people.size}</b><br>Stat card games: <b>${count.cards}</b><br>Book cricket games: <b>${count.book}</b><br>Hand cricket games: <b>${count.hand}</b><br>Pen fights: <b>${count.pen}</b><br>Name Place games: <b>${count.words}</b>
 <p><small>Bots are not counted. A person who closes the game and opens it again counts again. The totals start again when the server sleeps or restarts.</small></p>`);
 });
 // The activity board on the first page. Opening the page adds one view, and a browser's first visit adds one visitor.
@@ -36,14 +36,14 @@ const newCode = () => { let c; do { c = Array.from({ length: 4 }, () => LETTERS[
 const roomOf = id => Object.values(rooms).find(r => r.players.some(p => p.id === id && !p.left));
 // In the daily challenge the computer plays the same way for everybody. n is how far the game is.
 const luck = (r, n) => r.daily ? daily.seeded(`${r.daily} ${r.game} ${n}`) : undefined;
-const roundsOf = r => r.daily ? daily.ROUNDS : MAX_ROUNDS;
+const roundsOf = r => r.game === 'words' ? r.daily ? 1 : r.rounds : r.daily ? daily.ROUNDS : MAX_ROUNDS;
 const active = r => r.players.filter(p => !p.out);
 const humans = r => r.players.filter(p => !p.bot && !p.left);
 const names = require('./names');
 
 function view(r, p) {
   const cur = r.players[r.turn], play = r.phase === 'play', i = r.players.indexOf(p), to = r.game === 'hand' && play ? hand.bowler(r.players, r.turn) : undefined, call = r.game === 'hand' && r.calls[p.id] || 0;
-  return { code: r.code, solo: r.solo, deckKey: r.deckKey, level: r.level, size: r.size, sizes: SIZES, game: r.game, wkts: r.wkts, wickets: WICKETS, lives: r.lives, livesList: PENS, phase: r.phase, isHost: r.host === p.id,
+  return { code: r.code, solo: r.solo, deckKey: r.deckKey, level: r.level, size: r.size, sizes: SIZES, game: r.game, wkts: r.wkts, wickets: WICKETS, lives: r.lives, livesList: PENS, rounds: r.rounds, roundsList: words.ROUNDS, w: r.game === 'words' && play && r.w ? wordsView(r, p) : undefined, phase: r.phase, isHost: r.host === p.id,
     players: r.players.map(x => ({ name: x.name, count: x.cards.length, out: x.out, you: x.id === p.id, bot: !!x.bot, away: !!x.away, log: x.log || [], lives: x.lives, pen: x.pen, look: x.look })),
     turn: r.turn, to, call, // hand cricket: who bowls, and the number this player has thrown. The other number stays secret until both are in.
     myTurn: play && !!cur && (cur === p || to === i) && !call, turnName: cur && cur.name, top: p.cards[0] || null,
@@ -61,7 +61,7 @@ function finish(r, winner) {
   people.forEach(p => {
     const mine = boards.get(p.id); if (!mine || people.some(x => x !== p && boards.get(x.id) === mine)) return; // no points for playing against yourself
     const runs = kind === 'bots' && ['book', 'hand'].includes(r.game) && r.wkts === leaderboard.WICKETS && (r.game === 'book' || r.level > 1) ? p.log.reduce((a, b) => a + b, 0) : 0;
-    leaderboard.result(mine, { name: p.name, kind, won: p === winner, runs, game: r.game, key: r.dailyGame, day: r.daily }).then(x => x && io.to(p.id).emit('points', x));
+    leaderboard.result(mine, { name: p.name, kind, won: p === winner && !r.claimed, runs, game: r.game, key: r.dailyGame, day: r.daily }).then(x => x && io.to(p.id).emit('points', x));
   });
 }
 // byLeaving: the game ended because somebody left. That gives no points.
@@ -69,6 +69,10 @@ function checkEnd(r, byLeaving) {
   const winner = whoWon(r); if (r.phase === 'over') talk.bye(r, winner); if (r.phase === 'over' && !byLeaving) finish(r, winner);
 }
 function whoWon(r) {
+  if (r.game === 'words') {
+    const act = active(r), most = Math.max(...act.map(sum)), top = act.filter(p => sum(p) === most); if (act.length > 1 && r.w.stage !== 'end') return;
+    r.phase = 'over'; r.winnerName = top.length === 1 ? top[0].name : 'Nobody'; return top.length === 1 ? top[0] : undefined;
+  }
   if (r.game !== 'cards') {
     const n = r.game === 'pen' ? pen.next(r.players, r.turn, r.flicks) : book.next(r.players, r.turn, r.wkts);
     if (n.turn === undefined) { r.phase = 'over'; r.timeUp = !!n.timeUp; r.winnerName = n.winner ? n.winner.name : 'Nobody'; } else r.turn = n.turn;
@@ -86,9 +90,57 @@ function schedule(r) {
   clearTimeout(r.bt);
   if (r.phase !== 'play') return;
   if (r.game === 'hand') return tryThrow(r);
+  if (r.game === 'words') return wordsTick(r);
   const cur = r.players[r.turn];
   if (r.game === 'pen') { if (cur.bot) r.bt = setTimeout(() => { if (r.phase === 'play' && r.players[r.turn] === cur) doFlick(r, pen.choose(r.players.map(p => p.pen), r.turn, r.level, luck(r, r.flicks))); }, r.last ? r.last.ms + 1300 : 1200); return; }
   if (cur && cur.bot) r.bt = setTimeout(() => { if (r.phase !== 'play' || r.players[r.turn] !== cur) return; r.game === 'book' ? openBook(r) : doPick(r, bot.choose(decks[r.deckKey], cur.cards, r.level, r.last && r.last.i, r.daily ? daily.seeded(`${r.daily} ${r.round}`) : undefined, r.level === 3 && !r.daily ? active(r).filter(p => p !== cur).map(p => bot.maybe(r.memory, decks[r.deckKey], cur.cards, p, p.cards.length)) : undefined)); }, r.game === 'book' ? (!r.last ? 700 : !r.players[r.last.by].bot ? 1300 : r.last.got ? 750 : 1000) : r.last ? 5200 : 1800);
+}
+// Name Place Animal Thing. A round has two stages: write, and check. r.w holds the round.
+const sum = p => p.log.reduce((a, b) => a + b, 0), cell = (i, c) => i + '.' + c;
+function wordsRound(r) {
+  const rnd = luck(r, r.round) || Math.random, l = words.letter(r.used, rnd), now = Date.now();
+  r.round++; r.used.push(l);
+  r.w = { stage: 'write', letter: l, start: now, until: now + words.TIME * 1000, by: null, done: new Set(), ready: new Set(), claims: new Set(), doubts: {}, sheets: r.players.map(() => ['', '', '', '']), plans: r.players.map(p => p.bot ? words.plan(l, r.level, rnd) : null) };
+}
+function wordsStop(r, i) {
+  const w = r.w; w.done.add(i); if (w.by !== null) return;
+  w.by = i; w.until = Math.min(w.until, Date.now() + words.GRACE * 1000);
+}
+// Whether a word counts. With friends, a word is out when more than half of the other people doubt it. Alone, a word that is not in the book counts only when the person says it is real. In the daily challenge only the book counts.
+function counts(r, i, c) {
+  const w = r.w, k = cell(i, c), why = w.why[i][c], people = humans(r).filter(p => !p.out);
+  if (why !== 'ok' && why !== 'new') return false;
+  const others = people.filter(p => p !== r.players[i]), no = others.filter(p => w.doubts[k] && w.doubts[k].has(p.id)).length;
+  if (no && no * 2 > others.length) return false;
+  return why === 'ok' || people.length > 1 || w.claims.has(k);
+}
+const wordsPoints = r => words.points(r.w.sheets.map((s, i) => s.map((text, c) => ({ text, good: counts(r, i, c) }))));
+// Nobody waits for a person who lost the connection, unless there is nobody else.
+const allReady = r => { const on = humans(r).filter(p => !p.out && !p.away); return on.length > 0 && on.every(p => r.w.ready.has(p.id)); };
+function wordsTick(r) {
+  clearTimeout(r.bt); const w = r.w, now = Date.now(), here = r.players.map((p, i) => i).filter(i => !r.players[i].out);
+  if (w.stage === 'write') {
+    here.forEach(i => { const p = w.plans[i]; if (p && !w.done.has(i) && now >= w.start + p.at * 1000 && now < w.until && p.text.every(Boolean)) wordsStop(r, i); });
+    if (now >= w.until || here.every(i => w.done.has(i))) {
+      // A bot that is not finished has only the words it had time for.
+      w.plans.forEach((p, i) => { if (p) w.sheets[i] = p.text.map((t, c) => c < Math.floor(Math.min(1, (now - w.start) / 1000 / p.at) * 4) ? t : ''); });
+      w.why = w.sheets.map(s => s.map((t, c) => words.look(w.letter, words.CATS[c], t))); w.stage = 'check'; w.until = now + words.CHECK * 1000;
+    }
+  } else if (w.stage === 'check' && (now >= w.until || allReady(r))) {
+    const pts = wordsPoints(r); r.players.forEach((p, i) => { if (!p.out) p.log.push(pts[i].reduce((a, b) => a + b, 0)); });
+    if (w.claims.size) r.claimed = true;
+    if (r.round < roundsOf(r)) wordsRound(r); else { w.stage = 'end'; return checkEnd(r); }
+  }
+  const next = Math.min(r.w.until, ...(r.w.stage === 'write' ? r.w.plans.filter((p, i) => p && !r.w.done.has(i)).map(p => r.w.start + p.at * 1000).filter(t => t > now) : []));
+  r.bt = setTimeout(() => { if (r.phase === 'play' && r.game === 'words') { wordsTick(r); sync(r); } }, Math.max(20, next - Date.now() + 5));
+}
+function wordsView(r, p) {
+  const w = r.w, me = r.players.indexOf(p), v = { stage: w.stage, letter: w.letter, left: Math.max(0, w.until - Date.now()), by: w.by, done: [...w.done], mine: w.sheets[me] };
+  if (w.stage !== 'check') return v; // while writing, nobody gets the words of the others
+  const pts = wordsPoints(r);
+  v.ready = r.players.map((x, i) => i).filter(i => w.ready.has(r.players[i].id));
+  v.grid = r.players.map((x, i) => x.out ? null : w.sheets[i].map((text, c) => { const d = w.doubts[cell(i, c)]; return { text, why: w.why[i][c], pts: pts[i][c], claimed: w.claims.has(cell(i, c)), doubts: d ? d.size : 0, mine: !!d && d.has(p.id) }; }));
+  return v;
 }
 // Hand cricket: the ball is played when both numbers are in. A bot throws only after the person has, so nobody waits for it.
 function tryThrow(r) {
@@ -150,7 +202,7 @@ function doPick(r, i) {
 function newRoom(id, name, more) {
   drop(id);
   const c = newCode();
-  return rooms[c] = { code: c, host: id, deckKey: 'test', level: 2, size: 50, game: 'cards', solo: true, wkts: 3, lives: 2, calls: {}, chat: [], phase: 'lobby', players: [{ id, name: String(name || '').slice(0, 14) || 'Player', cards: [] }], turn: 0, pot: [], clash: [], last: null, seq: 0, round: 0, ...more };
+  return rooms[c] = { code: c, host: id, deckKey: 'test', level: 2, size: 50, game: 'cards', solo: true, wkts: 3, lives: 2, rounds: 3, calls: {}, chat: [], phase: 'lobby', players: [{ id, name: String(name || '').slice(0, 14) || 'Player', cards: [] }], turn: 0, pot: [], clash: [], last: null, seq: 0, round: 0, ...more };
 }
 function begin(r) {
   const all = decks[r.deckKey].cards, pile = r.daily ? daily.deal(all, r.daily) : shuffle(all.slice()).slice(0, r.size), n = r.players.length, per = Math.floor(pile.length / n);
@@ -158,6 +210,7 @@ function begin(r) {
   if (r.game !== 'cards') { r.players.forEach((p, i) => { p.cards = []; p.log = p.ghost ? p.ghost.slice() : []; p.lives = r.game === 'pen' ? r.lives : undefined; p.pen = r.game === 'pen' ? pen.start(i, n) : undefined; }); pile.length = 0; }
   Object.assign(r, { phase: 'play', turn: r.daily && ['book', 'hand'].includes(r.game) ? 1 : 0 /* the computer bats first, so everyone chases the same way */, pot: pile.slice(n * per), clash: [], last: null, seq: 0, round: 0, flicks: 0, calls: {}, timeUp: false, memory: bot.memory(), spoke: -9, bye: null });
   r.players.forEach(p => { p.dare = null; });
+  Object.assign(r, { used: [], claimed: false, w: null }); if (r.game === 'words') wordsRound(r);
   count[r.game]++; activity.add('games');
   humans(r).forEach(p => count.people.add(p.id));
   console.log(`GAME ${r.daily ? 'daily' : r.game}, people ${humans(r).length}, bots ${r.players.filter(p => p.bot).length}`);
@@ -251,9 +304,27 @@ io.on('connection', socket => {
   socket.on('deck', k => { const r = hostLobby(); if (r && Object.hasOwn(decks, k)) { r.deckKey = k; sync(r); } });
   socket.on('level', l => { const r = hostLobby(); if (r && [1, 2, 3].includes(+l)) { r.level = +l; sync(r); } });
   socket.on('size', n => { const r = hostLobby(); if (r && SIZES.includes(+n)) { r.size = +n; sync(r); } });
-  socket.on('game', g => { const r = hostLobby(); if (r && ['cards', 'book', 'hand', 'pen'].includes(g)) { r.game = g; sync(r); } });
+  socket.on('game', g => { const r = hostLobby(); if (r && ['cards', 'book', 'hand', 'pen', 'words'].includes(g)) { r.game = g; sync(r); } });
   socket.on('wkts', n => { const r = hostLobby(); if (r && WICKETS.includes(+n)) { r.wkts = +n; sync(r); } });
   socket.on('lives', n => { const r = hostLobby(); if (r && PENS.includes(+n)) { r.lives = +n; sync(r); } });
+  socket.on('rounds', n => { const r = hostLobby(); if (r && words.ROUNDS.includes(+n)) { r.rounds = +n; sync(r); } });
+  // Name Place Animal Thing. "write" keeps what is on the paper so far, so nothing is lost when somebody shouts stop.
+  const writer = stage => { const r = room(); return r && r.game === 'words' && r.phase === 'play' && r.w.stage === stage ? { r, w: r.w, i: r.players.findIndex(p => p.id === id && !p.left) } : null; };
+  socket.on('write', (round, a) => { const x = writer('write'); if (x && round === x.r.round && !x.w.done.has(x.i)) x.w.sheets[x.i] = words.clean(a); });
+  socket.on('stop', (round, a, cb) => {
+    const x = writer('write'); if (typeof cb !== 'function' || !x || round !== x.r.round || x.w.done.has(x.i)) return;
+    const s = words.clean(a), bad = s.findIndex((t, c) => !['ok', 'new'].includes(words.look(x.w.letter, words.CATS[c], t)));
+    x.w.sheets[x.i] = s; if (bad >= 0) return cb({ bad, why: words.look(x.w.letter, words.CATS[bad], s[bad]) });
+    cb({ ok: true }); wordsStop(x.r, x.i); schedule(x.r); sync(x.r);
+  });
+  // Doubt the word of a friend, or take the doubt back.
+  socket.on('doubt', (i, c) => {
+    const x = writer('check'); if (!x || !Number.isInteger(i) || i === x.i || !x.r.players[i] || x.r.players[i].bot || !words.CATS[c]) return;
+    const d = x.w.doubts[cell(i, c)] = x.w.doubts[cell(i, c)] || new Set(); d.delete(id) || d.add(id); sync(x.r);
+  });
+  // Alone, a person can say that a word is real when the book does not know it. That game then gives no leaderboard points.
+  socket.on('claim', c => { const x = writer('check'); if (!x || x.r.daily || !words.CATS[c] || humans(x.r).length > 1 || x.w.why[x.i][c] !== 'new') return; const k = cell(x.i, c); x.w.claims.delete(k) || x.w.claims.add(k); sync(x.r); });
+  socket.on('ready', round => { const x = writer('check'); if (x && round === x.r.round) { x.w.ready.add(id); schedule(x.r); sync(x.r); } });
   socket.on('look', n => {
     const r = room(); if (!r || r.phase !== 'lobby' || !Number.isInteger(n) || n < 0 || n >= LOOKS) return;
     givePens(r); const me = r.players.find(p => p.id === id), other = r.players.find(p => p !== me && p.look === n);

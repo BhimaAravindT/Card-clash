@@ -1,5 +1,5 @@
-// The daily challenge: five small games against the computer, one of each kind, and the same for everybody. It changes at midnight India time.
-const GAMES = ['cricket', 'wwe', 'book', 'hand', 'pen'], ROUNDS = 8, WICKETS = 2, PENS = 2;
+// The daily challenge: six small games against the computer, one of each kind, and the same for everybody. It changes at midnight India time.
+const GAMES = ['cricket', 'wwe', 'book', 'hand', 'pen', 'words'], ROUNDS = 8, WICKETS = 2, PENS = 2;
 // The cricket packs take turns, counted from this day.
 const PACKS = ['test', 't20', 'cur', 'ipl', 'odi'], FROM = '2026-12-25';
 const today = () => new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
@@ -15,6 +15,6 @@ function deal(cards, day) {
   return a.slice(0, ROUNDS * 2);
 }
 // What a room needs for one of the day's games.
-const setup = (day, key) => ({ daily: day, dailyGame: key, deckKey: key === 'wwe' ? 'wwe' : deck(day), game: ['book', 'hand', 'pen'].includes(key) ? key : 'cards', wkts: WICKETS, lives: PENS });
+const setup = (day, key) => ({ daily: day, dailyGame: key, deckKey: key === 'wwe' ? 'wwe' : deck(day), game: ['book', 'hand', 'pen', 'words'].includes(key) ? key : 'cards', wkts: WICKETS, lives: PENS });
 const info = () => { const day = today(); return { day, deck: deck(day), rounds: ROUNDS, games: GAMES, wickets: WICKETS, pens: PENS }; };
 module.exports = { GAMES, ROUNDS, today, deck, seeded, deal, setup, info };
