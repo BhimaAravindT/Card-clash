@@ -37,12 +37,12 @@ const OFF = '-', shown = v => !v || v === OFF ? null : v.replace(/^=/, '');
 // Names everybody can see. Words people should not read on a school style game are refused.
 // The second list has words that are also inside real names, such as Harshit and Nazia, so those are refused only as whole words.
 const BAD = /fuck|bitch|cunt|nigger|nigga|faggot|penis|vagina|slut|whore|hitler|chutiy|madarch|behench|bhench|bhosd|gaandu/, BAD_WORD = /\b(shit|shitty|nazi|rape|rapist|porn|sex|sexy|dick|ass|asshole|gaand|gandu|lund|lauda|laude|lavde|randi|puka|modda|lanja|mc|bc|bsdk)\b/;
+const rude = text => { const flat = text.toLowerCase().replace(/0/g, 'o').replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's'); return BAD.test(flat.replace(/[^\p{L}]/gu, '')) || BAD_WORD.test(flat); };
 function tidy(name) {
   const n = String(name || '').normalize('NFKC').replace(/[^\p{L}\p{M}\p{N} ._'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14).trim();
-  const flat = n.toLowerCase().replace(/0/g, 'o').replace(/[1!]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's'), shut = flat.replace(/[^\p{L}]/gu, '');
   if (n.length < 2 || !/\p{L}/u.test(n) || n.toLowerCase() === 'player') return { error: 'Write a name or a nickname.' };
   if (/\d{7}/.test(n.replace(/\D/g, ''))) return { error: 'Please do not use a phone number.' };
-  return BAD.test(shut) || BAD_WORD.test(flat) ? { error: 'Please pick another name.' } : { name: n };
+  return rude(n) ? { error: 'Please pick another name.' } : { name: n };
 }
 
 // The last results of people without a name, so that writing one right after a game counts that game.
@@ -110,4 +110,4 @@ async function board(id) {
     return out;
   } catch (e) { console.log('Leaderboard not read: ' + e.message); return { error: 'The leaderboard is resting. Please try again in a minute.' }; }
 }
-module.exports = { run, result, join, quit, board, tidy, WICKETS };
+module.exports = { run, result, join, quit, board, tidy, rude, WICKETS };

@@ -118,7 +118,7 @@ console.log('Hard bots are right');
 // Name Place Animal Thing: the bots' own words are right, wrong words are caught, and shared words give 5.
 { const w = require('./words'), good = a => a.map(text => ({ text, good: !!text }));
   for (const l of w.LETTERS) w.BOT[l].forEach((t, c) => { assert.ok(t.split(' ').length > 2); t.split(' ').forEach(x => assert.equal(w.look(l, w.CATS[c], x), 'ok', x)); });
-  for (const [l, c, x, y] of [['B', 'animal', 'Dog', 'letter'], ['B', 'animal', '', 'empty'], ['B', 'thing', 'Bxq', 'odd'], ['B', 'thing', 'Baaag', 'odd'], ['B', 'animal', 'Bablu', 'new'], ['N', 'place', 'New Delhi', 'ok'], ['M', 'animal', 'monkeys', 'ok'], ['S', 'name', 'Shaurya', 'ok']]) assert.equal(w.look(l, c, x), y, x);
+  for (const [l, c, x, y] of [['B', 'animal', 'Dog', 'letter'], ['B', 'animal', '', 'empty'], ['B', 'thing', 'Bxq', 'odd'], ['B', 'thing', 'Baaag', 'odd'], ['B', 'animal', 'Bablu', 'new'], ['S', 'name', 'Srivalli', 'ok'], ['S', 'name', 'Sai Kumar', 'ok'], ['S', 'name', 'Sxkajd', 'new'], ['A', 'name', 'Asdfgh', 'new'], ['Q', 'name', 'Qwerty', 'new'], ['S', 'thing', 'sh1t', 'rude'], ['S', 'thing', 'Shirt', 'ok'], ['N', 'place', 'New Delhi', 'ok'], ['M', 'animal', 'monkeys', 'ok'], ['S', 'name', 'Shaurya', 'ok'], ['B', 'name', 'Bhavinesh', 'like']]) assert.equal(w.look(l, c, x), y, x);
   assert.deepEqual(w.points([good(['Ravi', 'Rajkot', 'Rat', '']), good(['ravi', 'Ranchi', 'Rat', 'Rope']), good(['Rekha', '', 'Raven', 'Ring'])]), [[5, 10, 5, 0], [5, 10, 5, 10], [10, 0, 10, 10]]);
   assert.deepEqual(w.points([[{ text: 'Rat', good: false }], [{ text: 'rat', good: true }]]), [[0], [10]]);
   assert.deepEqual(w.clean(['  <b>Ravi</b>  ', 5, null]), ['bRavib', '', '', '']); assert.deepEqual(w.clean('x'), ['', '', '', '']);

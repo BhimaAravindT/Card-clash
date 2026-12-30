@@ -1,6 +1,7 @@
 // Name Place Animal Thing. One letter for everybody, four words, one minute.
 // A word that nobody else wrote gives 10 points, a shared one 5, and a wrong or empty one 0.
-const KNOWN = require('./words.json'); // the game's own word book, for places, animals and things. Any name can be a name.
+const KNOWN = require('./words.json'); // the game's own word book
+const { rude } = require('./leaderboard');
 const CATS = ['name', 'place', 'animal', 'thing'], TIME = 60, GRACE = 5, CHECK = 60, ROUNDS = [1, 3, 5];
 // What the bots write, for each letter: name, place, animal, thing.
 const BOT = {
@@ -26,10 +27,15 @@ const BOT = {
 const LETTERS = Object.keys(BOT), words = (l, c) => BOT[l][c].split(' ');
 const flat = w => w.toLowerCase().normalize('NFKD').replace(/[^a-z]/g, '');
 // Everything the bots know is in the book too.
-const book = { place: new Set(KNOWN.place.split(' ')), animal: new Set(KNOWN.animal.split(' ')), thing: new Set(KNOWN.thing.split(' ')) };
-for (const l of LETTERS) CATS.slice(1).forEach((c, i) => words(l, i + 1).forEach(w => book[c].add(flat(w))));
+const book = { name: new Set(KNOWN.name.split(' ')), place: new Set(KNOWN.place.split(' ')), animal: new Set(KNOWN.animal.split(' ')), thing: new Set(KNOWN.thing.split(' ')) };
+for (const l of LETTERS) CATS.forEach((c, i) => words(l, i).forEach(w => book[c].add(flat(w))));
 const pick = (a, rnd) => a[Math.floor(rnd() * a.length)];
-const inBook = (cat, w) => { if (cat === 'name') return true; const f = flat(w), b = book[cat]; return b.has(f) || f.endsWith('s') && (b.has(f.slice(0, -1)) || f.endsWith('es') && b.has(f.slice(0, -2)) || f.endsWith('ies') && b.has(f.slice(0, -3) + 'y')); };
+// No list has every name. A name that is not in the book still counts when its letters go together the way they do in real names, so Srivalli passes and Sxkjd does not.
+const threes = w => { const s = '^' + w + '$'; return Array.from({ length: s.length - 2 }, (_, i) => s.slice(i, i + 3)); }, seen = {};
+for (const n of book.name) for (const t of threes(n)) seen[t] = (seen[t] || 0) + 1;
+const likeName = f => f.length > 2 && f.length < 16 && threes(f).filter(t => !seen[t]).length <= (f.length > 7 ? 1 : 0);
+const parts = w => w.trim().split(/[ .-]+/).map(flat).filter(Boolean);
+const inBook = (cat, w) => { const f = flat(w), b = book[cat]; if (cat === 'name') return b.has(f) || parts(w).every(x => b.has(x)); return b.has(f) || f.endsWith('s') && (b.has(f.slice(0, -1)) || f.endsWith('es') && b.has(f.slice(0, -2)) || f.endsWith('ies') && b.has(f.slice(0, -3) + 'y')); };
 // A letter that did not come yet in this game.
 const letter = (used, rnd = Math.random) => pick(LETTERS.filter(l => !used.includes(l)), rnd);
 // A bot's plan for a round: when it finishes, in seconds, and what it writes. Easy leaves gaps, Hard is quick.
@@ -39,12 +45,13 @@ function plan(l, level, rnd = Math.random) {
   return { at: a + rnd() * (b - a), text };
 }
 const clean = a => CATS.map((_, i) => String(Array.isArray(a) && typeof a[i] === 'string' ? a[i] : '').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20));
-// Looks at one word: does it start with the letter, does it look like a word, and is it in the book?
+// Looks at one word: does it start with the letter, does it look like a word, and is it in the book? 'like' is a name that only looks right.
 function look(l, cat, w) {
   const f = flat(w); if (!f) return w.trim() ? 'odd' : 'empty';
+  if (rude(w)) return 'rude';
   if (f[0] !== l.toLowerCase()) return 'letter';
   if (f.length < 2 || !/[aeiouy]/.test(f) || /(.)\1\1/.test(f)) return 'odd';
-  return inBook(cat, w) ? 'ok' : 'new';
+  return inBook(cat, w) ? 'ok' : cat === 'name' && parts(w).every(x => book.name.has(x) || likeName(x)) ? 'like' : 'new';
 }
 // The points for a round. sheets: for each player four { text, good }.
 function points(sheets) {

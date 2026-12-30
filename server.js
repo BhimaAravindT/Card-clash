@@ -61,7 +61,7 @@ function finish(r, winner) {
   people.forEach(p => {
     const mine = boards.get(p.id); if (!mine || people.some(x => x !== p && boards.get(x.id) === mine)) return; // no points for playing against yourself
     const runs = kind === 'bots' && ['book', 'hand'].includes(r.game) && r.wkts === leaderboard.WICKETS && (r.game === 'book' || r.level > 1) ? p.log.reduce((a, b) => a + b, 0) : 0;
-    leaderboard.result(mine, { name: p.name, kind, won: p === winner && !r.claimed, runs, game: r.game, key: r.dailyGame, day: r.daily }).then(x => x && io.to(p.id).emit('points', x));
+    leaderboard.result(mine, { name: p.name, kind, won: p === winner, runs, game: r.game, key: r.dailyGame, day: r.daily }).then(x => x && io.to(p.id).emit('points', x));
   });
 }
 // byLeaving: the game ended because somebody left. That gives no points.
@@ -100,19 +100,21 @@ const sum = p => p.log.reduce((a, b) => a + b, 0), cell = (i, c) => i + '.' + c;
 function wordsRound(r) {
   const rnd = luck(r, r.round) || Math.random, l = words.letter(r.used, rnd), now = Date.now();
   r.round++; r.used.push(l);
-  r.w = { stage: 'write', letter: l, start: now, until: now + words.TIME * 1000, by: null, done: new Set(), ready: new Set(), claims: new Set(), doubts: {}, sheets: r.players.map(() => ['', '', '', '']), plans: r.players.map(p => p.bot ? words.plan(l, r.level, rnd) : null) };
+  r.w = { stage: 'write', letter: l, start: now, until: now + words.TIME * 1000, by: null, done: new Set(), ready: new Set(), claims: {}, doubts: {}, sheets: r.players.map(() => ['', '', '', '']), plans: r.players.map(p => p.bot ? words.plan(l, r.level, rnd) : null) };
 }
 function wordsStop(r, i) {
   const w = r.w; w.done.add(i); if (w.by !== null) return;
   w.by = i; w.until = Math.min(w.until, Date.now() + words.GRACE * 1000);
 }
-// Whether a word counts. With friends, a word is out when more than half of the other people doubt it. Alone, a word that is not in the book counts only when the person says it is real. In the daily challenge only the book counts.
+// Whether a word counts. A word in the book always counts, so nobody can take points away from a right word. A name that only looks right is out when more than half of the other people doubt it. A word that is not in the book counts only when more than half of the other people say it is real. Alone, only the book counts.
 function counts(r, i, c) {
   const w = r.w, k = cell(i, c), why = w.why[i][c], people = humans(r).filter(p => !p.out);
-  if (why !== 'ok' && why !== 'new') return false;
+  if (why === 'ok') return true;
+  if (why !== 'like' && why !== 'new') return false;
   const others = people.filter(p => p !== r.players[i]), no = others.filter(p => w.doubts[k] && w.doubts[k].has(p.id)).length;
   if (no && no * 2 > others.length) return false;
-  return why === 'ok' || people.length > 1 || w.claims.has(k);
+  const yes = others.filter(p => w.claims[k] && w.claims[k].has(p.id)).length;
+  return why === 'like' || yes * 2 > others.length;
 }
 const wordsPoints = r => words.points(r.w.sheets.map((s, i) => s.map((text, c) => ({ text, good: counts(r, i, c) }))));
 // Nobody waits for a person who lost the connection, unless there is nobody else.
@@ -128,7 +130,6 @@ function wordsTick(r) {
     }
   } else if (w.stage === 'check' && (now >= w.until || allReady(r))) {
     const pts = wordsPoints(r); r.players.forEach((p, i) => { if (!p.out) p.log.push(pts[i].reduce((a, b) => a + b, 0)); });
-    if (w.claims.size) r.claimed = true;
     if (r.round < roundsOf(r)) wordsRound(r); else { w.stage = 'end'; return checkEnd(r); }
   }
   const next = Math.min(r.w.until, ...(r.w.stage === 'write' ? r.w.plans.filter((p, i) => p && !r.w.done.has(i)).map(p => r.w.start + p.at * 1000).filter(t => t > now) : []));
@@ -139,7 +140,7 @@ function wordsView(r, p) {
   if (w.stage !== 'check') return v; // while writing, nobody gets the words of the others
   const pts = wordsPoints(r);
   v.ready = r.players.map((x, i) => i).filter(i => w.ready.has(r.players[i].id));
-  v.grid = r.players.map((x, i) => x.out ? null : w.sheets[i].map((text, c) => { const d = w.doubts[cell(i, c)]; return { text, why: w.why[i][c], pts: pts[i][c], claimed: w.claims.has(cell(i, c)), doubts: d ? d.size : 0, mine: !!d && d.has(p.id) }; }));
+  v.grid = r.players.map((x, i) => x.out ? null : w.sheets[i].map((text, c) => { const d = w.doubts[cell(i, c)]; return { text: w.why[i][c] === 'rude' ? '***' : text, why: w.why[i][c], pts: pts[i][c], yes: w.claims[cell(i, c)] ? w.claims[cell(i, c)].size : 0, mineYes: !!w.claims[cell(i, c)] && w.claims[cell(i, c)].has(p.id), doubts: d ? d.size : 0, mine: !!d && d.has(p.id) }; }));
   return v;
 }
 // Hand cricket: the ball is played when both numbers are in. A bot throws only after the person has, so nobody waits for it.
@@ -210,7 +211,7 @@ function begin(r) {
   if (r.game !== 'cards') { r.players.forEach((p, i) => { p.cards = []; p.log = p.ghost ? p.ghost.slice() : []; p.lives = r.game === 'pen' ? r.lives : undefined; p.pen = r.game === 'pen' ? pen.start(i, n) : undefined; }); pile.length = 0; }
   Object.assign(r, { phase: 'play', turn: r.daily && ['book', 'hand'].includes(r.game) ? 1 : 0 /* the computer bats first, so everyone chases the same way */, pot: pile.slice(n * per), clash: [], last: null, seq: 0, round: 0, flicks: 0, calls: {}, timeUp: false, memory: bot.memory(), spoke: -9, bye: null });
   r.players.forEach(p => { p.dare = null; });
-  Object.assign(r, { used: [], claimed: false, w: null }); if (r.game === 'words') wordsRound(r);
+  Object.assign(r, { used: [], w: null }); if (r.game === 'words') wordsRound(r);
   count[r.game]++; activity.add('games');
   humans(r).forEach(p => count.people.add(p.id));
   console.log(`GAME ${r.daily ? 'daily' : r.game}, people ${humans(r).length}, bots ${r.players.filter(p => p.bot).length}`);
@@ -313,17 +314,17 @@ io.on('connection', socket => {
   socket.on('write', (round, a) => { const x = writer('write'); if (x && round === x.r.round && !x.w.done.has(x.i)) x.w.sheets[x.i] = words.clean(a); });
   socket.on('stop', (round, a, cb) => {
     const x = writer('write'); if (typeof cb !== 'function' || !x || round !== x.r.round || x.w.done.has(x.i)) return;
-    const s = words.clean(a), bad = s.findIndex((t, c) => !['ok', 'new'].includes(words.look(x.w.letter, words.CATS[c], t)));
+    const s = words.clean(a), bad = s.findIndex((t, c) => !['ok', 'like', 'new'].includes(words.look(x.w.letter, words.CATS[c], t)));
     x.w.sheets[x.i] = s; if (bad >= 0) return cb({ bad, why: words.look(x.w.letter, words.CATS[bad], s[bad]) });
     cb({ ok: true }); wordsStop(x.r, x.i); schedule(x.r); sync(x.r);
   });
-  // Doubt the word of a friend, or take the doubt back.
-  socket.on('doubt', (i, c) => {
-    const x = writer('check'); if (!x || !Number.isInteger(i) || i === x.i || !x.r.players[i] || x.r.players[i].bot || !words.CATS[c]) return;
-    const d = x.w.doubts[cell(i, c)] = x.w.doubts[cell(i, c)] || new Set(); d.delete(id) || d.add(id); sync(x.r);
-  });
-  // Alone, a person can say that a word is real when the book does not know it. That game then gives no leaderboard points.
-  socket.on('claim', c => { const x = writer('check'); if (!x || x.r.daily || !words.CATS[c] || humans(x.r).length > 1 || x.w.why[x.i][c] !== 'new') return; const k = cell(x.i, c); x.w.claims.delete(k) || x.w.claims.add(k); sync(x.r); });
+  // Doubt the word of a friend, or say that a word is real when the book does not know it. A second tap takes it back.
+  const judge = (i, c, list, can) => {
+    const x = writer('check'); if (!x || !Number.isInteger(i) || i === x.i || !x.r.players[i] || x.r.players[i].bot || !words.CATS[c] || !can.includes(x.w.why[i][c])) return;
+    const d = x.w[list][cell(i, c)] = x.w[list][cell(i, c)] || new Set(); d.delete(id) || d.add(id); sync(x.r);
+  };
+  socket.on('doubt', (i, c) => judge(i, c, 'doubts', ['like']));
+  socket.on('real', (i, c) => judge(i, c, 'claims', ['new']));
   socket.on('ready', round => { const x = writer('check'); if (x && round === x.r.round) { x.w.ready.add(id); schedule(x.r); sync(x.r); } });
   socket.on('look', n => {
     const r = room(); if (!r || r.phase !== 'lobby' || !Number.isInteger(n) || n < 0 || n >= LOOKS) return;

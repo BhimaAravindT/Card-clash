@@ -109,7 +109,7 @@ It uses the same Upstash database as the totals. To remove a bad name: Upstash, 
 
 ## Name Place Animal Thing
 
-The rules are in words.js, with the time for a round, the letters, and the words the bots write (`BOT`). words.json is the word book: it checks places, animals and things when a person plays alone. Any name counts as a name. If a good word is missing, add it to words.json in small letters without spaces, for example `newdelhi`. With friends, the players judge each other.
+The rules are in words.js, with the time for a round, the letters, and the words the bots write (`BOT`). words.json is the word book: it checks every word. A name that is not in it still counts when its letters look like a real name. If a good word is missing, add it to words.json in small letters without spaces, for example `newdelhi`. With friends, the others can accept a word the book does not know, or doubt a rare name.
 
 ## Bots, badges and challenges
 
