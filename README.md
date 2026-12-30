@@ -107,6 +107,10 @@ Everybody who plays with a name goes on it by themselves. A line under the name 
 A win against bots gives 1 point, against friends 2 and in the daily challenge 3 (first try only). Normal games give at most 20 points a day. The high scores are for one innings in book cricket or hand cricket, with 3 wickets, against bots.
 It uses the same Upstash database as the totals. To remove a bad name: Upstash, Data Browser, `lastbench:lb:names`, and change that name to `-`. Do not delete the row, or the next game puts the name back.
 
+## Picture guide and What's new
+
+Both are in public/index.html. `HOW` has the pictures and the short lines for each game. `NEWS` is the What's new list, newest first. When you add something to the game, put it at the top of `NEWS`: players then see a red dot on the What's new button.
+
 ## Name Place Animal Thing
 
 The rules are in words.js, with the time for a round, the letters, and the words the bots write (`BOT`). words.json is the word book: it checks every word. A name that is not in it still counts when its letters look like a real name. If a good word is missing, add it to words.json in small letters without spaces, for example `newdelhi`. With friends, the others can accept a word the book does not know, or doubt a rare name.
