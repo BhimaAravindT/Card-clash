@@ -1,9 +1,9 @@
 // The daily challenge: six small games against the computer, one of each kind, and the same for everybody. It changes at midnight India time.
 const GAMES = ['cricket', 'wwe', 'book', 'hand', 'pen', 'words'], ROUNDS = 8, WICKETS = 2, PENS = 2;
-// The cricket packs take turns, counted from this day.
-const PACKS = ['test', 't20', 'cur', 'ipl', 'odi'], FROM = '2026-12-25';
+// The cricket packs take turns, counted from the day in FROM. Women's Stars joined on 4 January 2027.
+const TURNS = [['2027-01-04', ['women', 'ipl', 'odi', 'test', 't20', 'cur']], ['2026-12-25', ['test', 't20', 'cur', 'ipl', 'odi']]];
 const today = () => new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
-const deck = day => { const n = Math.round((Date.parse(day) - Date.parse(FROM)) / 86400000) % PACKS.length; return PACKS[(n + PACKS.length) % PACKS.length]; };
+const deck = day => { const [FROM, PACKS] = TURNS.find(x => day >= x[0]) || TURNS[1]; const n = Math.round((Date.parse(day) - Date.parse(FROM)) / 86400000) % PACKS.length; return PACKS[(n + PACKS.length) % PACKS.length]; };
 // Random numbers that always come out the same for the same words, so the deal and the computer's choices are fair to all.
 function seeded(words) {
   let a = 2166136261; for (const c of words) a = Math.imul(a ^ c.charCodeAt(0), 16777619);

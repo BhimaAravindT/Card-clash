@@ -61,6 +61,7 @@ for (let i = 0; i < 400; i++) {
   assert.equal(bot.choose(d, a.slice(8), 2, 0, daily.seeded(day)), bot.choose(d, a.slice(8), 2, 0, daily.seeded(day)));
 }
 assert.deepEqual(['2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30'].map(daily.deck), ['test', 't20', 'cur', 'ipl', 'odi', 'test']);
+assert.deepEqual(['2027-01-03', '2027-01-04', '2027-01-05', '2027-01-10'].map(daily.deck), ['odi', 'women', 'ipl', 'women']);
 daily.GAMES.forEach(k => { const g = daily.setup('2026-12-25', k); assert.ok(decks[g.deckKey]); assert.equal(g.dailyGame, k); });
 {
   const b = require('./book'), h = require('./hand'), pf = require('./pen'), two = f => { const x = f(daily.seeded('a')), y = f(daily.seeded('a')); assert.deepEqual(x, y); };
