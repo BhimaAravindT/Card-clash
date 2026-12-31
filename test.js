@@ -135,4 +135,4 @@ async function dareTest(dare) {
 process.env.BOARD_FRESH = '0';
 dareTest(require('./dare')).then(() => console.log('Challenges are right')).catch(e => { console.error(e); process.exit(1); });
 boardTest(require('./leaderboard')).then(() => console.log('The leaderboard is right')).catch(e => { console.error(e); process.exit(1); });
-console.log('All 300 cards have stats and a photo');
+console.log(`All ${Object.values(decks).reduce((n, d) => n + d.cards.length, 0)} cards have stats and a photo`);

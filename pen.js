@@ -64,8 +64,8 @@ function next(players, turn, flicks) {
   while (!here.includes(players[turn])) turn = (turn + 1) % players.length;
   return { turn };
 }
-// A bot tries some flicks in its head and takes the best one. Its hand shakes more on the easy level.
-const TRIES = { 1: 6, 2: 16, 3: 110 }, SHAKE = { 1: 0.3, 2: 0.13, 3: 0.015 };
+// A bot tries some flicks in its head and takes the best one. Its hand shakes on Easy and Medium. No bot can flick harder than a person: the full power is the same for everyone.
+const TRIES = { 1: 3, 2: 8, 3: 110 }, SHAKE = { 1: 0.4, 2: 0.2, 3: 0.015 };
 function choose(pens, who, level, rnd = Math.random) {
   const me = pens[who], others = pens.map((p, i) => i).filter(i => pens[i] && i !== who), edge = p => Math.min(p.x, W - p.x, p.y, H - p.y);
   const shot = (from, to, wide) => { const t = Math.atan2(to.y - from.y, to.x - from.x) + (rnd() - 0.5) * wide, power = 0.4 + rnd() * 0.6; return { at: (rnd() - 0.5) * 1.4, dx: Math.cos(t) * power, dy: Math.sin(t) * power }; };
